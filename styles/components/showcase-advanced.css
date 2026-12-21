@@ -1,0 +1,139 @@
+/* 组件库「高级组件」「动效与 3D」分类的示例排版 */
+
+@layer app {
+  .showcase-stack {
+    @apply flex flex-col gap-4;
+  }
+
+  .demo__hint {
+    @apply text-sm leading-relaxed text-muted-foreground;
+  }
+
+  .demo__row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .demo__controls {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  /* ---------- 特效画布 ---------- */
+  .demo__effect {
+    @apply border bg-card;
+    --effect-height: 20rem;
+    --effect-height-mobile: 15rem;
+  }
+
+  .demo__effect--hero {
+    --effect-height: 24rem;
+    --effect-height-mobile: 16rem;
+  }
+
+  .demo__effect--surface {
+    @apply bg-muted/30;
+    --effect-height: 16rem;
+    --effect-height-mobile: 12rem;
+  }
+
+  .demo__card-title {
+    @apply text-base font-semibold;
+  }
+
+  .demo__card-body {
+    @apply mt-1 text-sm leading-relaxed text-muted-foreground;
+  }
+
+  .demo__typewriter {
+    @apply text-xl font-semibold sm:text-2xl;
+  }
+
+  .demo__numbers {
+    @apply flex flex-wrap items-baseline gap-6;
+  }
+
+  .demo__number {
+    @apply text-3xl font-semibold;
+  }
+
+  .demo__stagger {
+    @apply grid grid-cols-4 gap-2;
+  }
+
+  .demo__stagger-cell {
+    @apply aspect-square rounded-md bg-primary/15;
+  }
+
+  .demo__tile {
+    @apply rounded-lg border bg-card px-4 py-3 font-mono text-xs;
+  }
+
+  .demo__ping {
+    @apply inline-flex items-center gap-2 text-sm;
+  }
+
+  .demo__ping-dot {
+    @apply size-2.5 rounded-full bg-primary text-primary;
+  }
+
+  .demo__shimmer {
+    @apply h-10 w-full rounded-md bg-muted;
+  }
+
+  .demo__reveal-list {
+    @apply grid gap-3 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .demo__reveal-item {
+    @apply rounded-lg border bg-card px-4 py-6 text-center text-sm font-medium;
+  }
+
+  /* ---------- 高级组件示例 ---------- */
+  .demo__watermark {
+    @apply rounded-lg border bg-card;
+  }
+
+  .demo__watermark-text {
+    @apply px-5 py-12 text-sm leading-relaxed text-muted-foreground;
+  }
+
+  .demo__anchor {
+    @apply grid gap-4;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 48rem) {
+    .demo__anchor {
+      grid-template-columns: minmax(0, 1fr) 11rem;
+    }
+  }
+
+  /* 手机上目录放到内容上方，方便先跳转 */
+  .demo__anchor > .anchor {
+    @apply order-first md:order-none;
+  }
+
+  .demo__anchor-scroll {
+    @apply relative h-72 overflow-y-auto rounded-lg border bg-card px-5;
+    scroll-behavior: smooth;
+  }
+
+  .demo__anchor-section {
+    @apply flex min-h-48 flex-col gap-2 border-b py-6 last:border-b-0;
+  }
+
+  .demo__anchor-heading {
+    @apply text-base font-semibold;
+  }
+
+  .demo__anchor-body {
+    @apply text-sm leading-relaxed text-muted-foreground;
+  }
+
+  .demo__results {
+    @apply grid gap-2 sm:grid-cols-2 xl:grid-cols-4;
+  }
+
+  .demo__results > .result {
+    @apply max-w-none rounded-lg border bg-card;
+  }
+}

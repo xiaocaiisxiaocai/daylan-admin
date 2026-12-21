@@ -1,0 +1,230 @@
+/* 设计规范页：令牌可视化 + 规则清单 */
+
+@layer app {
+  .design__tabs {
+    @apply gap-6;
+  }
+
+  .design__panel {
+    @apply flex flex-col gap-4;
+  }
+
+  .design__grid {
+    @apply grid grid-cols-1 gap-4 lg:grid-cols-2;
+  }
+
+  .design__stack {
+    @apply flex flex-col gap-5;
+  }
+
+  /* ---------- 主题色 ---------- */
+  .design__themes {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .design__theme {
+    @apply flex items-center gap-2 rounded-lg border px-3 py-2 text-sm outline-none;
+    transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .design__theme:hover {
+    @apply bg-muted;
+  }
+
+  .design__theme:focus-visible {
+    @apply ring-3 ring-ring/50;
+  }
+
+  .design__theme[aria-pressed='true'] {
+    @apply border-primary;
+  }
+
+  .design__theme-dot {
+    @apply flex size-5 items-center justify-center rounded-full text-primary-foreground;
+  }
+
+  .design__theme-dot svg {
+    @apply size-3;
+  }
+
+  .design__theme[data-theme-swatch='indigo'] .design__theme-dot { background: oklch(0.46 0.12 245); }
+  .design__theme[data-theme-swatch='teal'] .design__theme-dot { background: oklch(0.52 0.09 195); }
+  .design__theme[data-theme-swatch='pine'] .design__theme-dot { background: oklch(0.48 0.1 150); }
+  .design__theme[data-theme-swatch='ochre'] .design__theme-dot { background: oklch(0.6 0.13 65); }
+  .design__theme[data-theme-swatch='graphite'] .design__theme-dot { background: oklch(0.35 0.01 255); }
+
+  /* ---------- 语义色块 ---------- */
+  .design__swatches {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-4;
+  }
+
+  .design__swatch {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .design__swatch-color {
+    @apply h-16 rounded-lg border;
+  }
+
+  .design__swatch-color[data-token='background'] { background: var(--background); }
+  .design__swatch-color[data-token='card'] { background: var(--card); }
+  .design__swatch-color[data-token='muted'] { background: var(--muted); }
+  .design__swatch-color[data-token='primary'] { background: var(--primary); }
+  .design__swatch-color[data-token='accent'] { background: var(--accent); }
+  .design__swatch-color[data-token='success'] { background: var(--success); }
+  .design__swatch-color[data-token='warning'] { background: var(--warning); }
+  .design__swatch-color[data-token='destructive'] { background: var(--destructive); }
+
+  .design__swatch-name {
+    @apply text-sm font-medium;
+  }
+
+  .design__swatch-var {
+    @apply font-mono text-xs text-muted-foreground;
+  }
+
+  /* ---------- 字体 ---------- */
+  .design__type {
+    @apply text-pretty;
+  }
+
+  .design__type--display {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+
+  .design__type--section {
+    @apply text-base font-semibold;
+  }
+
+  .design__type--body {
+    @apply text-sm leading-relaxed;
+  }
+
+  .design__type--caption {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .design__type--numeric {
+    @apply font-mono text-sm tabular-nums;
+  }
+
+  /* ---------- 圆角 ---------- */
+  .design__radii {
+    @apply grid grid-cols-4 gap-3;
+  }
+
+  .design__radius {
+    @apply flex w-full flex-col items-center gap-2 rounded-lg border p-3 text-xs outline-none;
+  }
+
+  .design__radius:hover {
+    @apply bg-muted;
+  }
+
+  .design__radius:focus-visible {
+    @apply ring-3 ring-ring/50;
+  }
+
+  .design__radius[aria-pressed='true'] {
+    @apply border-primary text-primary;
+  }
+
+  .design__radius-box {
+    @apply size-10 border-2 border-primary bg-primary/10;
+  }
+
+  .design__radius[data-radius-sample='none'] .design__radius-box { border-radius: 0; }
+  .design__radius[data-radius-sample='sm'] .design__radius-box { border-radius: 0.25rem; }
+  .design__radius[data-radius-sample='md'] .design__radius-box { border-radius: 0.5rem; }
+  .design__radius[data-radius-sample='lg'] .design__radius-box { border-radius: 0.875rem; }
+
+  /* ---------- 间距 ---------- */
+  .design__spacing {
+    @apply flex flex-col gap-2;
+  }
+
+  .design__spacing-row {
+    @apply flex items-center gap-3;
+  }
+
+  .design__spacing-label {
+    @apply w-10 text-right font-mono text-xs text-muted-foreground tabular-nums;
+  }
+
+  .design__spacing-bar {
+    @apply h-3 rounded-sm bg-primary/70;
+    width: calc(var(--spacing) * var(--step, 1));
+  }
+
+  .design__spacing-bar[data-step='1'] { --step: 1; }
+  .design__spacing-bar[data-step='2'] { --step: 2; }
+  .design__spacing-bar[data-step='3'] { --step: 3; }
+  .design__spacing-bar[data-step='4'] { --step: 4; }
+  .design__spacing-bar[data-step='6'] { --step: 6; }
+  .design__spacing-bar[data-step='8'] { --step: 8; }
+  .design__spacing-bar[data-step='12'] { --step: 12; }
+
+  /* ---------- 动效 ---------- */
+  .design__motion {
+    @apply flex flex-col gap-3;
+  }
+
+  .design__motion-row {
+    @apply grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1;
+  }
+
+  .design__motion-track {
+    @apply relative col-span-2 h-2 rounded-full bg-muted;
+  }
+
+  .design__motion-dot {
+    @apply absolute top-1/2 left-0 size-3 -translate-y-1/2 rounded-full bg-primary;
+    animation: design-slide 1.6s infinite alternate;
+  }
+
+  .design__motion-dot[data-duration='instant'] { animation-duration: calc(var(--duration-instant) * 8); }
+  .design__motion-dot[data-duration='fast'] { animation-duration: calc(var(--duration-fast) * 8); }
+  .design__motion-dot[data-duration='base'] { animation-duration: calc(var(--duration-base) * 8); }
+  .design__motion-dot[data-duration='slow'] { animation-duration: calc(var(--duration-slow) * 8); }
+
+  .design__motion-name {
+    @apply text-sm;
+  }
+
+  .design__motion-var {
+    @apply font-mono text-xs text-muted-foreground;
+  }
+
+  /* ---------- 规则 ---------- */
+  .design__rules {
+    @apply grid grid-cols-1 gap-3 md:grid-cols-2;
+    counter-reset: rule;
+  }
+
+  .design__rule {
+    @apply flex flex-col gap-1.5 rounded-xl border bg-card p-5 text-card-foreground;
+  }
+
+  .design__rule-title {
+    @apply text-sm font-semibold;
+  }
+
+  .design__rule-body {
+    @apply text-sm leading-relaxed text-pretty text-muted-foreground;
+  }
+}
+
+@keyframes design-slide {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .design__motion-dot {
+    animation: none;
+  }
+}

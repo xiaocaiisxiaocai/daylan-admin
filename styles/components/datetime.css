@@ -1,0 +1,313 @@
+/*
+ * 日期与时间组件
+ * 时间列（TimePicker / DateTimePicker / TimeRangePicker 共用）、区间快捷项、月 / 年网格、
+ * 日程月视图、时钟、秒表与倒计时器。
+ */
+
+@layer app {
+  /* ---------- 触发按钮 ---------- */
+  .time-picker__trigger {
+    @apply w-36 justify-start font-normal;
+  }
+
+  .time-picker__trigger--range {
+    @apply w-44;
+  }
+
+  .time-picker__trigger [data-placeholder] {
+    @apply text-muted-foreground;
+  }
+
+  .date-picker__trigger--wide {
+    @apply w-56;
+  }
+
+  /* ---------- 时间列 ---------- */
+  .time-picker {
+    @apply flex w-auto max-w-[calc(100vw-1.5rem)] flex-col gap-2 p-2;
+  }
+
+  .time-picker__columns {
+    @apply flex gap-1;
+  }
+
+  .time-picker__column {
+    @apply flex flex-col items-center gap-1;
+  }
+
+  .time-picker__label {
+    @apply text-xs text-muted-foreground;
+  }
+
+  /* relative：让选项的 offsetTop 相对列表计算，居中滚动才准确 */
+  .time-picker__list {
+    @apply relative flex h-52 w-14 flex-col gap-0.5 overflow-y-auto;
+    scroll-snap-type: y proximity;
+  }
+
+  .time-picker__option {
+    @apply flex h-8 w-full shrink-0 items-center justify-center rounded-md text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring;
+    scroll-snap-align: center;
+  }
+
+  .time-picker__option[aria-selected='true'] {
+    @apply bg-primary text-primary-foreground hover:bg-primary;
+  }
+
+  .time-picker__footer {
+    @apply flex items-center justify-between gap-2 border-t pt-2;
+  }
+
+  /* ---------- 日期时间面板：宽屏左右并排，手机上下排列 ---------- */
+  .datetime-panel {
+    @apply flex w-auto max-w-[calc(100vw-1.5rem)] flex-col gap-2 p-2;
+  }
+
+  .datetime-panel__body {
+    @apply flex flex-col items-center gap-3 sm:flex-row sm:items-start;
+  }
+
+  /* ---------- 时间范围 ---------- */
+  .time-range__body {
+    @apply flex flex-col gap-3 sm:flex-row sm:gap-4;
+  }
+
+  .time-range__section {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .time-range__title {
+    @apply text-sm font-medium;
+  }
+
+  .time-range__error {
+    @apply text-xs text-destructive;
+  }
+
+  /* ---------- 区间快捷项 ---------- */
+  .date-range {
+    @apply flex max-w-[calc(100vw-1.5rem)] flex-col gap-2 sm:flex-row;
+  }
+
+  .date-range__presets {
+    @apply flex gap-1 overflow-x-auto p-1 sm:w-28 sm:shrink-0 sm:flex-col sm:overflow-visible sm:border-r sm:pr-2;
+  }
+
+  .date-range__preset {
+    @apply w-full justify-start;
+  }
+
+  /* ---------- 月 / 年网格 ---------- */
+  .grid-picker {
+    @apply flex w-64 max-w-[calc(100vw-1.5rem)] flex-col gap-2 p-2;
+  }
+
+  .grid-picker__header {
+    @apply flex items-center justify-between gap-2;
+  }
+
+  .grid-picker__title {
+    @apply text-sm font-medium;
+  }
+
+  .grid-picker__grid {
+    @apply grid grid-cols-3 gap-1;
+  }
+
+  .grid-picker__cell {
+    @apply justify-center;
+  }
+
+  /* ---------- 日程月视图 ---------- */
+  .schedule {
+    @apply flex w-full flex-col gap-3;
+  }
+
+  .schedule__header {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+
+  .schedule__title {
+    @apply text-base font-semibold;
+  }
+
+  .schedule__nav {
+    @apply flex items-center gap-1.5;
+  }
+
+  .schedule__grid {
+    @apply flex flex-col overflow-hidden rounded-lg border;
+  }
+
+  .schedule__weekdays,
+  .schedule__week {
+    @apply grid grid-cols-7;
+  }
+
+  .schedule__weekdays {
+    @apply border-b bg-muted/60;
+  }
+
+  .schedule__weekday {
+    @apply py-2 text-center text-xs font-medium text-muted-foreground;
+  }
+
+  .schedule__week:not(:last-child) {
+    @apply border-b;
+  }
+
+  .schedule__cell {
+    @apply min-w-0 border-r last:border-r-0;
+  }
+
+  .schedule__cell[data-outside] {
+    @apply bg-muted/30 text-muted-foreground;
+  }
+
+  .schedule__day {
+    @apply flex h-14 w-full flex-col items-stretch gap-0.5 p-1 text-left outline-none transition-colors hover:bg-accent/60 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:h-24 sm:p-1.5;
+  }
+
+  .schedule__day[aria-pressed='true'] {
+    @apply bg-accent;
+  }
+
+  .schedule__date {
+    @apply flex size-6 items-center justify-center self-start rounded-full text-xs font-medium;
+  }
+
+  .schedule__day[data-today] .schedule__date {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  /* 宽屏显示日程名，窄屏只显示圆点 */
+  .schedule__chips {
+    @apply hidden min-w-0 flex-col gap-0.5 sm:flex;
+  }
+
+  .schedule__chip {
+    @apply truncate rounded-sm px-1 py-px text-xs;
+  }
+
+  .schedule__chip[data-tone='primary'] {
+    @apply bg-primary/10 text-primary;
+  }
+
+  .schedule__chip[data-tone='success'] {
+    @apply bg-success/10 text-success;
+  }
+
+  .schedule__chip[data-tone='warning'] {
+    @apply bg-warning/15 text-foreground;
+  }
+
+  .schedule__chip[data-tone='danger'] {
+    @apply bg-destructive/10 text-destructive;
+  }
+
+  .schedule__more {
+    @apply truncate px-1 text-xs text-muted-foreground;
+  }
+
+  .schedule__dots {
+    @apply flex gap-0.5 sm:hidden;
+  }
+
+  .schedule__dot {
+    @apply size-1.5 shrink-0 rounded-full bg-primary;
+  }
+
+  .schedule__dot[data-tone='success'] {
+    @apply bg-success;
+  }
+
+  .schedule__dot[data-tone='warning'] {
+    @apply bg-warning;
+  }
+
+  .schedule__dot[data-tone='danger'] {
+    @apply bg-destructive;
+  }
+
+  .schedule__detail {
+    @apply flex flex-col gap-2 rounded-lg border p-3;
+  }
+
+  .schedule__detail-title {
+    @apply text-sm font-medium;
+  }
+
+  .schedule__list {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .schedule__item {
+    @apply flex min-w-0 items-center gap-2 text-sm;
+  }
+
+  .schedule__time {
+    @apply shrink-0 text-muted-foreground;
+  }
+
+  .schedule__item-title {
+    @apply min-w-0 truncate;
+  }
+
+  .schedule__empty {
+    @apply text-sm text-muted-foreground;
+  }
+
+  /* ---------- 时钟 ---------- */
+  .clock {
+    @apply flex w-full flex-col items-center gap-3;
+  }
+
+  .clock__face {
+    @apply flex flex-col items-center gap-1;
+  }
+
+  .clock__time {
+    @apply font-mono text-4xl font-semibold tracking-tight sm:text-5xl;
+  }
+
+  .clock__date {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .clock__offset {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .clock__zone {
+    @apply w-48;
+  }
+
+  /* ---------- 秒表 / 倒计时器 ---------- */
+  .stopwatch {
+    @apply flex w-full max-w-sm flex-col items-center gap-3;
+  }
+
+  .stopwatch__display {
+    @apply font-mono text-4xl font-semibold tracking-tight;
+  }
+
+  .stopwatch__actions {
+    @apply flex flex-wrap items-center justify-center gap-2;
+  }
+
+  .stopwatch__laps {
+    @apply flex max-h-40 w-full flex-col overflow-y-auto rounded-md border text-sm;
+  }
+
+  .stopwatch__lap {
+    @apply grid grid-cols-3 gap-2 px-3 py-1.5 not-last:border-b;
+  }
+
+  .stopwatch__lap-total {
+    @apply text-right text-muted-foreground;
+  }
+
+  .stopwatch__done {
+    @apply min-h-5 text-sm font-medium text-success;
+  }
+}

@@ -1,0 +1,142 @@
+/*
+ * 设计令牌 Design Tokens
+ * ------------------------------------------------------------------
+ * 这是全站唯一的取值来源。组件与业务样式只能引用这里的语义变量，
+ * 禁止在组件中写死色值、阴影、时长。
+ *
+ * 分层：
+ *   1. 语义色（surface / content / brand / status）—— 随主题切换
+ *   2. 结构令牌（尺寸、间距、圆角、层级）—— 与主题无关
+ *   3. 动效令牌（时长、缓动）—— 与主题无关
+ *
+ * 主色「黛蓝」：取自传统靛染工艺，沉稳、低饱和，适合长时间注视的后台场景。
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 1. 语义色 · 浅色 ---------- */
+  --background: oklch(0.985 0.003 247);
+  --foreground: oklch(0.21 0.02 255);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.02 255);
+
+  --primary: oklch(0.46 0.12 245);
+  --primary-foreground: oklch(0.985 0.003 247);
+
+  --secondary: oklch(0.955 0.006 247);
+  --secondary-foreground: oklch(0.28 0.02 255);
+  --muted: oklch(0.955 0.006 247);
+  --muted-foreground: oklch(0.52 0.02 255);
+  --accent: oklch(0.94 0.02 245);
+  --accent-foreground: oklch(0.32 0.09 245);
+
+  --destructive: oklch(0.57 0.2 25);
+  --success: oklch(0.56 0.13 155);
+  --warning: oklch(0.72 0.15 70);
+  --status-foreground: oklch(0.985 0.003 247);
+
+  --border: oklch(0.915 0.008 247);
+  --input: oklch(0.89 0.01 247);
+  --ring: oklch(0.46 0.12 245);
+
+  --chart-1: oklch(0.46 0.12 245);
+  --chart-2: oklch(0.68 0.09 220);
+  --chart-3: oklch(0.82 0.05 230);
+  --chart-4: oklch(0.72 0.15 70);
+  --chart-5: oklch(0.56 0.13 155);
+
+  --sidebar: oklch(0.97 0.005 247);
+  --sidebar-foreground: oklch(0.28 0.02 255);
+  --sidebar-primary: oklch(0.46 0.12 245);
+  --sidebar-primary-foreground: oklch(0.985 0.003 247);
+  --sidebar-accent: oklch(0.93 0.012 247);
+  --sidebar-accent-foreground: oklch(0.21 0.02 255);
+  --sidebar-border: oklch(0.915 0.008 247);
+  --sidebar-ring: oklch(0.46 0.12 245);
+
+  --shadow-color: 250 30% 20%;
+
+  /* ---------- 2. 结构令牌 ---------- */
+  --radius: 0.5rem;
+
+  --layout-header-height: 3.5rem;
+  --layout-content-max: 90rem;
+  --layout-gutter: 1rem;
+  --layout-section-gap: 1.5rem;
+
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+  --shadow-md: 0 2px 4px hsl(var(--shadow-color) / 0.05), 0 6px 16px hsl(var(--shadow-color) / 0.06);
+
+  /* ---------- 3. 动效令牌 ---------- */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --layout-gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --layout-gutter: 2rem;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.17 0.012 255);
+  --foreground: oklch(0.95 0.005 247);
+
+  --card: oklch(0.205 0.014 255);
+  --card-foreground: oklch(0.95 0.005 247);
+  --popover: oklch(0.22 0.014 255);
+  --popover-foreground: oklch(0.95 0.005 247);
+
+  --primary: oklch(0.72 0.11 240);
+  --primary-foreground: oklch(0.17 0.012 255);
+
+  --secondary: oklch(0.26 0.014 255);
+  --secondary-foreground: oklch(0.92 0.005 247);
+  --muted: oklch(0.26 0.014 255);
+  --muted-foreground: oklch(0.7 0.015 250);
+  --accent: oklch(0.28 0.03 245);
+  --accent-foreground: oklch(0.88 0.05 240);
+
+  --destructive: oklch(0.68 0.18 25);
+  --success: oklch(0.7 0.13 155);
+  --warning: oklch(0.8 0.13 75);
+  --status-foreground: oklch(0.17 0.012 255);
+
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.72 0.11 240);
+
+  --chart-1: oklch(0.72 0.11 240);
+  --chart-2: oklch(0.6 0.09 225);
+  --chart-3: oklch(0.45 0.05 235);
+  --chart-4: oklch(0.8 0.13 75);
+  --chart-5: oklch(0.7 0.13 155);
+
+  --sidebar: oklch(0.19 0.013 255);
+  --sidebar-foreground: oklch(0.9 0.005 247);
+  --sidebar-primary: oklch(0.72 0.11 240);
+  --sidebar-primary-foreground: oklch(0.17 0.012 255);
+  --sidebar-accent: oklch(0.26 0.016 255);
+  --sidebar-accent-foreground: oklch(0.95 0.005 247);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.72 0.11 240);
+
+  --shadow-color: 255 40% 3%;
+}

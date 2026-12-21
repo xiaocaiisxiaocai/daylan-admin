@@ -1,0 +1,255 @@
+/*
+ * 业务组件样式：DatePicker / FileUpload / PasswordStrength / TagInput /
+ * Steps / Timeline / DescriptionList
+ */
+
+@layer app {
+  /* ---------- DatePicker ---------- */
+  .date-picker__trigger {
+    @apply w-full justify-start font-normal sm:w-64;
+  }
+
+  .date-picker__trigger[data-empty='true'] {
+    @apply text-muted-foreground;
+  }
+
+  .date-picker__content {
+    @apply w-auto p-0;
+  }
+
+  /* ---------- FileUpload ---------- */
+  .file-upload {
+    @apply flex flex-col gap-3;
+  }
+
+  .file-upload__zone {
+    @apply flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed bg-muted/40 px-6 py-8 text-center outline-none hover:border-primary/50 hover:bg-accent/50 has-focus-visible:ring-2 has-focus-visible:ring-ring;
+    transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .file-upload__zone[data-dragging='true'] {
+    @apply border-primary bg-accent;
+  }
+
+  .file-upload__icon {
+    @apply mb-1 size-6 text-muted-foreground;
+  }
+
+  .file-upload__title {
+    @apply text-sm font-medium text-foreground;
+  }
+
+  .file-upload__hint {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .file-upload__list {
+    @apply flex flex-col gap-2;
+  }
+
+  .file-upload__item {
+    @apply flex items-center gap-3 rounded-md border bg-card py-1.5 pr-1.5 pl-3 text-sm;
+  }
+
+  .file-upload__file-icon {
+    @apply size-4 shrink-0 text-muted-foreground;
+  }
+
+  .file-upload__name {
+    @apply min-w-0 flex-1 truncate;
+  }
+
+  .file-upload__size {
+    @apply tabular text-xs text-muted-foreground;
+  }
+
+  /* ---------- PasswordStrength ---------- */
+  .password-strength {
+    @apply flex items-center gap-3;
+  }
+
+  .password-strength__bars {
+    @apply flex flex-1 gap-1;
+  }
+
+  .password-strength__bar {
+    @apply h-1 flex-1 rounded-full bg-muted;
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .password-strength[data-score='1'] .password-strength__bar[data-on='true'] {
+    @apply bg-destructive;
+  }
+
+  .password-strength[data-score='2'] .password-strength__bar[data-on='true'] {
+    @apply bg-warning;
+  }
+
+  .password-strength[data-score='3'] .password-strength__bar[data-on='true'] {
+    @apply bg-success;
+  }
+
+  .password-strength__label {
+    @apply shrink-0 text-xs text-muted-foreground;
+  }
+
+  /* ---------- TagInput ---------- */
+  .tag-input {
+    @apply flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1.5 text-sm shadow-xs focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30;
+  }
+
+  .tag-input__tag {
+    @apply gap-1 pr-1;
+  }
+
+  .tag-input__remove {
+    @apply inline-flex size-4 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .tag-input__remove svg {
+    @apply size-3;
+  }
+
+  .tag-input__field {
+    @apply h-6 min-w-24 flex-1 bg-transparent outline-none placeholder:text-muted-foreground;
+  }
+
+  /* ---------- Steps ---------- */
+  /* 容器查询：组件自身宽度 ≥ 36rem 时横向排列，否则纵向（半宽卡片、手机里不会挤成两行字） */
+  .steps-container {
+    container-type: inline-size;
+  }
+
+  .steps {
+    @apply flex flex-col gap-4;
+  }
+
+  /* 前缀 .steps-container 提高优先级：容器查询本身不增加优先级，会被后面的基础规则覆盖 */
+  @container (min-width: 36rem) {
+    .steps-container .steps {
+      @apply flex-row gap-0;
+    }
+
+    .steps-container .steps__item:not(:last-child)::after {
+      @apply block;
+    }
+
+    .steps-container .steps__text {
+      @apply pr-3;
+    }
+  }
+
+  .steps__item {
+    @apply relative flex flex-1 items-start gap-3;
+  }
+
+  /* 步骤间连接线（仅横向布局） */
+  .steps__item:not(:last-child)::after {
+    @apply absolute top-3.5 right-3 left-12 hidden h-px bg-border;
+    content: '';
+  }
+
+  .steps__item[data-state='complete']:not(:last-child)::after {
+    @apply bg-primary;
+  }
+
+  .steps__marker {
+    @apply tabular flex size-7 shrink-0 items-center justify-center rounded-full border bg-background text-xs font-medium text-muted-foreground;
+  }
+
+  .steps__marker svg {
+    @apply size-3.5;
+  }
+
+  .steps__item[data-state='current'] .steps__marker {
+    @apply border-primary text-primary ring-3 ring-primary/15;
+  }
+
+  .steps__item[data-state='complete'] .steps__marker {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  .steps__text {
+    @apply relative z-[1] flex min-w-0 flex-col gap-0.5 bg-card pt-1;
+  }
+
+  .steps__title {
+    @apply truncate text-sm font-medium text-foreground;
+  }
+
+  .steps__item[data-state='upcoming'] .steps__title {
+    @apply text-muted-foreground;
+  }
+
+  .steps__desc {
+    @apply text-xs text-muted-foreground;
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline {
+    @apply flex flex-col;
+  }
+
+  .timeline__item {
+    @apply relative grid grid-cols-[1rem_1fr_auto] items-baseline gap-x-3 pb-5 last:pb-0;
+  }
+
+  .timeline__item:not(:last-child)::before {
+    @apply absolute top-3 bottom-0 left-[0.4375rem] w-px bg-border;
+    content: '';
+  }
+
+  .timeline__dot {
+    @apply relative top-0.5 size-2.5 justify-self-center rounded-full border-2 border-muted-foreground/40 bg-background;
+  }
+
+  .timeline__item[data-tone='active'] .timeline__dot {
+    @apply border-primary bg-primary;
+  }
+
+  .timeline__title {
+    @apply text-sm text-foreground;
+  }
+
+  .timeline__time {
+    @apply tabular text-xs text-muted-foreground;
+  }
+
+  /* ---------- DescriptionList ---------- */
+  .description-list {
+    @apply grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2;
+  }
+
+  .description-list__item {
+    @apply flex flex-col gap-1;
+  }
+
+  .description-list__item[data-span='2'] {
+    @apply sm:col-span-2;
+  }
+
+  .description-list__label {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .description-list__value {
+    @apply text-sm text-foreground;
+  }
+
+  /* ---------- StatCard 补充 ---------- */
+  .stat-card__label svg {
+    @apply size-4;
+  }
+
+  .stat-card__body {
+    @apply flex flex-col gap-2;
+  }
+
+  .stat-card__delta svg {
+    @apply size-3.5;
+  }
+
+  .stat-card__skeleton {
+    @apply h-9 w-32;
+  }
+}

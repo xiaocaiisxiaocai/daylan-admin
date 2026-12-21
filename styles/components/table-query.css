@@ -1,0 +1,199 @@
+/*
+ * 表格高级筛选 / 视图设置
+ * 结构：.query-builder（Popover）> header + combinator + .query-row* + footer + save
+ *       .query-chips（工具栏下方的已生效条件）
+ *       .view-options（Popover）
+ */
+
+@layer app {
+  .query-actions {
+    @apply flex items-center gap-2;
+  }
+
+  .query-actions__count {
+    @apply ml-0.5 h-5 min-w-5 px-1.5 tabular;
+  }
+
+  /* 弹层宽度随视口收缩，手机上不超出屏幕 */
+  .query-builder {
+    @apply flex flex-col gap-3 p-4;
+    width: min(44rem, calc(100vw - 1.5rem));
+  }
+
+  .query-builder__header {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .query-builder__title {
+    @apply text-sm font-semibold;
+  }
+
+  .query-builder__matched {
+    @apply shrink-0 text-xs text-muted-foreground;
+  }
+
+  .query-builder__combinator {
+    @apply flex flex-wrap items-center gap-2 text-sm text-muted-foreground;
+  }
+
+  .query-builder__list {
+    @apply flex max-h-[50vh] flex-col gap-2 overflow-y-auto;
+  }
+
+  .query-builder__empty {
+    @apply rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground;
+  }
+
+  .query-builder__hint {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .query-builder__footer {
+    @apply flex items-center gap-2;
+  }
+
+  .query-builder__save {
+    @apply flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-center;
+  }
+
+  /* ---------- 单个条件 ---------- */
+  .query-row {
+    @apply grid items-start gap-2;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+  }
+
+  .query-row__joiner {
+    @apply pt-1.5 text-right text-xs text-muted-foreground;
+  }
+
+  /* 手机：字段 / 条件并排，值独占一行；桌面：三者一行 */
+  .query-row__fields {
+    @apply grid min-w-0 gap-2;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .query-row__value,
+  .query-row__options {
+    @apply col-span-2;
+  }
+
+  @media (min-width: 40rem) {
+    .query-row__fields {
+      grid-template-columns: 9rem 8rem minmax(0, 1fr);
+    }
+
+    .query-row__value,
+    .query-row__options {
+      @apply col-span-1;
+    }
+  }
+
+  .query-row__field,
+  .query-row__operator {
+    @apply w-full min-w-0;
+  }
+
+  .query-row__value {
+    @apply flex min-w-0 items-center gap-2;
+  }
+
+  .query-row__value [data-slot='input'] {
+    @apply h-7 min-w-0;
+  }
+
+  .query-row__to {
+    @apply shrink-0 text-xs text-muted-foreground;
+  }
+
+  .query-row__options {
+    @apply flex-wrap justify-start;
+  }
+
+  .query-row__remove {
+    @apply mt-0.5;
+  }
+
+  /* ---------- 已生效条件标签 ---------- */
+  .query-chips {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+
+  .query-chips__item {
+    @apply flex min-w-0 items-center gap-1.5;
+  }
+
+  .query-chips__joiner {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .query-chip {
+    @apply h-6 max-w-72 gap-1 pr-0.5 font-normal;
+  }
+
+  .query-chip__text {
+    @apply min-w-0 truncate;
+  }
+
+  .query-chip__remove {
+    @apply inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .query-chip__remove svg {
+    @apply size-3;
+  }
+
+  /* ---------- 常用筛选 ---------- */
+  .query-saved {
+    @apply min-w-56;
+  }
+
+  .query-saved__item {
+    @apply justify-between gap-3;
+  }
+
+  .query-saved__name {
+    @apply min-w-0 truncate;
+  }
+
+  /* ---------- 视图设置 ---------- */
+  .view-options {
+    @apply flex flex-col gap-3 p-4;
+    width: min(20rem, calc(100vw - 1.5rem));
+  }
+
+  .view-options__header {
+    @apply flex flex-col gap-1;
+  }
+
+  .view-options__title {
+    @apply text-sm font-semibold;
+  }
+
+  .view-options__hint {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .view-options__columns {
+    @apply flex max-h-64 flex-col gap-0.5 overflow-y-auto;
+  }
+
+  .view-options__column {
+    @apply flex items-center gap-2 rounded-md px-1 py-0.5 hover:bg-muted/60;
+  }
+
+  .view-options__label {
+    @apply min-w-0 flex-1 truncate font-normal;
+  }
+
+  .view-options__row {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .view-options__row-label {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .view-options__actions {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+}

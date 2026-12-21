@@ -1,0 +1,132 @@
+/*
+ * 主题色 Color Themes
+ * ------------------------------------------------------------------
+ * 默认主题「黛蓝 indigo」定义在 tokens.css，这里只覆盖"品牌相关"变量；
+ * 中性色、状态色保持不变，保证切换主题时信息层级与状态语义稳定。
+ *
+ * 选择器约定：
+ *   浅色  [data-color-theme='x']
+ *   深色  .dark[data-color-theme='x']   （特异性更高，确保深色覆盖浅色）
+ *
+ * 新增主题：复制一组 → 改色相 → 在 lib/preferences/config.ts 登记名称与色块。
+ */
+
+/* ---------- 青碧 teal ---------- */
+[data-color-theme='teal'] {
+  --primary: oklch(0.5 0.09 195);
+  --primary-foreground: oklch(0.985 0.003 200);
+  --ring: oklch(0.5 0.09 195);
+  --accent: oklch(0.95 0.02 195);
+  --accent-foreground: oklch(0.36 0.07 195);
+  --sidebar-primary: oklch(0.5 0.09 195);
+  --sidebar-primary-foreground: oklch(0.985 0.003 200);
+  --sidebar-ring: oklch(0.5 0.09 195);
+  --chart-1: oklch(0.5 0.09 195);
+  --chart-2: oklch(0.68 0.08 190);
+  --chart-3: oklch(0.83 0.05 190);
+}
+
+.dark[data-color-theme='teal'] {
+  --primary: oklch(0.74 0.1 190);
+  --primary-foreground: oklch(0.17 0.012 255);
+  --ring: oklch(0.74 0.1 190);
+  --accent: oklch(0.28 0.03 195);
+  --accent-foreground: oklch(0.88 0.06 190);
+  --sidebar-primary: oklch(0.74 0.1 190);
+  --sidebar-primary-foreground: oklch(0.17 0.012 255);
+  --sidebar-ring: oklch(0.74 0.1 190);
+  --chart-1: oklch(0.74 0.1 190);
+  --chart-2: oklch(0.6 0.08 195);
+  --chart-3: oklch(0.45 0.05 195);
+}
+
+/* ---------- 松绿 pine ---------- */
+[data-color-theme='pine'] {
+  --primary: oklch(0.49 0.1 155);
+  --primary-foreground: oklch(0.985 0.003 150);
+  --ring: oklch(0.49 0.1 155);
+  --accent: oklch(0.95 0.025 155);
+  --accent-foreground: oklch(0.36 0.08 155);
+  --sidebar-primary: oklch(0.49 0.1 155);
+  --sidebar-primary-foreground: oklch(0.985 0.003 150);
+  --sidebar-ring: oklch(0.49 0.1 155);
+  --chart-1: oklch(0.49 0.1 155);
+  --chart-2: oklch(0.67 0.09 160);
+  --chart-3: oklch(0.83 0.05 160);
+  --chart-5: oklch(0.6 0.1 245);
+}
+
+.dark[data-color-theme='pine'] {
+  --primary: oklch(0.74 0.12 155);
+  --primary-foreground: oklch(0.17 0.012 255);
+  --ring: oklch(0.74 0.12 155);
+  --accent: oklch(0.28 0.035 155);
+  --accent-foreground: oklch(0.88 0.07 155);
+  --sidebar-primary: oklch(0.74 0.12 155);
+  --sidebar-primary-foreground: oklch(0.17 0.012 255);
+  --sidebar-ring: oklch(0.74 0.12 155);
+  --chart-1: oklch(0.74 0.12 155);
+  --chart-2: oklch(0.6 0.09 160);
+  --chart-3: oklch(0.45 0.05 160);
+  --chart-5: oklch(0.72 0.11 240);
+}
+
+/* ---------- 赭石 ochre ---------- */
+[data-color-theme='ochre'] {
+  --primary: oklch(0.55 0.13 50);
+  --primary-foreground: oklch(0.985 0.005 60);
+  --ring: oklch(0.55 0.13 50);
+  --accent: oklch(0.95 0.025 60);
+  --accent-foreground: oklch(0.42 0.1 50);
+  --sidebar-primary: oklch(0.55 0.13 50);
+  --sidebar-primary-foreground: oklch(0.985 0.005 60);
+  --sidebar-ring: oklch(0.55 0.13 50);
+  --chart-1: oklch(0.55 0.13 50);
+  --chart-2: oklch(0.7 0.1 60);
+  --chart-3: oklch(0.84 0.06 70);
+  --chart-4: oklch(0.6 0.1 245);
+}
+
+.dark[data-color-theme='ochre'] {
+  --primary: oklch(0.76 0.12 60);
+  --primary-foreground: oklch(0.17 0.012 255);
+  --ring: oklch(0.76 0.12 60);
+  --accent: oklch(0.29 0.035 55);
+  --accent-foreground: oklch(0.88 0.07 65);
+  --sidebar-primary: oklch(0.76 0.12 60);
+  --sidebar-primary-foreground: oklch(0.17 0.012 255);
+  --sidebar-ring: oklch(0.76 0.12 60);
+  --chart-1: oklch(0.76 0.12 60);
+  --chart-2: oklch(0.62 0.1 50);
+  --chart-3: oklch(0.47 0.06 50);
+  --chart-4: oklch(0.72 0.11 240);
+}
+
+/* ---------- 墨灰 graphite ---------- */
+[data-color-theme='graphite'] {
+  --primary: oklch(0.3 0.012 255);
+  --primary-foreground: oklch(0.985 0.003 247);
+  --ring: oklch(0.45 0.015 255);
+  --accent: oklch(0.94 0.006 255);
+  --accent-foreground: oklch(0.25 0.015 255);
+  --sidebar-primary: oklch(0.3 0.012 255);
+  --sidebar-primary-foreground: oklch(0.985 0.003 247);
+  --sidebar-ring: oklch(0.45 0.015 255);
+  --chart-1: oklch(0.3 0.012 255);
+  --chart-2: oklch(0.55 0.012 255);
+  --chart-3: oklch(0.78 0.01 255);
+}
+
+.dark[data-color-theme='graphite'] {
+  --primary: oklch(0.93 0.005 255);
+  --primary-foreground: oklch(0.17 0.012 255);
+  --ring: oklch(0.7 0.01 255);
+  --accent: oklch(0.28 0.008 255);
+  --accent-foreground: oklch(0.93 0.005 255);
+  --sidebar-primary: oklch(0.93 0.005 255);
+  --sidebar-primary-foreground: oklch(0.17 0.012 255);
+  --sidebar-ring: oklch(0.7 0.01 255);
+  --chart-1: oklch(0.93 0.005 255);
+  --chart-2: oklch(0.68 0.01 255);
+  --chart-3: oklch(0.45 0.01 255);
+}

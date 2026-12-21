@@ -1,0 +1,184 @@
+/*
+ * 动效系统 Motion
+ * ------------------------------------------------------------------
+ * 原则：动效服务于「状态变化的连续性」，不做无意义的装饰。
+ *  - 入场：页面转场 .motion-page、列表/网格交错 .motion-stagger、滚动显现 .motion-reveal
+ *  - 交互：悬停抬升 .motion-lift（仅指针设备）、按压回弹 .motion-press
+ *  - 强调：抖动 .motion-shake（校验失败）、脉冲 .motion-ping（新消息）
+ * 降级：html[data-motion='reduced'] 或系统 prefers-reduced-motion 时，
+ *       入场/装饰动画全部关闭，仅保留颜色与透明度的快速过渡。
+ */
+
+@layer app {
+  /* ---------- 页面转场 ---------- */
+  .motion-page {
+    animation: motion-fade-up var(--duration-slow) var(--ease-enter) both;
+  }
+
+  /* ---------- 交错入场：直接子元素依次出现 ---------- */
+  .motion-stagger > * {
+    animation: motion-fade-up var(--duration-slow) var(--ease-enter) both;
+    animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step, 45ms));
+  }
+
+  .motion-stagger > :nth-child(1) { --stagger-index: 0; }
+  .motion-stagger > :nth-child(2) { --stagger-index: 1; }
+  .motion-stagger > :nth-child(3) { --stagger-index: 2; }
+  .motion-stagger > :nth-child(4) { --stagger-index: 3; }
+  .motion-stagger > :nth-child(5) { --stagger-index: 4; }
+  .motion-stagger > :nth-child(6) { --stagger-index: 5; }
+  .motion-stagger > :nth-child(7) { --stagger-index: 6; }
+  .motion-stagger > :nth-child(8) { --stagger-index: 7; }
+  /* 超过 8 个统一封顶，避免长列表最后一项等待过久 */
+  .motion-stagger > :nth-child(n + 9) { --stagger-index: 8; }
+
+  /*
+   * ---------- 滚动显现 ----------
+   * 优先使用 CSS 滚动驱动动画（零 JS、不阻塞主线程）；
+   * 不支持的浏览器直接显示，不做降级动画。
+   */
+  @supports (animation-timeline: view()) {
+    .motion-reveal {
+      animation: motion-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+
+  /* ---------- 悬停抬升：只在可悬停的指针设备上启用，触屏不会出现「粘住」的悬停态 ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    .motion-lift {
+      transition:
+        transform var(--duration-base) var(--ease-standard),
+        box-shadow var(--duration-base) var(--ease-standard),
+        border-color var(--duration-base) var(--ease-standard);
+    }
+
+    .motion-lift:hover {
+      @apply border-ring/40;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -14px color-mix(in oklch, var(--foreground) 35%, transparent);
+    }
+  }
+
+  .motion-press {
+    transition: transform var(--duration-instant) var(--ease-standard);
+  }
+
+  .motion-press:active {
+    transform: scale(0.97);
+  }
+
+  .motion-shake {
+    animation: motion-shake 360ms var(--ease-standard);
+  }
+
+  .motion-ping {
+    @apply relative;
+  }
+
+  .motion-ping::after {
+    @apply absolute inset-0 rounded-full bg-current;
+    content: '';
+    animation: motion-ping 1.6s var(--ease-exit) infinite;
+  }
+
+  .motion-float {
+    animation: motion-float 4s var(--ease-standard) infinite alternate;
+  }
+
+  .motion-shimmer {
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in oklch, var(--foreground) 10%, transparent) 50%,
+      transparent 80%
+    );
+    background-size: 200% 100%;
+    animation: motion-shimmer 1.6s linear infinite;
+  }
+
+  /* ---------- 关键帧 ---------- */
+  @keyframes motion-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes motion-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+  }
+
+  @keyframes motion-shake {
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+
+  @keyframes motion-ping {
+    from {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+
+  @keyframes motion-float {
+    to {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes motion-shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes motion-marquee {
+    to {
+      transform: translateX(calc(-50% - var(--marquee-gap, 2rem) / 2));
+    }
+  }
+
+  /* ---------- 降级 ---------- */
+  html[data-motion='reduced'] :is(
+      .motion-page,
+      .motion-stagger > *,
+      .motion-reveal,
+      .motion-shake,
+      .motion-float,
+      .motion-shimmer,
+      .motion-ping::after
+    ) {
+    animation: none;
+  }
+
+  html[data-motion='reduced'] .motion-lift:hover {
+    transform: none;
+  }
+
+  html[data-motion='reduced'] *,
+  html[data-motion='reduced'] *::before,
+  html[data-motion='reduced'] *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

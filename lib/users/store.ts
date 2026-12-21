@@ -1,0 +1,98 @@
+import 'server-only'
+
+import { DEPARTMENTS, USER_ROLES, USER_STATUSES, type User, type UserInput } from './schema'
+
+/**
+ * 演示用内存数据源（服务重启后重置）。
+ * 接入真实后端时只需替换本文件的实现，API 路由与前端无需改动。
+ */
+
+const NAMES = [
+  ['林知远', 'zhiyuan.lin'],
+  ['周雨桐', 'yutong.zhou'],
+  ['陈墨', 'mo.chen'],
+  ['许嘉禾', 'jiahe.xu'],
+  ['沈清和', 'qinghe.shen'],
+  ['顾言', 'yan.gu'],
+  ['韩悦', 'yue.han'],
+  ['宋景行', 'jingxing.song'],
+  ['唐溪', 'xi.tang'],
+  ['陆子衿', 'zijin.lu'],
+  ['白屿', 'yu.bai'],
+  ['方以宁', 'yining.fang'],
+  ['程一诺', 'yinuo.cheng'],
+  ['叶安', 'an.ye'],
+  ['苏晚', 'wan.su'],
+  ['孟川', 'chuan.meng'],
+  ['温书', 'shu.wen'],
+  ['江北辰', 'beichen.jiang'],
+  ['罗小满', 'xiaoman.luo'],
+  ['秦朗', 'lang.qin'],
+  ['杜若', 'ruo.du'],
+  ['姚星河', 'xinghe.yao'],
+  ['谢南乔', 'nanqiao.xie'],
+  ['贺知书', 'zhishu.he'],
+] as const
+
+const DAY = 86_400_000
+const now = Date.now()
+
+function seed(): User[] {
+  return NAMES.map(([name, handle], index) => {
+    const status = USER_STATUSES[index % 7 === 3 ? 2 : index % 5 === 4 ? 1 : 0]
+    return {
+      id: `u_${(1000 + index).toString(36)}`,
+      name,
+      email: `${handle}@daylan.cn`,
+      phone: index % 3 === 0 ? `1380000${(1000 + index * 37).toString().slice(-4)}` : undefined,
+      role: USER_ROLES[index === 0 ? 0 : index % 4 === 0 ? 0 : index % 3 === 0 ? 2 : 1],
+      status,
+      department: DEPARTMENTS[index % DEPARTMENTS.length],
+      createdAt: new Date(now - (index * 9 + 3) * DAY).toISOString(),
+      lastActiveAt: status === 'invited' ? null : new Date(now - ((index * 7919) % 72) * 3_600_000).toISOString(),
+    }
+  })
+}
+
+const globalStore = globalThis as unknown as { __users?: User[] }
+const users: User[] = (globalStore.__users ??= seed())
+
+export function listUsers() {
+  return [...users].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+export function isEmailTaken(email: string, exceptId?: string) {
+  return users.some((user) => user.email === email && user.id !== exceptId)
+}
+
+export function createUser(input: UserInput): User {
+  const user: User = {
+    ...input,
+    phone: input.phone || undefined,
+    bio: input.bio || undefined,
+    id: `u_${crypto.randomUUID().slice(0, 8)}`,
+    createdAt: new Date().toISOString(),
+    lastActiveAt: null,
+  }
+  users.unshift(user)
+  return user
+}
+
+export function updateUser(id: string, input: UserInput): User | null {
+  const index = users.findIndex((user) => user.id === id)
+  if (index === -1) return null
+  users[index] = { ...users[index], ...input, phone: input.phone || undefined, bio: input.bio || undefined }
+  return users[index]
+}
+
+export function deleteUsers(ids: string[]) {
+  let removed = 0
+  for (const id of ids) {
+    const index = users.findIndex((user) => user.id === id)
+    if (index !== -1) {
+      users.splice(index, 1)
+      removed++
+    }
+  }
+  return removed
+}

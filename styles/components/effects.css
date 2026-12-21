@@ -1,0 +1,103 @@
+/*
+ * 视觉特效 Effects（3D / Canvas / 交互）
+ * 所有特效容器必须有明确高度（由使用方通过 className 或 --effect-height 指定），
+ * 默认 16rem；手机上自动降为 12rem，避免首屏被装饰性内容占满。
+ */
+
+@layer app {
+  .effect-canvas {
+    @apply relative w-full overflow-hidden rounded-lg;
+    height: var(--effect-height, 16rem);
+    touch-action: pan-y;
+  }
+
+  @media (max-width: 40rem) {
+    .effect-canvas {
+      height: var(--effect-height-mobile, 12rem);
+    }
+  }
+
+  .effect-canvas > canvas,
+  .effect-canvas__2d {
+    @apply block size-full;
+  }
+
+  .effect-canvas__placeholder {
+    @apply size-full bg-muted/40;
+  }
+
+  .effect-canvas__fallback {
+    @apply flex size-full items-center justify-center bg-muted/40 p-6 text-center text-sm text-muted-foreground;
+  }
+
+  /* 3D 柱图悬浮提示（drei Html 渲染为 DOM，可直接使用令牌） */
+  .effect-tooltip {
+    @apply pointer-events-none flex flex-col items-center gap-0.5 rounded-md border bg-popover px-2.5 py-1.5 text-popover-foreground shadow-md;
+    white-space: nowrap;
+    transform: translateY(-120%);
+  }
+
+  .effect-tooltip__label {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .effect-tooltip__value {
+    @apply text-sm font-semibold tabular;
+  }
+
+  /* ---------- 聚光卡片 ---------- */
+  .fx-spotlight {
+    @apply relative isolate overflow-hidden rounded-lg border bg-card p-5 text-card-foreground;
+  }
+
+  .fx-spotlight::before {
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-0;
+    content: '';
+    background: radial-gradient(
+      18rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in oklch, var(--primary) 18%, transparent),
+      transparent 70%
+    );
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  @media (hover: hover) {
+    .fx-spotlight:hover::before {
+      @apply opacity-100;
+    }
+  }
+
+  /* ---------- 倾斜卡片 ---------- */
+  .fx-tilt {
+    perspective: 800px;
+  }
+
+  .fx-tilt__inner {
+    @apply rounded-lg border bg-card p-5 text-card-foreground;
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transform-style: preserve-3d;
+    transition: transform var(--duration-base) var(--ease-standard);
+    will-change: transform;
+  }
+
+  /* ---------- 打字机 ---------- */
+  .fx-typewriter {
+    @apply inline-flex items-baseline;
+    white-space: nowrap;
+  }
+
+  .fx-typewriter__caret {
+    @apply ml-0.5 inline-block w-0.5 self-stretch bg-primary;
+    animation: fx-caret 1s steps(1) infinite;
+  }
+
+  @keyframes fx-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  html[data-motion='reduced'] .fx-typewriter__caret {
+    animation: none;
+  }
+}

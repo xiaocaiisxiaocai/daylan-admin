@@ -1,0 +1,35 @@
+/* 指标卡 StatCard / 指标栅格 StatGrid */
+
+@layer app {
+  .stat-grid {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4;
+  }
+
+  .stat-card__label {
+    @apply flex items-center gap-2 text-sm text-muted-foreground;
+  }
+
+  .stat-card__value {
+    @apply tabular text-3xl font-semibold tracking-tight text-foreground;
+  }
+
+  .stat-card__footer {
+    @apply flex items-center gap-2 text-xs text-muted-foreground;
+  }
+
+  .stat-card__delta {
+    @apply tabular inline-flex items-center gap-0.5 font-medium;
+  }
+
+  .stat-card__delta[data-trend='up'] {
+    @apply text-success;
+  }
+
+  .stat-card__delta[data-trend='down'] {
+    @apply text-destructive;
+  }
+
+  .stat-card__delta[data-trend='flat'] {
+    @apply text-muted-foreground;
+  }
+}

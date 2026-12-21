@@ -1,0 +1,52 @@
+/* 系统页：404（独立整页）、错误边界、路由加载骨架 */
+
+@layer app {
+  .system-page {
+    @apply relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background p-4;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  /* 提高优先级：.effect-canvas 在后面的样式文件里声明了 position: relative，会把背景挤回文档流 */
+  .system-page .system-page__backdrop {
+    @apply absolute inset-0 -z-10 rounded-none;
+    --effect-height: 100%;
+    --effect-height-mobile: 100%;
+  }
+
+  .system-page__card {
+    @apply w-full max-w-md rounded-xl border bg-card/90 shadow-lg backdrop-blur;
+  }
+
+  .system-page__digest {
+    @apply rounded-sm bg-muted px-2 py-1 font-mono text-xs text-muted-foreground;
+  }
+
+  /* ---------- 路由加载骨架（与页面结构一致，避免布局跳动） ---------- */
+  .page-skeleton__header {
+    @apply flex flex-col gap-2;
+  }
+
+  .page-skeleton__eyebrow {
+    @apply h-3 w-16;
+  }
+
+  .page-skeleton__title {
+    @apply h-7 w-40;
+  }
+
+  .page-skeleton__desc {
+    @apply h-4 w-72 max-w-full;
+  }
+
+  .page-skeleton__stats {
+    @apply grid grid-cols-2 gap-4 lg:grid-cols-4;
+  }
+
+  .page-skeleton__stat {
+    @apply h-28 rounded-lg;
+  }
+
+  .page-skeleton__block {
+    @apply h-80 rounded-lg;
+  }
+}

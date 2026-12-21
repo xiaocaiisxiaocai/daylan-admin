@@ -1,0 +1,105 @@
+'use client'
+
+import { FileIcon, UploadCloudIcon, XIcon } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { toast } from 'sonner'
+
+import { useI18n } from '@/components/providers/preferences-provider'
+import { Button } from '@/components/ui/button'
+import { formatNumber } from '@/lib/format'
+
+type FileUploadProps = {
+  value: File[]
+  onChange: (files: File[]) => void
+  accept?: string
+  maxSize?: number
+  multiple?: boolean
+}
+
+function formatSize(bytes: number, locale: Parameters<typeof formatNumber>[1]) {
+  if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, locale, { maximumFractionDigits: 1 })} KB`
+  return `${formatNumber(bytes / 1024 / 1024, locale, { maximumFractionDigits: 1 })} MB`
+}
+
+/** 拖拽 / 点击上传区。只负责选择与校验文件，实际上传交给调用方（如 Vercel Blob）。 */
+export function FileUpload({
+  value,
+  onChange,
+  accept = 'image/png,image/jpeg,application/pdf',
+  maxSize = 10 * 1024 * 1024,
+  multiple = true,
+}: FileUploadProps) {
+  const { t, locale } = useI18n()
+  const inputId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [dragging, setDragging] = useState(false)
+
+  function addFiles(list: FileList | null) {
+    if (!list) return
+    const accepted: File[] = []
+    for (const file of Array.from(list)) {
+      if (file.size > maxSize) {
+        toast.error(t('showcase.demo.uploadTooLarge', { name: file.name }))
+        continue
+      }
+      accepted.push(file)
+    }
+    onChange(multiple ? [...value, ...accepted] : accepted.slice(0, 1))
+  }
+
+  return (
+    <div className="file-upload">
+      <label
+        htmlFor={inputId}
+        className="file-upload__zone"
+        data-dragging={dragging}
+        onDragOver={(event) => {
+          event.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault()
+          setDragging(false)
+          addFiles(event.dataTransfer.files)
+        }}
+      >
+        <UploadCloudIcon className="file-upload__icon" aria-hidden="true" />
+        <span className="file-upload__title">{t('showcase.demo.upload')}</span>
+        <span className="file-upload__hint">{t('showcase.demo.uploadHint')}</span>
+        <input
+          ref={inputRef}
+          id={inputId}
+          type="file"
+          className="sr-only"
+          accept={accept}
+          multiple={multiple}
+          onChange={(event) => {
+            addFiles(event.target.files)
+            event.target.value = ''
+          }}
+        />
+      </label>
+
+      {value.length ? (
+        <ul className="file-upload__list">
+          {value.map((file, index) => (
+            <li key={`${file.name}-${index}`} className="file-upload__item">
+              <FileIcon className="file-upload__file-icon" aria-hidden="true" />
+              <span className="file-upload__name">{file.name}</span>
+              <span className="file-upload__size">{formatSize(file.size, locale)}</span>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`${t('showcase.demo.uploadRemove')} ${file.name}`}
+                onClick={() => onChange(value.filter((_, i) => i !== index))}
+              >
+                <XIcon />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
+}

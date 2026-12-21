@@ -1,0 +1,43 @@
+/*
+ * 用户偏好 → 结构令牌
+ * 偏好只修改令牌，不直接修改组件；组件通过令牌自动响应。
+ */
+
+/* ---------- 圆角 ---------- */
+:root[data-radius='none'] {
+  --radius: 0rem;
+}
+:root[data-radius='sm'] {
+  --radius: 0.3rem;
+}
+:root[data-radius='md'] {
+  --radius: 0.5rem;
+}
+:root[data-radius='lg'] {
+  --radius: 0.8rem;
+}
+
+/* ---------- 内容宽度 ---------- */
+:root[data-content-width='fluid'] {
+  --layout-content-max: 100%;
+}
+
+/* ---------- 信息密度 ---------- */
+:root[data-density='compact'] {
+  --layout-header-height: 3rem;
+  --layout-gutter: 0.75rem;
+  --layout-section-gap: 1rem;
+  --table-cell-py: 0.375rem;
+}
+
+@media (min-width: 768px) {
+  :root[data-density='compact'] {
+    --layout-gutter: 1rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root[data-density='compact'] {
+    --layout-gutter: 1.25rem;
+  }
+}

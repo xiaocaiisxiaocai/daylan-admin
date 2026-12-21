@@ -1,0 +1,35 @@
+/* 设置页面：Tabs + FormSection + 吸底 FormActions */
+
+@layer app {
+  .settings {
+    @apply flex flex-col;
+  }
+
+  .settings__tabs {
+    @apply gap-6;
+  }
+
+  .settings__panel {
+    @apply max-w-4xl;
+  }
+
+  .settings__row {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2;
+  }
+
+  .settings__select {
+    @apply w-full;
+  }
+
+  .settings__number {
+    @apply w-32 tabular-nums;
+  }
+
+  .settings__mono {
+    @apply font-mono text-xs;
+  }
+
+  .settings__danger-action {
+    @apply mt-3;
+  }
+}

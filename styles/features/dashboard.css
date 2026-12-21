@@ -1,0 +1,82 @@
+/*
+ * 仪表盘页面
+ * 结构：.page > StatGrid + .dashboard__grid(趋势 + 渠道) + .dashboard__grid--even(动态 + 待办)
+ */
+
+@layer app {
+  .dashboard__grid {
+    @apply grid grid-cols-1 lg:grid-cols-3;
+    gap: var(--layout-section-gap);
+  }
+
+  .dashboard__grid > .dashboard__trend {
+    @apply lg:col-span-2;
+  }
+
+  .dashboard__grid--even {
+    @apply lg:grid-cols-2;
+  }
+
+  .dashboard__chart {
+    @apply aspect-auto h-64 w-full;
+  }
+
+  .dashboard__channel {
+    @apply flex flex-col gap-4;
+  }
+
+  .dashboard__channel-chart {
+    @apply aspect-auto h-44 w-full;
+  }
+
+  .dashboard__channel-list {
+    @apply flex flex-col gap-2 text-sm;
+  }
+
+  .dashboard__channel-row {
+    @apply flex items-center justify-between text-muted-foreground;
+  }
+
+  .dashboard__channel-share {
+    @apply font-medium text-foreground tabular-nums;
+  }
+
+  /* ---------- 最近动态 ---------- */
+  .activity-list {
+    @apply flex flex-col gap-4;
+  }
+
+  .activity-list__item {
+    @apply flex items-start gap-3;
+  }
+
+  .activity-list__body {
+    @apply flex min-w-0 flex-col gap-0.5;
+  }
+
+  .activity-list__text {
+    @apply text-sm leading-relaxed text-pretty;
+  }
+
+  .activity-list__time {
+    @apply text-xs text-muted-foreground;
+  }
+
+  /* ---------- 待办 ---------- */
+  .task-list {
+    @apply flex flex-col gap-1;
+  }
+
+  .task-list__item {
+    @apply flex items-center gap-3 rounded-md px-2 py-2.5 hover:bg-muted/60;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .task-list__label {
+    @apply flex-1 cursor-pointer text-sm;
+  }
+
+  .task-list__item[data-done='true'] .task-list__label {
+    @apply text-muted-foreground line-through;
+  }
+}

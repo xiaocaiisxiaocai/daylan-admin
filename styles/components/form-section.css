@@ -1,0 +1,74 @@
+/*
+ * 表单分区 FormSection
+ * 桌面端左侧说明 / 右侧控件；移动端上下堆叠。
+ */
+
+@layer app {
+  .form-section {
+    @apply grid gap-6 py-8 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10;
+  }
+
+  .form-section + .form-section {
+    @apply border-t;
+  }
+
+  .form-section__intro {
+    @apply flex flex-col gap-1;
+  }
+
+  .form-section__title {
+    @apply text-base font-semibold text-foreground;
+  }
+
+  .form-section__description {
+    @apply text-sm leading-relaxed text-pretty text-muted-foreground;
+  }
+
+  .form-section__body {
+    @apply min-w-0;
+  }
+
+  /* 表单底部操作条：吸底，保证长表单随时可提交 */
+  .form-actions {
+    @apply sticky bottom-0 z-10 -mx-(--layout-gutter) flex items-center justify-end gap-2 border-t bg-background/90 py-3 backdrop-blur-md;
+    padding-inline: var(--layout-gutter);
+  }
+
+  .form-actions__hint {
+    @apply mr-auto text-xs text-muted-foreground;
+  }
+
+  /* Sheet / Dialog 内表单 */
+  .sheet-form {
+    @apply flex min-h-0 flex-1 flex-col;
+  }
+
+  .sheet-form__body {
+    @apply flex min-h-0 flex-1 flex-col;
+  }
+
+  .sheet-form__scroll {
+    @apply flex-1 overflow-y-auto px-4 py-2;
+  }
+
+  .sheet-form__row {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .sheet-form__footer {
+    @apply border-t sm:flex-row sm:justify-end;
+  }
+
+  /* ---------- 字段辅助 ---------- */
+  .field-optional {
+    @apply ml-1 text-xs font-normal text-muted-foreground;
+  }
+
+  .field-counter {
+    @apply tabular text-right text-xs;
+  }
+
+  .role-option {
+    @apply flex flex-col items-start gap-0.5 font-medium;
+  }
+}

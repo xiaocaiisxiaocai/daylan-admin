@@ -1,0 +1,29 @@
+/*
+ * 全局通知 Toast（sonner）
+ * 位置与堆叠规则见 components/providers/app-toaster.tsx。
+ */
+
+@layer app {
+  .app-toast {
+    @apply gap-3 shadow-lg;
+    font-family: var(--font-sans);
+    width: min(var(--width, 356px), calc(100vw - 24px));
+  }
+
+  /* 文案可换行（通知是句子），操作按钮保持单行 */
+  .app-toast [data-title],
+  .app-toast [data-description] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .app-toast [data-button] {
+    @apply shrink-0;
+    white-space: nowrap;
+  }
+
+  /* 关闭按钮位置在 app-toaster.tsx 中以内联变量设置（右上角） */
+  .app-toast .app-toast__close {
+    @apply border bg-popover text-muted-foreground hover:text-foreground;
+  }
+}

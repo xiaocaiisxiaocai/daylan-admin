@@ -1,0 +1,188 @@
+/*
+ * 图表组件
+ * 配色全部来自 --chart-1..5 与语义色令牌，明暗主题自动跟随。
+ */
+
+@layer app {
+  .chart {
+    @apply aspect-auto h-64 w-full;
+  }
+
+  /* 环形图 / 雷达图：正方形区域，窄屏不撑高 */
+  .chart--square {
+    @apply mx-auto aspect-square h-auto max-h-72 w-full;
+  }
+
+  .chart-tooltip-row {
+    @apply flex w-full items-center gap-2;
+  }
+
+  .chart-tooltip-dot {
+    @apply size-2.5 shrink-0 rounded-[2px];
+  }
+
+  .chart-tooltip-name {
+    @apply text-muted-foreground;
+  }
+
+  .chart-tooltip-value {
+    @apply ml-auto pl-3 font-mono font-medium text-foreground;
+  }
+
+  /* ---------- 仪表盘 ---------- */
+  .gauge {
+    @apply relative mx-auto flex w-full max-w-56 flex-col items-center;
+  }
+
+  .gauge__chart {
+    @apply aspect-auto h-32 w-full;
+  }
+
+  .gauge__caption {
+    @apply absolute inset-x-0 bottom-1 flex flex-col items-center;
+  }
+
+  .gauge__value {
+    @apply text-2xl font-semibold;
+  }
+
+  .gauge__label {
+    @apply text-xs text-muted-foreground;
+  }
+
+  /* ---------- 迷你趋势图 ---------- */
+  .sparkline {
+    @apply h-7 w-24 shrink-0 overflow-visible stroke-muted-foreground;
+  }
+
+  .sparkline[data-tone='good'] {
+    @apply stroke-success;
+  }
+
+  .sparkline[data-tone='bad'] {
+    @apply stroke-destructive;
+  }
+
+  .sparkline-list {
+    @apply flex w-full flex-col;
+  }
+
+  .sparkline-row {
+    @apply flex items-center gap-3 py-2 not-last:border-b;
+  }
+
+  .sparkline-row__name {
+    @apply min-w-0 flex-1 truncate text-sm;
+  }
+
+  .sparkline-row__value {
+    @apply w-16 shrink-0 text-right text-sm font-medium;
+  }
+
+  /* ---------- 漏斗 ---------- */
+  .funnel {
+    @apply flex w-full flex-col gap-2;
+  }
+
+  .funnel__row {
+    @apply grid items-center gap-x-3 text-sm;
+    grid-template-columns: minmax(3.5rem, 6rem) minmax(0, 1fr) auto 3.5rem;
+  }
+
+  .funnel__label {
+    @apply truncate text-muted-foreground;
+  }
+
+  .funnel__track {
+    @apply flex h-6 justify-center rounded-md bg-muted/50;
+  }
+
+  .funnel__bar {
+    @apply h-full rounded-md bg-primary;
+    transition: width var(--duration-slow) var(--ease-standard);
+  }
+
+  .funnel__value {
+    @apply min-w-12 text-right font-medium;
+  }
+
+  .funnel__rate {
+    @apply text-right text-xs text-muted-foreground;
+  }
+
+  /* ---------- 热力日历 ---------- */
+  .heatmap {
+    @apply flex w-full flex-col gap-2;
+    --heatmap-cell: 0.75rem;
+    --heatmap-gap: 3px;
+  }
+
+  @media (min-width: 40rem) {
+    .heatmap {
+      --heatmap-cell: 0.875rem;
+    }
+  }
+
+  .heatmap__scroll {
+    @apply overflow-x-auto pb-1;
+  }
+
+  .heatmap__body {
+    @apply flex w-max gap-2;
+  }
+
+  .heatmap__weekdays {
+    @apply flex flex-col text-xs text-muted-foreground;
+    gap: var(--heatmap-gap);
+    padding-top: calc(1rem + var(--heatmap-gap));
+  }
+
+  .heatmap__weekdays > span {
+    @apply flex items-center;
+    height: var(--heatmap-cell);
+  }
+
+  .heatmap__grid {
+    @apply grid;
+    gap: var(--heatmap-gap);
+  }
+
+  .heatmap__column {
+    @apply flex flex-col;
+    gap: var(--heatmap-gap);
+  }
+
+  .heatmap__month {
+    @apply h-4 overflow-visible text-xs whitespace-nowrap text-muted-foreground;
+  }
+
+  .heatmap__cell {
+    @apply rounded-[3px] bg-muted;
+    width: var(--heatmap-cell);
+    height: var(--heatmap-cell);
+  }
+
+  .heatmap__cell[data-level='1'] {
+    background: color-mix(in oklch, var(--primary) 28%, var(--muted));
+  }
+
+  .heatmap__cell[data-level='2'] {
+    background: color-mix(in oklch, var(--primary) 52%, var(--muted));
+  }
+
+  .heatmap__cell[data-level='3'] {
+    background: color-mix(in oklch, var(--primary) 76%, var(--muted));
+  }
+
+  .heatmap__cell[data-level='4'] {
+    @apply bg-primary;
+  }
+
+  .heatmap__cell[data-future] {
+    @apply bg-transparent;
+  }
+
+  .heatmap__legend {
+    @apply flex items-center gap-1 self-end text-xs text-muted-foreground;
+  }
+}

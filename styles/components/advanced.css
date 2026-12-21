@@ -1,0 +1,628 @@
+/*
+ * 高级组件 Advanced
+ * 树、穿梭框、级联、评分、取色器、数字输入、时间选择、结果页、图片预览、
+ * 通知中心、跑马灯、回到顶部、倒计时、水印、拖拽排序、看板、锚点
+ */
+
+@layer app {
+  /* ---------- 树 ---------- */
+  .tree {
+    @apply flex flex-col gap-0.5 text-sm;
+  }
+
+  .tree__item {
+    @apply flex h-8 cursor-default items-center gap-1.5 rounded-md pr-2 outline-none select-none hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring;
+    padding-left: calc(var(--tree-level, 0) * 1.25rem + 0.25rem);
+  }
+
+  .tree__item[aria-selected='true'] {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .tree__toggle {
+    @apply flex size-4 shrink-0 items-center justify-center text-muted-foreground;
+  }
+
+  .tree__toggle svg {
+    @apply size-3.5;
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .tree__toggle[data-open='true'] svg {
+    transform: rotate(90deg);
+  }
+
+  .tree__icon {
+    @apply size-4 shrink-0 text-muted-foreground;
+  }
+
+  .tree__label {
+    @apply min-w-0 truncate;
+  }
+
+  /* ---------- 穿梭框 ---------- */
+  .transfer {
+    @apply grid gap-3;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 40rem) {
+    .transfer {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+  }
+
+  .transfer__panel {
+    @apply flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card;
+  }
+
+  .transfer__header {
+    @apply flex items-center gap-2 border-b bg-muted/40 px-3 py-2;
+  }
+
+  .transfer__title {
+    @apply min-w-0 flex-1 truncate text-sm font-medium;
+  }
+
+  .transfer__count {
+    @apply shrink-0 text-xs text-muted-foreground;
+  }
+
+  .transfer__search {
+    @apply m-2 w-auto;
+  }
+
+  .transfer__list {
+    @apply flex h-56 flex-col gap-0.5 overflow-y-auto px-1 pb-2;
+  }
+
+  .transfer__item {
+    @apply flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted/60;
+  }
+
+  .transfer__item[data-disabled] {
+    @apply opacity-50;
+  }
+
+  .transfer__label {
+    @apply flex min-w-0 flex-1 cursor-pointer flex-col;
+  }
+
+  .transfer__name {
+    @apply truncate text-sm;
+  }
+
+  .transfer__desc {
+    @apply truncate text-xs text-muted-foreground;
+  }
+
+  .transfer__empty {
+    @apply flex flex-1 items-center justify-center text-sm text-muted-foreground;
+  }
+
+  .transfer__actions {
+    @apply flex items-center justify-center gap-2 sm:flex-col;
+  }
+
+  /* 手机上两栏上下排列，箭头改为指向下 / 上 */
+  @media (max-width: 39.99rem) {
+    .transfer__arrow {
+      transform: rotate(90deg);
+    }
+  }
+
+  /* ---------- 级联 ---------- */
+  .cascader {
+    @apply flex items-center gap-1;
+  }
+
+  .cascader__trigger {
+    @apply w-64 max-w-full justify-between font-normal;
+  }
+
+  .cascader__value {
+    @apply min-w-0 truncate;
+  }
+
+  .cascader__value[data-placeholder] {
+    @apply text-muted-foreground;
+  }
+
+  .cascader__panel {
+    @apply flex w-auto max-w-[calc(100vw-1.5rem)] overflow-x-auto p-1;
+  }
+
+  .cascader__column {
+    @apply flex max-h-64 w-36 shrink-0 flex-col gap-0.5 overflow-y-auto border-r p-1 last:border-r-0;
+  }
+
+  .cascader__option {
+    @apply flex h-8 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .cascader__option[aria-selected='true'] {
+    @apply bg-accent font-medium text-accent-foreground;
+  }
+
+  .cascader__option svg {
+    @apply size-4 shrink-0 text-muted-foreground;
+  }
+
+  .cascader__option-label {
+    @apply min-w-0 truncate;
+  }
+
+  /* ---------- 评分 ---------- */
+  .rating {
+    @apply inline-flex items-center gap-0.5;
+  }
+
+  .rating__option {
+    @apply cursor-pointer rounded-sm p-0.5 outline-none;
+  }
+
+  .rating__option:has(:focus-visible) {
+    @apply ring-2 ring-ring;
+  }
+
+  .rating__star {
+    @apply size-5 text-border;
+    transition: color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .rating__star[data-filled='true'] {
+    @apply fill-warning text-warning;
+  }
+
+  @media (hover: hover) {
+    .rating__option:hover .rating__star {
+      transform: scale(1.12);
+    }
+  }
+
+  /* ---------- 取色器 ---------- */
+  .color-picker__trigger {
+    @apply gap-2 font-normal;
+  }
+
+  .color-picker__swatch {
+    @apply size-4 shrink-0 rounded-sm ring-1 ring-border;
+    background: var(--swatch);
+  }
+
+  .color-picker__value {
+    @apply font-mono text-xs tabular;
+  }
+
+  .color-picker {
+    @apply flex w-64 flex-col gap-3 p-3;
+  }
+
+  .color-picker__heading {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+
+  .color-picker__grid {
+    @apply grid grid-cols-8 gap-1.5;
+  }
+
+  .color-picker__option {
+    @apply flex aspect-square items-center justify-center rounded-md outline-none ring-offset-2 ring-offset-popover focus-visible:ring-2 focus-visible:ring-ring;
+    background: var(--swatch);
+    color: oklch(1 0 0);
+  }
+
+  .color-picker__option[aria-checked='true'] {
+    @apply ring-2 ring-foreground;
+  }
+
+  .color-picker__option svg {
+    @apply size-3.5;
+  }
+
+  .color-picker__custom {
+    @apply flex items-start gap-2 border-t pt-3;
+  }
+
+  .color-picker__native-label {
+    @apply flex shrink-0 cursor-pointer items-center gap-2 text-xs font-normal text-muted-foreground;
+  }
+
+  .color-picker__native {
+    @apply size-8 cursor-pointer rounded-md border bg-transparent p-0.5;
+  }
+
+  .color-picker__hex {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+
+  .color-picker__input {
+    @apply h-8 font-mono uppercase;
+  }
+
+  .color-picker__error {
+    @apply text-xs text-destructive;
+  }
+
+  /* ---------- 数字输入 ---------- */
+  .number-input {
+    @apply w-44;
+  }
+
+  .number-input__field {
+    @apply tabular;
+  }
+
+  .number-input__steppers {
+    @apply gap-0.5;
+  }
+
+  /* ---------- 时间选择 ---------- */
+  /* ---------- 结果页 ---------- */
+  .result {
+    @apply mx-auto flex max-w-md flex-col items-center gap-3 px-4 py-12 text-center;
+  }
+
+  .result[data-compact] {
+    @apply py-6;
+  }
+
+  .result__icon {
+    @apply flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground;
+  }
+
+  .result[data-compact] .result__icon {
+    @apply size-11;
+  }
+
+  .result__icon svg {
+    @apply size-7;
+  }
+
+  .result[data-compact] .result__icon svg {
+    @apply size-5;
+  }
+
+  .result[data-status='success'] .result__icon {
+    @apply bg-success/12 text-success;
+  }
+
+  .result:is([data-status='error'], [data-status='serverError']) .result__icon {
+    @apply bg-destructive/12 text-destructive;
+  }
+
+  .result:is([data-status='warning'], [data-status='forbidden']) .result__icon {
+    @apply bg-warning/15 text-warning;
+  }
+
+  .result[data-status='info'] .result__icon {
+    @apply bg-primary/12 text-primary;
+  }
+
+  .result__title {
+    @apply text-lg font-semibold;
+  }
+
+  .result__desc {
+    @apply text-sm leading-relaxed text-muted-foreground;
+  }
+
+  .result__extra {
+    @apply w-full;
+  }
+
+  .result__actions {
+    @apply mt-2 flex flex-wrap items-center justify-center gap-2;
+  }
+
+  /* ---------- 图片预览 ---------- */
+  .image-preview {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-3;
+  }
+
+  .image-preview__thumb {
+    @apply relative block aspect-[4/3] w-full overflow-hidden rounded-lg border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .image-preview__img {
+    @apply object-cover;
+  }
+
+  .image-viewer {
+    @apply flex max-h-[92svh] w-[min(64rem,calc(100vw-1.5rem))] max-w-none flex-col gap-3 p-3 sm:max-w-none;
+  }
+
+  .image-viewer__title {
+    @apply truncate pr-8 text-sm font-medium;
+  }
+
+  .image-viewer__stage {
+    @apply relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted;
+    height: min(70svh, 40rem);
+  }
+
+  .image-viewer__canvas {
+    @apply relative size-full;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+
+  .image-viewer__img {
+    @apply object-contain;
+  }
+
+  .image-viewer__toolbar {
+    @apply flex flex-wrap items-center justify-center gap-1;
+  }
+
+  .image-viewer__counter,
+  .image-viewer__zoom {
+    @apply min-w-12 text-center text-xs text-muted-foreground;
+  }
+
+  .image-viewer__divider {
+    @apply mx-1 h-5 w-px bg-border;
+  }
+
+  /* ---------- 通知中心 ---------- */
+  .notify__trigger {
+    @apply relative;
+  }
+
+  .notify__badge {
+    @apply absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-none font-semibold text-background ring-2 ring-background;
+  }
+
+  .notify {
+    @apply flex flex-col gap-2 p-0;
+    width: min(22rem, calc(100vw - 1.5rem));
+  }
+
+  .notify__header {
+    @apply flex items-center justify-between gap-2 px-3 pt-3;
+  }
+
+  .notify__title {
+    @apply text-sm font-semibold;
+  }
+
+  .notify__tabs {
+    @apply mx-3 w-[calc(100%-1.5rem)];
+  }
+
+  .notify__tab-count {
+    @apply ml-1 rounded-full bg-muted px-1.5 text-[10px];
+  }
+
+  .notify__list {
+    @apply flex max-h-80 flex-col overflow-y-auto border-t;
+  }
+
+  .notify__item {
+    @apply flex w-full items-start gap-3 px-3 py-2.5 text-left outline-none hover:bg-muted/60 focus-visible:bg-muted;
+  }
+
+  .notify__icon {
+    @apply mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground;
+  }
+
+  .notify__icon svg {
+    @apply size-4;
+  }
+
+  .notify__body {
+    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+  }
+
+  .notify__text {
+    @apply line-clamp-2 text-sm whitespace-normal;
+  }
+
+  .notify__item[data-read] .notify__text {
+    @apply text-muted-foreground;
+  }
+
+  .notify__time {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .notify__dot {
+    @apply mt-2 size-2 shrink-0 rounded-full bg-primary;
+  }
+
+  .notify__empty {
+    @apply border-t px-3 py-8 text-center text-sm text-muted-foreground;
+  }
+
+  /* ---------- 跑马灯 ---------- */
+  .marquee {
+    @apply flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm;
+  }
+
+  .marquee__icon {
+    @apply size-4 shrink-0 text-warning;
+  }
+
+  .marquee__viewport {
+    @apply min-w-0 flex-1 overflow-hidden rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring;
+    mask-image: linear-gradient(90deg, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  }
+
+  .marquee__track {
+    @apply flex w-max;
+    --marquee-gap: 3rem;
+    gap: var(--marquee-gap);
+    animation: motion-marquee 28s linear infinite;
+  }
+
+  .marquee__viewport:is(:hover, :focus-visible) .marquee__track {
+    animation-play-state: paused;
+  }
+
+  .marquee__group {
+    @apply flex shrink-0 whitespace-nowrap;
+    gap: var(--marquee-gap);
+  }
+
+  html[data-motion='reduced'] .marquee__track {
+    animation: none;
+  }
+
+  html[data-motion='reduced'] .marquee__group[aria-hidden] {
+    @apply hidden;
+  }
+
+  /* ---------- 回到顶部（避开移动端底部安全区） ---------- */
+  .back-to-top {
+    @apply fixed z-40 rounded-full bg-background shadow-md;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, calc(env(safe-area-inset-bottom) + 1rem));
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
+  }
+
+  .back-to-top[data-visible] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  /* ---------- 倒计时 ---------- */
+  .countdown {
+    @apply flex items-end gap-2;
+  }
+
+  .countdown__part {
+    @apply flex items-baseline gap-1;
+  }
+
+  .countdown__value {
+    @apply min-w-11 rounded-md bg-muted px-2 py-1 text-center font-mono text-xl font-semibold;
+  }
+
+  .countdown__unit {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .countdown__done {
+    @apply text-sm font-medium text-success;
+  }
+
+  /* ---------- 水印 ---------- */
+  .watermark {
+    @apply relative isolate overflow-hidden;
+  }
+
+  .watermark__layer {
+    @apply pointer-events-none absolute inset-0 z-10;
+    background-repeat: repeat;
+    background-size: 240px 150px;
+  }
+
+  /* ---------- 拖拽排序 ---------- */
+  .sortable {
+    @apply flex flex-col gap-1.5 select-none;
+  }
+
+  .sortable__item {
+    @apply flex items-center gap-2 rounded-lg border bg-card px-2 py-1.5 text-sm;
+    transition: box-shadow var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .sortable__item[data-dragging] {
+    @apply z-10 border-primary/50 shadow-md;
+  }
+
+  .sortable__handle {
+    @apply flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing;
+  }
+
+  .sortable__handle[aria-pressed='true'] {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .sortable__handle svg {
+    @apply size-4;
+  }
+
+  .sortable__index {
+    @apply w-5 shrink-0 text-xs text-muted-foreground;
+  }
+
+  .sortable__label {
+    @apply min-w-0 truncate;
+  }
+
+  /* ---------- 看板（手机横向滑动，一屏一列） ---------- */
+  .kanban {
+    @apply flex gap-3 overflow-x-auto pb-1;
+    scroll-snap-type: x mandatory;
+  }
+
+  .kanban__column {
+    @apply flex w-[min(18rem,82vw)] shrink-0 flex-col gap-2 rounded-lg border bg-muted/40 p-2 md:w-auto md:flex-1;
+    scroll-snap-align: start;
+    transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .kanban__column[data-over] {
+    @apply border-primary/50 bg-accent/60;
+  }
+
+  .kanban__header {
+    @apply flex items-center justify-between gap-2 px-1;
+  }
+
+  .kanban__title {
+    @apply truncate text-sm font-medium;
+  }
+
+  .kanban__count {
+    @apply rounded-full bg-background px-2 text-xs text-muted-foreground;
+  }
+
+  .kanban__list {
+    @apply flex min-h-24 flex-col gap-2;
+  }
+
+  .kanban__card {
+    @apply flex cursor-grab flex-col gap-2 rounded-md border bg-card p-2.5 text-sm active:cursor-grabbing;
+  }
+
+  .kanban__card-title {
+    @apply line-clamp-2 whitespace-normal;
+  }
+
+  .kanban__move {
+    @apply w-full;
+  }
+
+  .kanban__empty {
+    @apply flex flex-1 items-center justify-center rounded-md border border-dashed py-6 text-xs text-muted-foreground;
+  }
+
+  /* ---------- 锚点目录 ---------- */
+  .anchor {
+    @apply flex flex-col gap-2 text-sm;
+  }
+
+  .anchor__title {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+
+  .anchor__list {
+    @apply flex flex-col border-l;
+  }
+
+  .anchor__link {
+    @apply -ml-px block truncate border-l-2 border-transparent py-1 pl-3 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring;
+    transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .anchor__link[aria-current] {
+    @apply border-primary font-medium text-foreground;
+  }
+}

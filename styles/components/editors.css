@@ -1,0 +1,313 @@
+/*
+ * 富文本编辑器（Tiptap）与流程图（React Flow）
+ * React Flow 自带样式已在组件内引入，这里只做主题令牌映射与布局。
+ */
+
+@layer app {
+  /* ================= 富文本 ================= */
+
+  .rte {
+    @apply flex w-full flex-col overflow-hidden rounded-lg border bg-background;
+  }
+
+  .rte:focus-within {
+    @apply border-ring ring-3 ring-ring/50;
+  }
+
+  .rte--loading {
+    @apply animate-pulse bg-muted/40;
+  }
+
+  .rte__toolbar {
+    @apply flex flex-wrap items-center gap-y-1 border-b bg-muted/40 p-1;
+  }
+
+  .rte__group {
+    @apply flex items-center gap-0.5;
+  }
+
+  .rte__divider {
+    @apply mx-1 h-5;
+  }
+
+  .rte__group:last-child .rte__divider {
+    @apply hidden;
+  }
+
+  .rte__scroll {
+    @apply max-h-96 overflow-y-auto;
+  }
+
+  .rte__content {
+    @apply min-h-full px-4 py-3 text-sm leading-7 outline-none;
+  }
+
+  .rte__footer {
+    @apply flex justify-end border-t px-3 py-1.5 text-xs;
+  }
+
+  .rte__count {
+    @apply text-muted-foreground;
+  }
+
+  .rte__count--near {
+    color: color-mix(in oklch, var(--warning) 60%, var(--foreground));
+  }
+
+  .rte__count[data-limit] {
+    @apply font-medium text-destructive;
+  }
+
+  .rte__link {
+    @apply w-80 max-w-[calc(100vw-1.5rem)] p-3;
+  }
+
+  .rte__link-form {
+    @apply flex flex-col gap-2;
+  }
+
+  .rte__link-label {
+    @apply text-sm font-medium;
+  }
+
+  .rte__link-error {
+    @apply text-xs text-destructive;
+  }
+
+  .rte__link-actions {
+    @apply flex justify-end gap-2;
+  }
+
+  /* 文档内容样式：编辑与只读共用 */
+  .rte__content > * + * {
+    @apply mt-3;
+  }
+
+  .rte__content h2 {
+    @apply text-xl font-semibold;
+  }
+
+  .rte__content h3 {
+    @apply text-lg font-semibold;
+  }
+
+  .rte__content ul {
+    @apply list-disc pl-6;
+  }
+
+  .rte__content ol {
+    @apply list-decimal pl-6;
+  }
+
+  .rte__content li > p {
+    @apply m-0;
+  }
+
+  .rte__content blockquote {
+    @apply border-l-4 pl-4 text-muted-foreground italic;
+  }
+
+  .rte__content code {
+    @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+  }
+
+  .rte__content pre {
+    @apply overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs leading-6;
+  }
+
+  .rte__content pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .rte__content hr {
+    @apply my-4 border-border;
+  }
+
+  .rte__content a {
+    @apply text-primary underline underline-offset-2;
+  }
+
+  .rte__content p.is-editor-empty:first-child::before {
+    @apply pointer-events-none float-left h-0 text-muted-foreground;
+    content: attr(data-placeholder);
+  }
+
+  .rte-view {
+    @apply w-full rounded-lg border bg-muted/20;
+  }
+
+  .rte__content--readonly {
+    @apply cursor-default;
+  }
+
+  /* ================= 流程图 ================= */
+
+  .flow-editor {
+    @apply flex w-full flex-col gap-3 lg:flex-row;
+  }
+
+  .flow-editor__main {
+    @apply flex min-w-0 flex-1 flex-col gap-2;
+  }
+
+  .flow-editor__canvas {
+    @apply h-[26rem] min-w-0 overflow-hidden rounded-lg border sm:h-[30rem];
+  }
+
+  /* 把 React Flow 的颜色变量映射到应用令牌，明暗主题与主题色自动一致（新版靠 CSS light-dark()，无需 colorMode） */
+  .flow-editor__canvas .react-flow,
+  .org-chart .react-flow {
+    --xy-background-color: var(--background);
+    --xy-node-color: var(--foreground);
+    --xy-node-border: 1px solid var(--border);
+    --xy-edge-stroke: var(--muted-foreground);
+    --xy-edge-stroke-selected: var(--primary);
+    --xy-handle-background-color: var(--primary);
+    --xy-handle-border-color: var(--background);
+    --xy-minimap-background-color: var(--card);
+    --xy-minimap-mask-background-color: color-mix(in oklch, var(--background) 70%, transparent);
+    --xy-controls-button-background-color: var(--card);
+    --xy-controls-button-color: var(--foreground);
+    --xy-controls-button-border-color: var(--border);
+    --xy-attribution-background-color: transparent;
+  }
+
+  .flow-editor__toolbar {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  .flow-editor__minimap {
+    @apply hidden! sm:block!;
+  }
+
+  .flow-node {
+    @apply flex h-14 w-44 items-center gap-2 rounded-xl border-2 bg-card px-3 text-sm shadow-sm;
+  }
+
+  .flow-node[data-kind='start'],
+  .flow-node[data-kind='end'] {
+    @apply rounded-full;
+  }
+
+  .flow-node[data-kind='start'] {
+    @apply border-success/70;
+  }
+
+  .flow-node[data-kind='task'] {
+    @apply border-primary/50;
+  }
+
+  .flow-node[data-kind='decision'] {
+    @apply border-dashed border-warning;
+  }
+
+  .flow-node[data-kind='end'] {
+    @apply border-foreground/40;
+  }
+
+  .flow-node[data-selected] {
+    @apply ring-3 ring-ring/60;
+  }
+
+  .flow-node__icon {
+    @apply size-4 shrink-0 text-muted-foreground;
+  }
+
+  .flow-node[data-kind='start'] .flow-node__icon {
+    @apply text-success;
+  }
+
+  .flow-node[data-kind='task'] .flow-node__icon {
+    @apply text-primary;
+  }
+
+  .flow-node[data-kind='decision'] .flow-node__icon {
+    color: color-mix(in oklch, var(--warning) 80%, var(--foreground));
+  }
+
+  .flow-node__label {
+    @apply min-w-0 truncate font-medium;
+  }
+
+  .flow-editor__side {
+    @apply flex w-full shrink-0 flex-col gap-3 lg:w-72;
+  }
+
+  .flow-side__section {
+    @apply flex flex-col gap-3 rounded-lg border p-3;
+  }
+
+  .flow-side__title {
+    @apply text-sm font-semibold;
+  }
+
+  .flow-side__form {
+    @apply flex flex-col gap-3;
+  }
+
+  .flow-side__field {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .flow-side__empty {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .flow-side__edges {
+    @apply flex flex-col gap-1;
+  }
+
+  .flow-side__edge {
+    @apply flex items-center justify-between gap-2 rounded-md bg-muted/50 py-0.5 pr-0.5 pl-2 text-sm;
+  }
+
+  .flow-side__edge-name {
+    @apply min-w-0 truncate;
+  }
+
+  .flow-side__issues {
+    @apply flex flex-col gap-1;
+  }
+
+  .flow-side__issue {
+    @apply flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm;
+  }
+
+  button.flow-side__issue {
+    @apply cursor-pointer outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .flow-side__issue-icon {
+    @apply mt-0.5 size-4 shrink-0;
+  }
+
+  .flow-side__ok {
+    @apply flex items-center gap-2 text-sm text-success;
+  }
+
+  .flow-side__ok svg {
+    @apply size-4 shrink-0;
+  }
+
+  /* ================= 组织架构图 ================= */
+
+  .org-chart {
+    @apply h-[26rem] w-full overflow-hidden rounded-lg border sm:h-[28rem];
+  }
+
+  .org-node {
+    @apply flex w-47 items-center gap-2 rounded-xl border bg-card px-3 py-2 shadow-sm;
+  }
+
+  .org-node__text {
+    @apply flex min-w-0 flex-col;
+  }
+
+  .org-node__name {
+    @apply truncate text-sm font-medium;
+  }
+
+  .org-node__title {
+    @apply truncate text-xs text-muted-foreground;
+  }
+}

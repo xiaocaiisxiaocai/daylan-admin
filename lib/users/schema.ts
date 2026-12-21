@@ -1,0 +1,42 @@
+import { z } from 'zod'
+
+export const USER_ROLES = ['admin', 'editor', 'viewer'] as const
+export const USER_STATUSES = ['active', 'invited', 'suspended'] as const
+export const DEPARTMENTS = ['product', 'engineering', 'design', 'operations', 'sales'] as const
+
+export type UserRole = (typeof USER_ROLES)[number]
+export type UserStatus = (typeof USER_STATUSES)[number]
+export type Department = (typeof DEPARTMENTS)[number]
+
+export type User = {
+  id: string
+  name: string
+  email: string
+  phone?: string
+  role: UserRole
+  status: UserStatus
+  department: Department
+  bio?: string
+  createdAt: string
+  lastActiveAt: string | null
+}
+
+/**
+ * 前后端共用的校验 schema。错误信息使用 i18n key，
+ * 由前端翻译后展示，服务端直接返回 key。
+ */
+export const userInputSchema = z.object({
+  name: z.string().trim().min(1, 'users.validation.nameRequired').max(32, 'users.validation.nameTooLong'),
+  email: z.string().trim().toLowerCase().pipe(z.email('users.validation.emailInvalid')),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^(1\d{10})?$/, 'users.validation.phoneInvalid')
+    .optional(),
+  role: z.enum(USER_ROLES),
+  status: z.enum(USER_STATUSES),
+  department: z.enum(DEPARTMENTS),
+  bio: z.string().trim().max(200, 'users.validation.bioTooLong').optional(),
+})
+
+export type UserInput = z.infer<typeof userInputSchema>

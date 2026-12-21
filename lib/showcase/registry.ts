@@ -1,0 +1,225 @@
+import {
+  BellRingIcon,
+  BoxIcon,
+  BriefcaseBusinessIcon,
+  CalendarClockIcon,
+  WorkflowIcon,
+  ChartColumnIcon,
+  CompassIcon,
+  LayersIcon,
+  MousePointerClickIcon,
+  PuzzleIcon,
+  SparklesIcon,
+  TableIcon,
+  type LucideIcon,
+} from 'lucide-react'
+
+export const showcaseCategories = [
+  'basic',
+  'form',
+  'data',
+  'feedback',
+  'overlay',
+  'navigation',
+  'business',
+  'datetime',
+  'charts',
+  'editors',
+  'advanced',
+  'effects',
+] as const
+
+export type ShowcaseCategory = (typeof showcaseCategories)[number]
+
+type CategoryMeta = {
+  icon: LucideIcon
+  /** 组件名保持英文，与 components/ui 文件名一致，便于检索 */
+  components: string[]
+}
+
+/** 组件库目录：总览页、分类页与命令面板共用这一份清单 */
+export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
+  basic: {
+    icon: MousePointerClickIcon,
+    components: ['Button', 'ButtonGroup', 'Badge', 'Avatar', 'Kbd', 'Toggle', 'ToggleGroup', 'Separator'],
+  },
+  form: {
+    icon: BoxIcon,
+    components: [
+      'Field',
+      'Input',
+      'InputGroup',
+      'Textarea',
+      'Select',
+      'NativeSelect',
+      'Combobox',
+      'Checkbox',
+      'RadioGroup',
+      'Switch',
+      'Slider',
+      'InputOTP',
+      'Calendar',
+      'Segmented',
+      'RangeSlider',
+      'OptionCards',
+      'TreeSelect',
+      'PhoneInput',
+      'CurrencyInput',
+      'CountedTextarea',
+    ],
+  },
+  data: {
+    icon: TableIcon,
+    components: [
+      'Table',
+      'Card',
+      'Item',
+      'Accordion',
+      'Carousel',
+      'AspectRatio',
+      'Chart',
+      'Tag',
+      'ProgressRing',
+      'Indicator',
+      'QRCode',
+      'CodeBlock',
+      'JsonViewer',
+      'VirtualList',
+      'CommentThread',
+    ],
+  },
+  feedback: {
+    icon: BellRingIcon,
+    components: ['Alert', 'Toast', 'Progress', 'Spinner', 'Skeleton', 'Empty', 'Popconfirm', 'SplitButton', 'Tour', 'FloatButton', 'LoadingOverlay'],
+  },
+  overlay: {
+    icon: LayersIcon,
+    components: [
+      'Dialog',
+      'AlertDialog',
+      'Sheet',
+      'Drawer',
+      'Popover',
+      'Tooltip',
+      'HoverCard',
+      'DropdownMenu',
+      'ContextMenu',
+      'Command',
+    ],
+  },
+  navigation: {
+    icon: CompassIcon,
+    components: [
+      'Breadcrumb',
+      'Pagination',
+      'Tabs',
+      'NavigationMenu',
+      'Menubar',
+      'Collapsible',
+      'ScrollArea',
+      'Resizable',
+      'Sidebar',
+    ],
+  },
+  business: {
+    icon: BriefcaseBusinessIcon,
+    components: [
+      'PageHeader',
+      'StatCard',
+      'StatusBadge',
+      'DataTable',
+      'FormSection',
+      'ConfirmDialog',
+      'Steps',
+      'Timeline',
+      'DescriptionList',
+      'FileUpload',
+      'TagInput',
+      'PasswordInput',
+      'CopyButton',
+      'Shortcut',
+    ],
+  },
+  datetime: {
+    icon: CalendarClockIcon,
+    components: [
+      'DatePicker',
+      'DateRangePicker',
+      'DateTimePicker',
+      'TimePicker',
+      'TimeRangePicker',
+      'MonthPicker',
+      'YearPicker',
+      'ScheduleCalendar',
+      'LiveClock',
+      'RelativeTime',
+      'Stopwatch',
+      'CountdownTimer',
+      'Countdown',
+    ],
+  },
+  charts: {
+    icon: ChartColumnIcon,
+    components: [
+      'LineChart',
+      'BarChart',
+      'AreaChart',
+      'DonutChart',
+      'RadarChart',
+      'GaugeChart',
+      'CalendarHeatmap',
+      'FunnelChart',
+      'Sparkline',
+    ],
+  },
+  editors: {
+    icon: WorkflowIcon,
+    components: ['RichTextEditor', 'RichTextView', 'FlowEditor', 'OrgChart'],
+  },
+  advanced: {
+    icon: PuzzleIcon,
+    components: [
+      'DataTable+',
+      'TreeView',
+      'Transfer',
+      'Cascader',
+      'Rating',
+      'ColorPicker',
+      'NumberInput',
+      'NotificationCenter',
+      'Marquee',
+      'ImagePreview',
+      'SortableList',
+      'Watermark',
+      'Kanban',
+      'Anchor',
+      'Result',
+      'BackToTop',
+    ],
+  },
+  effects: {
+    icon: SparklesIcon,
+    components: [
+      'ParticleField',
+      'DataGlobe',
+      'BarChart3D',
+      'ModelViewer',
+      'ConstellationCanvas',
+      'WaveLines',
+      'SpotlightCard',
+      'TiltCard',
+      'Confetti',
+      'Typewriter',
+      'AnimatedNumber',
+      'Stagger',
+      'ScrollReveal',
+      'Motion utilities',
+    ],
+  },
+}
+
+export const showcaseTotal = Object.values(showcaseRegistry).reduce((sum, c) => sum + c.components.length, 0)
+
+export function isShowcaseCategory(value: string): value is ShowcaseCategory {
+  return (showcaseCategories as readonly string[]).includes(value)
+}

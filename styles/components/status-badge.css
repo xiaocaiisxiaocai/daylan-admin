@@ -1,0 +1,41 @@
+/*
+ * 状态标识 StatusBadge
+ * 颜色只落在圆点上，文字保持前景色 —— 保证对比度，且不依赖颜色单独传达信息。
+ */
+
+@layer app {
+  .status-dot {
+    @apply inline-block size-1.5 shrink-0 rounded-full bg-muted-foreground;
+  }
+
+  .status-dot[data-tone='success'] {
+    @apply bg-success;
+  }
+
+  .status-dot[data-tone='warning'] {
+    @apply bg-warning;
+  }
+
+  .status-dot[data-tone='danger'] {
+    @apply bg-destructive;
+  }
+
+  /* info（如“已邀请”待处理态）用 warning 色，避免在青绿/松绿主题下与 success 混淆 */
+  .status-dot[data-tone='info'] {
+    @apply bg-warning;
+  }
+
+  .status-dot[data-pulse='true'] {
+    animation: status-pulse 2s var(--ease-standard) infinite;
+  }
+
+  @keyframes status-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}

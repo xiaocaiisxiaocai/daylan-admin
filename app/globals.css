@@ -1,0 +1,49 @@
+/*
+ * 样式入口（只做聚合，不写具体样式）
+ * 顺序即层级：框架 → 令牌 → 主题映射 → 基础 → 布局 → 组件 → 业务模块
+ */
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * 自定义 app 层位于 utilities 之后：
+ * 业务组件的语义类挂到 shadcn 原语上时，可以稳定覆盖原语内部的 Tailwind 工具类，
+ * 从而让 TSX 只写语义类名，样式全部收敛到 styles/ 目录。
+ */
+@layer theme, base, components, utilities, app;
+
+@import '../styles/tokens.css';
+@import '../styles/themes/color-themes.css';
+@import '../styles/themes/preferences.css';
+@import '../styles/theme.css';
+@import '../styles/base.css';
+@import '../styles/motion.css';
+@import '../styles/text.css';
+
+@import '../styles/layout/app-shell.css';
+@import '../styles/layout/system-pages.css';
+
+@import '../styles/components/page-header.css';
+@import '../styles/components/stat-card.css';
+@import '../styles/components/status-badge.css';
+@import '../styles/components/data-table.css';
+@import '../styles/components/table-query.css';
+@import '../styles/components/form-section.css';
+@import '../styles/components/business.css';
+@import '../styles/components/showcase.css';
+@import '../styles/components/showcase-advanced.css';
+@import '../styles/components/toast.css';
+@import '../styles/components/effects.css';
+@import '../styles/components/advanced.css';
+@import '../styles/components/datetime.css';
+@import '../styles/components/charts.css';
+@import '../styles/components/extras.css';
+@import '../styles/components/editors.css';
+
+@import '../styles/features/dashboard.css';
+@import '../styles/features/settings.css';
+@import '../styles/features/design-system.css';

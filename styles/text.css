@@ -1,0 +1,85 @@
+/*
+ * 文本排版规则 Text
+ * ------------------------------------------------------------------
+ * 规则：「短文本」永不折行；空间不足时单行截断加省略号（完整内容通过 title / Tooltip 提供）。
+ *       「长文本」（段落、描述、提示）正常换行。
+ *
+ * 短文本：按钮、标签、徽标、表头、页签、菜单项、导航项、面包屑、卡片标题、表单标签、
+ *         下拉框当前值、快捷键、统计数字。
+ * 中文没有空格分词，浏览器可以在任意两个汉字之间断行，
+ * 因此「近 30 天」「已邀请」这类短语在窄容器里极易被拆成两行 —— 必须显式禁止。
+ */
+
+@layer app {
+  :where(
+      button,
+      a[data-slot],
+      label,
+      legend,
+      th,
+      kbd,
+      [role='tab'],
+      [role='menuitem'],
+      [role='menuitemradio'],
+      [role='menuitemcheckbox'],
+      [role='option'],
+      [data-slot='badge'],
+      [data-slot='button'],
+      [data-slot='toggle-group-item'],
+      [data-slot='tabs-trigger'],
+      [data-slot='card-title'],
+      [data-slot='field-label'],
+      [data-slot='field-legend'],
+      [data-slot='breadcrumb-item'],
+      [data-slot='breadcrumb-link'],
+      [data-slot='breadcrumb-page'],
+      [data-slot='select-value'],
+      [data-slot='sidebar-menu-button'],
+      [data-slot='sidebar-group-label'],
+      [data-slot='dropdown-menu-label'],
+      [data-slot='kbd']
+    ) {
+    white-space: nowrap;
+  }
+
+  /* 单行容器中的长文本截断（需配合 min-width: 0 才能在 flex / grid 中生效） */
+  :where([data-slot='card-title'], [data-slot='select-value'], [data-slot='breadcrumb-page']) {
+    @apply min-w-0 truncate;
+  }
+
+  /*
+   * 例外：可点击的大区块（卡片式单选、上传区、列表项）里包含说明文字，
+   * 说明部分必须允许换行，否则会撑破容器。
+   */
+  :where(label, button, [role='option'], [role='menuitem'])
+    :where(p, [data-slot='field-description'], [data-slot='item-description'], .text-wrap-allowed) {
+    white-space: normal;
+  }
+
+  /* 通用：单行截断 */
+  .text-single {
+    @apply min-w-0 truncate;
+  }
+
+  /* 通用：多行截断（列表摘要等），超出部分省略 */
+  .text-clamp-2 {
+    @apply line-clamp-2;
+  }
+
+  /* 标题：允许换行时尽量均衡断行，避免末行只剩一两个字 */
+  :where(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  :where(p) {
+    text-wrap: pretty;
+  }
+
+  /*
+   * 长串（邮箱、URL、编号）在窄屏段落中可断开，不撑出横向滚动。
+   * 不作用于 td：会让表格列按最小内容宽度塌缩；表格统一横向滚动。
+   */
+  :where(p, dd) {
+    overflow-wrap: anywhere;
+  }
+}

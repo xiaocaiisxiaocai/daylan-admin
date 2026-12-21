@@ -1,0 +1,331 @@
+/* 组件库：总览卡片 + DemoBlock 示例容器 */
+
+@layer app {
+  /* ---------- 总览 ---------- */
+  .showcase-overview {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3;
+  }
+
+  .category-card {
+    @apply flex h-full flex-col gap-4 rounded-xl border bg-card p-5 text-card-foreground outline-none;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  .category-card:hover {
+    @apply border-primary/40 shadow-sm;
+  }
+
+  .category-card:focus-visible {
+    @apply ring-3 ring-ring/50;
+  }
+
+  .category-card__head {
+    @apply flex items-center justify-between;
+  }
+
+  .category-card__icon {
+    @apply flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary;
+  }
+
+  .category-card__icon svg {
+    @apply size-5;
+  }
+
+  .category-card__count {
+    @apply text-xs text-muted-foreground tabular-nums;
+  }
+
+  .category-card__body {
+    @apply flex flex-col gap-1;
+  }
+
+  .category-card__title {
+    @apply text-base font-semibold;
+  }
+
+  .category-card__desc {
+    @apply text-sm leading-relaxed text-pretty text-muted-foreground;
+  }
+
+  .category-card__tags {
+    @apply flex flex-wrap gap-1.5;
+  }
+
+  .category-card__tag {
+    @apply rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground;
+  }
+
+  .category-card__link {
+    @apply mt-auto flex items-center gap-1 text-sm font-medium text-primary;
+  }
+
+  .category-card__link svg {
+    @apply size-4;
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .category-card:hover .category-card__link svg {
+    @apply translate-x-0.5;
+  }
+
+  /* ---------- DemoBlock ---------- */
+  .demo-grid {
+    @apply grid grid-cols-1 gap-4 lg:grid-cols-2;
+  }
+
+  .demo {
+    @apply flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-card-foreground;
+  }
+
+  .demo--wide {
+    @apply lg:col-span-2;
+  }
+
+  .demo__header {
+    @apply flex items-center justify-between border-b px-4 py-3;
+  }
+
+  .demo__title {
+    @apply min-w-0 truncate font-mono text-sm font-medium;
+  }
+
+  .demo__preview {
+    @apply flex-1 p-5;
+  }
+
+  .demo__preview--row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .demo__preview--stack {
+    @apply flex flex-col gap-4;
+  }
+
+  .demo__preview--center {
+    @apply flex items-center justify-center;
+  }
+
+  .demo__preview--full {
+    @apply flex flex-col;
+  }
+
+  .demo__code {
+    @apply flex items-center justify-between gap-2 border-t bg-muted/40 py-1.5 pr-1.5 pl-4;
+  }
+
+  .demo__code-text {
+    @apply truncate font-mono text-xs text-muted-foreground;
+  }
+
+  .demo__label {
+    @apply text-sm font-medium;
+  }
+
+  .demo__divider {
+    @apply h-6;
+  }
+
+  .demo__inline {
+    @apply flex h-5 items-center gap-3 text-sm;
+  }
+
+  .demo__full {
+    @apply w-full;
+  }
+
+  .demo__body {
+    @apply text-sm leading-relaxed text-muted-foreground;
+  }
+
+  .demo__field-head {
+    @apply flex items-center justify-between;
+  }
+
+  .demo__value {
+    @apply text-sm text-muted-foreground tabular-nums;
+  }
+
+  .demo__tags {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .demo__rings {
+    @apply flex flex-wrap items-center justify-center gap-6;
+  }
+
+  .demo__ring {
+    @apply flex flex-col items-center gap-2;
+  }
+
+  .demo__tour-targets {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .demo__float-stage {
+    @apply relative h-40 w-full rounded-lg border border-dashed bg-muted/30;
+  }
+
+  .demo__loaded {
+    @apply flex flex-col items-start gap-2 rounded-lg border p-4;
+  }
+
+  .demo__loaded-title {
+    @apply text-sm font-medium;
+  }
+
+  .chart-toolbar {
+    @apply mb-2 flex justify-end;
+  }
+
+  .gauge-row {
+    @apply grid w-full grid-cols-1 gap-4 sm:grid-cols-3;
+  }
+
+  .demo__plain-list {
+    @apply flex flex-col gap-2 text-sm;
+  }
+
+  .demo__calendar {
+    @apply rounded-lg border;
+  }
+
+  .demo__card-footer {
+    @apply justify-end gap-2;
+  }
+
+  .demo__carousel {
+    @apply w-full max-w-56 sm:max-w-xs;
+  }
+
+  .demo__slide {
+    @apply flex aspect-square items-center justify-center rounded-lg border bg-muted text-lg font-semibold;
+  }
+
+  .demo__media {
+    @apply overflow-hidden rounded-lg bg-muted;
+  }
+
+  .demo__media-img {
+    @apply object-cover;
+  }
+
+  .demo__chart {
+    @apply h-56 w-full;
+  }
+
+  .demo__skeleton-row {
+    @apply flex items-center gap-3;
+  }
+
+  .demo__skeleton-avatar {
+    @apply size-10 rounded-full;
+  }
+
+  .demo__skeleton-lines {
+    @apply flex flex-1 flex-col gap-2;
+  }
+
+  .demo__skeleton-line {
+    @apply h-4 w-3/4;
+  }
+
+  .demo__skeleton-line--short {
+    @apply w-1/2;
+  }
+
+  .demo__skeleton-block {
+    @apply h-24 w-full rounded-lg;
+  }
+
+  .demo__empty {
+    @apply border border-dashed;
+  }
+
+  .demo__sheet-body {
+    @apply px-4;
+  }
+
+  .demo__hover {
+    @apply flex items-center gap-3;
+  }
+
+  .demo__hover-text {
+    @apply flex flex-col;
+  }
+
+  .demo__hover-name {
+    @apply text-sm font-medium;
+  }
+
+  .demo__hover-meta {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .demo__context-area {
+    @apply flex h-32 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground select-none;
+  }
+
+  .demo__command {
+    @apply rounded-lg border;
+  }
+
+  /* 预留高度，避免延迟挂载时产生布局偏移 */
+  .demo__command-slot {
+    @apply w-full;
+    min-height: 13.5rem;
+  }
+
+  .demo__tab-panel {
+    @apply rounded-lg border p-4 text-sm text-muted-foreground;
+  }
+
+  .demo__nav-menu {
+    @apply flex w-48 flex-col gap-1 p-1;
+  }
+
+  .demo__collapsible {
+    @apply flex flex-col gap-2;
+  }
+
+  .demo__collapsible-head {
+    @apply flex items-center justify-between text-sm font-medium;
+  }
+
+  .demo__collapsible-content {
+    @apply flex flex-col gap-2;
+  }
+
+  .demo__collapsible-item {
+    @apply rounded-md border px-3 py-2 font-mono text-xs;
+  }
+
+  .demo__scroll {
+    @apply h-48 rounded-lg border;
+  }
+
+  .demo__scroll-inner {
+    @apply p-3;
+  }
+
+  .demo__scroll-item {
+    @apply py-2 font-mono text-xs;
+  }
+
+  .demo__resizable {
+    @apply min-h-40 rounded-lg border;
+  }
+
+  .demo__panel {
+    @apply flex h-full items-center justify-center p-6 text-sm text-muted-foreground;
+  }
+
+  .demo__secret {
+    @apply rounded-md bg-muted px-2 py-1 font-mono text-xs;
+  }
+
+  .demo__form {
+    @apply flex flex-col gap-6;
+  }
+}
