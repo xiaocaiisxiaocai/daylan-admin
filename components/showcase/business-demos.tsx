@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { formatCurrency } from '@/lib/format'
 
 import { DemoBlock, DemoGrid } from './demo-block'
+import { EditableTableDemo } from './editable-table-demo'
 
 export function BusinessDemos() {
   const { t, locale } = useI18n()
@@ -68,6 +69,8 @@ export function BusinessDemos() {
           <ArrowRightIcon data-icon="inline-end" />
         </Link>
       </DemoBlock>
+
+      <EditableTableDemo />
 
       <DemoBlock title="Steps" code="<Steps items={items} current={1} />" layout="stack" wide>
         <Steps

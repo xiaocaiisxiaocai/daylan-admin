@@ -132,6 +132,7 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
       'StatCard',
       'StatusBadge',
       'DataTable',
+      'EditableTable',
       'FormSection',
       'ConfirmDialog',
       'Steps',

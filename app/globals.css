@@ -34,6 +34,7 @@
 @import '../styles/components/status-badge.css';
 @import '../styles/components/data-table.css';
 @import '../styles/components/table-query.css';
+@import '../styles/components/editable-table.css';
 @import '../styles/components/form-section.css';
 @import '../styles/components/business.css';
 @import '../styles/components/showcase.css';

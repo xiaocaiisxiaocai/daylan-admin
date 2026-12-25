@@ -1,0 +1,144 @@
+/*
+ * 可编辑表格 EditableTable
+ * 结构：.editable-table > .editable-table__frame（可横向滚动）+ .editable-table__bar
+ */
+
+@layer app {
+  .editable-table {
+    @apply flex w-full min-w-0 flex-col gap-3;
+  }
+
+  .editable-table__frame {
+    @apply overflow-hidden rounded-lg border bg-card;
+  }
+
+  .editable-table__table {
+    table-layout: fixed;
+  }
+
+  .editable-table__head-row {
+    @apply bg-muted hover:bg-muted;
+  }
+
+  .editable-table__head {
+    @apply border-l px-2.5 text-muted-foreground;
+  }
+
+  .editable-table__number {
+    @apply px-1 text-center font-normal text-muted-foreground tabular-nums;
+  }
+
+  .editable-table__cell {
+    @apply relative border-l p-0;
+  }
+
+  .editable-table__row .editable-table__number,
+  .editable-table__action {
+    @apply h-9 py-1;
+  }
+
+  .editable-table__action {
+    @apply border-l px-1 text-center text-muted-foreground;
+  }
+
+  .editable-table__control {
+    @apply relative;
+  }
+
+  .editable-table__input,
+  .editable-table__select [data-slot='native-select'] {
+    @apply block h-9 w-full min-w-0 truncate rounded-none border-0 bg-transparent px-2.5 text-base outline-none md:text-sm;
+    box-shadow: none;
+  }
+
+  .editable-table__input::placeholder {
+    @apply text-muted-foreground;
+  }
+
+  .editable-table__select {
+    @apply w-full;
+  }
+
+  .editable-table__select [data-slot='native-select'] {
+    @apply pr-7;
+  }
+
+  .editable-table__select [data-slot='native-select'][data-empty] {
+    @apply text-muted-foreground;
+  }
+
+  .editable-table [data-align='end'] {
+    @apply text-right tabular-nums;
+  }
+
+  /* 选中：细框；编辑：加底色，两种状态一眼可辨 */
+  .editable-table__input:focus,
+  .editable-table__select [data-slot='native-select']:focus-visible,
+  .editable-table__computed:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
+    outline: none;
+  }
+
+  .editable-table__input[data-editing] {
+    @apply bg-background;
+  }
+
+  .editable-table__computed {
+    @apply h-9 truncate bg-muted/40 px-2.5 py-0 leading-9 text-muted-foreground;
+  }
+
+  .editable-table__check {
+    @apply flex h-9 items-center justify-center;
+  }
+
+  .editable-table__cell:has(.editable-table__calendar) .editable-table__input {
+    @apply pr-8;
+  }
+
+  .editable-table__calendar {
+    @apply absolute top-1.5 right-1 text-muted-foreground;
+  }
+
+  .editable-table__cell[data-invalid] {
+    @apply bg-destructive/5;
+  }
+
+  .editable-table__cell[data-invalid] :is(.editable-table__input, [data-slot='native-select']):not(:focus) {
+    box-shadow: inset 0 0 0 1px var(--destructive);
+  }
+
+  /* 聚焦或悬停时显示；隐藏时仍可被 aria-describedby 引用 */
+  .editable-table__error {
+    @apply pointer-events-none absolute inset-x-0 z-10 hidden rounded-md border border-destructive/40 bg-popover px-2.5 py-1.5 text-xs whitespace-normal text-destructive;
+    box-shadow: var(--shadow-md);
+  }
+
+  .editable-table__error[data-side='bottom'] {
+    @apply top-full mt-1;
+  }
+
+  .editable-table__error[data-side='top'] {
+    @apply bottom-full mb-1;
+  }
+
+  .editable-table__cell:is(:focus-within, :hover) > .editable-table__error {
+    @apply block;
+  }
+
+  .editable-table__empty {
+    @apply h-20 text-center text-muted-foreground;
+  }
+
+  .editable-table__summary {
+    @apply truncate border-l px-2.5;
+  }
+
+  .editable-table__bar {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+
+  .editable-table__status {
+    /* 预留一行高度，提示出现与消失时下方按钮不移位 */
+    @apply min-h-5 min-w-0 flex-1 basis-full text-sm text-muted-foreground sm:basis-40;
+  }
+}
