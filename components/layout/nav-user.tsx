@@ -2,6 +2,7 @@
 
 import { BellIcon, ChevronsUpDownIcon, LogOutIcon, SettingsIcon, UserIcon } from 'lucide-react'
 import Link from 'next/link'
+import { toast } from 'sonner'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -18,9 +19,24 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { currentUser, type CurrentUser } from '@/config/site'
+import { request } from '@/lib/api-client'
 
 function UserMenuContent({ user, side }: { user: CurrentUser; side: 'right' | 'bottom' }) {
   const { t } = useI18n()
+
+  const logout = async () => {
+    try {
+      await request('/api/auth/session', 'DELETE')
+    } catch {
+      // 会话 Cookie 是 httpOnly，只能由服务端清除；失败时必须告诉用户仍处于登录状态
+      toast.error(t('userMenu.logoutFailed'))
+      return
+    }
+    // 整页跳转：清掉内存里的列表缓存，下一个使用者不会看到上一个人的数据
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign('/login')
+  }
+
   return (
     <DropdownMenuContent className="nav-user__menu" side={side} align="end" sideOffset={8}>
       <DropdownMenuGroup>
@@ -48,7 +64,7 @@ function UserMenuContent({ user, side }: { user: CurrentUser; side: 'right' | 'b
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem variant="destructive">
+        <DropdownMenuItem variant="destructive" onClick={logout}>
           <LogOutIcon />
           {t('userMenu.logout')}
         </DropdownMenuItem>

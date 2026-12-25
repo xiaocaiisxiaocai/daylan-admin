@@ -36,6 +36,7 @@ import {
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { errorMessageKey } from '@/lib/error-message'
 import { serializeQuery } from '@/lib/table/list-params'
 import { applyQuery, emptyQuery, type Query, type QueryField } from '@/lib/table/query'
 import { cn } from '@/lib/utils'
@@ -77,6 +78,7 @@ type DataTableProps<TData> = {
   isLoading?: boolean
   /** 后台刷新：保留旧数据，顶部显示进度条 */
   isValidating?: boolean
+  /** 加载失败：已有数据时保留表格内容并显示提示条，没有数据时整表显示错误 */
   error?: unknown
   onRetry?: () => void
   /** 工具栏左侧的业务筛选区（搜索、快捷筛选）；右侧的「高级筛选 / 视图」由表格内置 */
@@ -160,6 +162,9 @@ export function DataTable<TData>({
   // 拖拽过程中的列宽只保存在内存，松手后再写入本机存储，避免每一帧都写 localStorage
   const [liveSizing, setLiveSizing] = useState<ColumnSizingState | null>(null)
   const [contextColumnId, setContextColumnId] = useState<string | null>(null)
+
+  // 只有一份数据都没有时才整表显示错误；刷新失败时保留已有的行，另用提示条说明
+  const loadFailed = Boolean(error) && data === undefined
 
   const queryFields = useQueryFields(columns, extraQueryFields)
   const filteredData = useMemo(
@@ -373,6 +378,21 @@ export function DataTable<TData>({
         </div>
       ) : null}
 
+      {error && !loadFailed && !isLoading ? (
+        <div className="data-table__stale" role="alert">
+          <AlertCircleIcon aria-hidden="true" />
+          <p>
+            {t(errorMessageKey(error))} {t('table.staleHint')}
+          </p>
+          {onRetry ? (
+            <Button variant="outline" size="sm" onClick={onRetry} disabled={isValidating}>
+              <RotateCwIcon data-icon="inline-start" />
+              {t('common.retry')}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
       <div
         className="data-table__frame"
         data-validating={Boolean(isValidating && !isLoading)}
@@ -421,7 +441,7 @@ export function DataTable<TData>({
                   )}
                 </TableRow>
               ))
-            ) : error ? (
+            ) : loadFailed ? (
               <TableRow>
                 <TableCell colSpan={colSpan} className="data-table__empty">
                   <Empty>
@@ -430,7 +450,7 @@ export function DataTable<TData>({
                         <AlertCircleIcon />
                       </EmptyMedia>
                       <EmptyTitle>{t('table.loadFailed')}</EmptyTitle>
-                      <EmptyDescription>{error instanceof Error ? error.message : null}</EmptyDescription>
+                      <EmptyDescription>{t(errorMessageKey(error))}</EmptyDescription>
                     </EmptyHeader>
                     {onRetry ? (
                       <EmptyContent>
@@ -514,7 +534,7 @@ export function DataTable<TData>({
         </Table>
       </div>
 
-      {!isLoading && !error && hasData ? <DataTablePagination table={table} /> : null}
+      {!isLoading && !loadFailed && hasData ? <DataTablePagination table={table} /> : null}
     </div>
   )
 }

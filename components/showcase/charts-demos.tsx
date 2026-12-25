@@ -3,6 +3,7 @@
 import { addDays, format, startOfDay } from 'date-fns'
 import { useMemo, useState } from 'react'
 
+import { ClientOnly } from '@/components/common/client-only'
 import { GaugeChart, DonutChart, RadarSeriesChart } from '@/components/charts/round-charts'
 import { AreaSeriesChart, BarSeriesChart, LineSeriesChart } from '@/components/charts/series-charts'
 import { CalendarHeatmap, FunnelChart, Sparkline } from '@/components/charts/mini-charts'
@@ -164,15 +165,17 @@ export function ChartsDemos() {
       </DemoGrid>
 
       <DemoBlock title="CalendarHeatmap" layout="full" wide code="<CalendarHeatmap data endDate weeks={26} />">
-        <CalendarHeatmap
-          data={heatmapData}
-          endDate={today}
-          weeks={26}
-          summary={({ total, weeks }) => t('charts.heatmap.summary', { weeks, total })}
-          cellLabel={({ date, count }) => t('charts.heatmap.cell', { date, count })}
-          lessLabel={t('charts.heatmap.less')}
-          moreLabel={t('charts.heatmap.more')}
-        />
+        <ClientOnly className="h-[149px] w-full sm:h-[163px]">
+          <CalendarHeatmap
+            data={heatmapData}
+            endDate={today}
+            weeks={26}
+            summary={({ total, weeks }) => t('charts.heatmap.summary', { weeks, total })}
+            cellLabel={({ date, count }) => t('charts.heatmap.cell', { date, count })}
+            lessLabel={t('charts.heatmap.less')}
+            moreLabel={t('charts.heatmap.more')}
+          />
+        </ClientOnly>
       </DemoBlock>
 
       <DemoGrid>

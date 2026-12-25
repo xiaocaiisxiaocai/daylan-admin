@@ -9,6 +9,7 @@ import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 
 import { DemoBlock } from './demo-block'
+import { GanttDemo, MarkdownDemo } from './kit-demos'
 import { MountWhenVisible } from './mount-when-visible'
 
 const PARENTS = [undefined, 'p0', 'p0', 'p1', 'p2', 'p2', 'p1', 'p3'] as const
@@ -95,6 +96,8 @@ export function EditorsDemos() {
         {saved ? <RichTextView key={saved.version} content={saved.json} /> : <p className="demo__hint">{t('editors.demo.previewEmpty')}</p>}
       </DemoBlock>
 
+      <MarkdownDemo />
+
       <DemoBlock title="FlowEditor" layout="stack" wide code="<FlowEditor initial={{ nodes, edges }} />">
         <p className="demo__hint">{t('editors.demo.flowHint')}</p>
         <MountWhenVisible className="min-h-[28rem] w-full">
@@ -108,6 +111,8 @@ export function EditorsDemos() {
           <OrgChart people={people} />
         </MountWhenVisible>
       </DemoBlock>
+
+      <GanttDemo />
     </div>
   )
 }

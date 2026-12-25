@@ -158,7 +158,7 @@ export function DataDemos() {
       <DemoBlock title="AspectRatio" code="<AspectRatio ratio={16 / 9}>...</AspectRatio>" layout="full">
         <AspectRatio ratio={16 / 9} className="demo__media">
           <Image
-            src="/images/showcase-workspace.png"
+            src="/images/showcase-workspace.webp"
             alt={t('showcase.demo.cardTitle')}
             fill
             sizes="(min-width: 1024px) 480px, 100vw"

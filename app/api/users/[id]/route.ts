@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import { requirePermission } from '@/lib/auth/session'
 import { WRITE_LIMIT, rateLimit } from '@/lib/rate-limit'
-import { userInputSchema } from '@/lib/users/schema'
+import { userPatchSchema } from '@/lib/users/schema'
 import { deleteUsers, isEmailTaken, updateUser } from '@/lib/users/store'
 
 type Context = { params: Promise<{ id: string }> }
@@ -14,11 +14,11 @@ export async function PATCH(request: Request, { params }: Context) {
   const denied = requirePermission(request, 'users:update')
   if (denied) return denied
   const { id } = await params
-  const parsed = userInputSchema.safeParse(await request.json().catch(() => null))
+  const parsed = userPatchSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json({ message: 'Invalid input', issues: z.flattenError(parsed.error).fieldErrors }, { status: 422 })
   }
-  if (isEmailTaken(parsed.data.email, id)) {
+  if (parsed.data.email && isEmailTaken(parsed.data.email, id)) {
     return NextResponse.json({ message: 'users.validation.emailTaken', issues: { email: ['users.validation.emailTaken'] } }, { status: 409 })
   }
   const user = updateUser(id, parsed.data)

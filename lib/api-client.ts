@@ -1,3 +1,4 @@
+/** message 仅用于日志与调试；展示给用户时用 lib/error-message.ts 的 errorMessageKey() */
 export class ApiError extends Error {
   status: number
   details?: unknown
@@ -23,7 +24,7 @@ async function parse<T>(res: Response): Promise<T> {
   const body = res.status === 204 ? null : await res.json().catch(() => null)
   if (res.status === 401) redirectToLogin()
   if (!res.ok) {
-    const message = (body as { message?: string } | null)?.message ?? `请求失败（${res.status}）`
+    const message = (body as { message?: string } | null)?.message ?? `Request failed (${res.status})`
     throw new ApiError(message, res.status, body)
   }
   return body as T
@@ -41,9 +42,4 @@ export function request<T>(url: string, method: Method, data?: unknown): Promise
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: data === undefined ? undefined : JSON.stringify(data),
   }).then((res) => parse<T>(res))
-}
-
-export function getErrorMessage(error: unknown, fallback = '操作失败，请稍后重试') {
-  if (error instanceof Error && error.message) return error.message
-  return fallback
 }

@@ -15,6 +15,7 @@ import { DataDemos } from './data-demos'
 import { DatetimeDemos } from './datetime-demos'
 import { FeedbackDemos } from './feedback-demos'
 import { FormDemos } from './form-demos'
+import { MediaDemos } from './media-demos'
 import { NavigationDemos } from './navigation-demos'
 import { OverlayDemos } from './overlay-demos'
 
@@ -29,6 +30,7 @@ const DEMOS: Record<ShowcaseCategory, React.ComponentType> = {
   datetime: DatetimeDemos,
   charts: ChartsDemos,
   editors: EditorsDemos,
+  media: MediaDemos,
   advanced: AdvancedDemos,
   effects: EffectsDemos,
 }

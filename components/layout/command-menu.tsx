@@ -16,10 +16,10 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
-import { navigation } from '@/config/navigation'
+import { can } from '@/lib/auth/permissions'
 
 export function CommandMenu() {
-  const { commandOpen, setCommandOpen, setPreferencesOpen } = useShell()
+  const { role, navigation, commandOpen, setCommandOpen, setPreferencesOpen } = useShell()
   const { t, locale } = useI18n()
   const { setPreference } = usePreferences()
   const router = useRouter()
@@ -65,10 +65,12 @@ export function CommandMenu() {
           ))}
           <CommandSeparator />
           <CommandGroup heading={t('command.quickActions')}>
-            <CommandItem value="create user 新建用户" onSelect={() => run(() => router.push('/users?create=1'))}>
-              <PlusIcon />
-              {t('command.createUser')}
-            </CommandItem>
+            {can(role, 'users:create') ? (
+              <CommandItem value="create user 新建用户" onSelect={() => run(() => router.push('/users?create=1'))}>
+                <PlusIcon />
+                {t('command.createUser')}
+              </CommandItem>
+            ) : null}
             <CommandItem value="preferences 偏好 布局 主题" onSelect={() => run(() => setPreferencesOpen(true))}>
               <SlidersHorizontalIcon />
               {t('command.openPreferences')}

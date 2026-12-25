@@ -118,3 +118,105 @@ test('筛选后没有结果：显示「清空筛选」而不是新建引导', as
   await page.getByRole('button', { name: /清空筛选|重置/ }).first().click()
   await expect.poll(() => rows(page).count()).toBeGreaterThan(0)
 })
+
+/** 以下用例必须逐字输入：fill() 一次写入整段文字，测不出「输入被旧值冲掉」 */
+test.describe('搜索框逐字输入', () => {
+  const search = (page: Page) => page.getByRole('searchbox', { name: /搜索姓名/ })
+
+  /** 等到输入能触发搜索，说明 hydration 已完成 */
+  test.beforeEach(async ({ page }) => {
+    await search(page).click()
+  })
+
+  for (const latency of [0, 200]) {
+    test(`网络延迟 ${latency}ms 时不丢字，停顿后才请求`, async ({ page }) => {
+      const queried: string[] = []
+      page.on('request', (request) => {
+        const url = new URL(request.url())
+        if (url.pathname === '/api/users') queried.push(url.searchParams.get('q') ?? '')
+      })
+      await page.route('**/*', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, latency))
+        await route.continue().catch(() => undefined)
+      })
+      await page.keyboard.type('zhi', { delay: 60 })
+      // 第一段生效期间继续输入：旧值晚到时不能覆盖新输入
+      await page.waitForTimeout(400)
+      await page.keyboard.type('yuan', { delay: 60 })
+      await expect(page).toHaveURL(/q=zhiyuan(&|$)/)
+      await expect(search(page)).toHaveValue('zhiyuan')
+      await page.waitForTimeout(500)
+      await expect(search(page)).toHaveValue('zhiyuan')
+      expect(queried.length).toBeLessThanOrEqual(3)
+      expect(queried.at(-1)).toBe('zhiyuan')
+    })
+  }
+
+  test('可以输入空格；回车立即生效', async ({ page }) => {
+    await page.keyboard.type('a b', { delay: 400 })
+    await expect(search(page)).toHaveValue('a b')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/q=a(\+|%20)b/)
+    await expect(search(page)).toHaveValue('a b')
+  })
+
+  test('中文输入法组合期间不搜索拼音，选字后才搜索', async ({ page }) => {
+    const queried: string[] = []
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.pathname === '/api/users') queried.push(url.searchParams.get('q') ?? '')
+    })
+    const cdp = await page.context().newCDPSession(page)
+    for (const text of ['l', 'li', 'lin']) {
+      await cdp.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
+      await page.waitForTimeout(400)
+    }
+    await cdp.send('Input.insertText', { text: '林' })
+    await expect(search(page)).toHaveValue('林')
+    await expect.poll(() => queried.at(-1)).toBe('林')
+    expect(queried).toEqual(['林'])
+    await expect(search(page)).toHaveValue('林')
+  })
+
+  test('重置会丢弃尚未生效的输入', async ({ page }) => {
+    await page.keyboard.type('林')
+    await expect(page).toHaveURL(/q=/)
+    await page.keyboard.type('xyz')
+    await page.getByRole('button', { name: '重置', exact: true }).first().click()
+    await expect(page).not.toHaveURL(/q=/)
+    await page.waitForTimeout(600)
+    await expect(search(page)).toHaveValue('')
+    await expect(page).not.toHaveURL(/q=/)
+  })
+})
+
+test.describe('加载失败', () => {
+  const tooMany = { status: 429, json: { message: 'Too many requests' } }
+
+  test('刷新失败时保留已有的行并用中文说明；重试后恢复', async ({ page }) => {
+    // 只比较邮箱：「最近活跃」是会随时间变化的相对时间
+    const emails = async () => (await page.locator('.data-table__row').allInnerTexts()).map((row) => /\S+@\S+/.exec(row)?.[0])
+    const before = await emails()
+    await page.route('**/api/users?*', (route) => route.fulfill(tooMany))
+    await page.getByRole('button', { name: '下一页' }).click()
+    const notice = page.locator('.data-table__stale')
+    await expect(notice).toContainText('操作过于频繁')
+    await expect(notice).toContainText('当前显示的是上一次加载的数据')
+    await expect(page.getByText('Too many requests')).toHaveCount(0)
+    expect(await emails()).toEqual(before)
+
+    await page.unroute('**/api/users?*')
+    await expect(async () => {
+      if (await notice.isVisible()) await notice.getByRole('button', { name: '重试' }).click({ timeout: 1000 })
+      await expect(notice).toHaveCount(0, { timeout: 2000 })
+    }).toPass()
+    await expect(page.locator('.data-table__page-indicator')).toContainText('第 2 /')
+  })
+
+  test('首次加载就失败时整表显示中文原因', async ({ page }) => {
+    await page.route('**/api/users?*', (route) => route.fulfill(tooMany))
+    await page.reload()
+    await expect(page.getByText('数据加载失败')).toBeVisible()
+    await expect(page.locator('.data-table__empty')).toContainText('操作过于频繁')
+  })
+})

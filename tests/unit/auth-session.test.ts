@@ -1,7 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { safeRedirectTarget } from '@/lib/auth/redirect'
-import { SESSION_COOKIE, getAuthMode, getRole, requirePermission, sessionCookieValue, tokenMatches } from '@/lib/auth/session'
+import { decidePageAccess } from '@/lib/auth/page-access'
+import {
+  DEVICE_COOKIE,
+  SESSION_COOKIE,
+  SESSION_MAX_AGE,
+  createDeviceCookie,
+  createSessionCookie,
+  getAuthMode,
+  getDeviceId,
+  getRole,
+  requirePermission,
+  revokeSession,
+  tokenMatches,
+} from '@/lib/auth/session'
 
 const req = (headers: Record<string, string> = {}) => new Request('http://localhost/api/users', { headers })
 
@@ -43,17 +56,57 @@ describe('强制校验模式', () => {
     expect(requirePermission(req({ authorization: 's3cret' }), 'users:delete')?.status).toBe(401)
     expect(requirePermission(req({ authorization: 'Bearer ' }), 'users:delete')?.status).toBe(401)
   })
-  it('会话 Cookie 正确 → 放行；直接把口令原文放进 Cookie 不行', () => {
+  it('会话 Cookie 正确 → 放行；口令原文、改过的内容、换了名字的 Cookie 都不行', () => {
     setup()
-    const good = `theme=dark; ${SESSION_COOKIE}=${sessionCookieValue('s3cret')}`
-    expect(getRole(req({ cookie: good }))).toBe('admin')
-    expect(getRole(req({ cookie: `${SESSION_COOKIE}=s3cret` }))).toBeNull()
-    expect(getRole(req({ cookie: `${SESSION_COOKIE}=${sessionCookieValue('other')}` }))).toBeNull()
-    expect(getRole(req({ cookie: `x${SESSION_COOKIE}=${sessionCookieValue('s3cret')}` }))).toBeNull()
+    const session = createSessionCookie() as string
+    const [expires, id, signature] = session.split('.')
+    expect(getRole(req({ cookie: `theme=dark; ${SESSION_COOKIE}=${session}` }))).toBe('admin')
+    for (const bad of [
+      's3cret',
+      '',
+      `${Number(expires) + 1000}.${id}.${signature}`,
+      `${expires}.${id}x.${signature}`,
+      `${expires}.${id}.`,
+      `${session}.extra`,
+    ]) {
+      expect(getRole(req({ cookie: `${SESSION_COOKIE}=${bad}` })), bad).toBeNull()
+    }
+    expect(getRole(req({ cookie: `x${SESSION_COOKIE}=${session}` }))).toBeNull()
   })
-  it('Cookie 里只有摘要，不含口令原文', () => {
-    expect(sessionCookieValue('s3cret')).toMatch(/^[0-9a-f]{64}$/)
-    expect(sessionCookieValue('s3cret')).not.toContain('s3cret')
+  it('服务端校验过期时间，不依赖浏览器删除 Cookie', () => {
+    setup()
+    const lifetime = SESSION_MAX_AGE * 1000
+    const cookie = (issuedAt: number) => `${SESSION_COOKIE}=${createSessionCookie(issuedAt)}`
+    expect(getRole(req({ cookie: cookie(Date.now() - lifetime + 60_000) }))).toBe('admin')
+    expect(getRole(req({ cookie: cookie(Date.now() - lifetime - 1) }))).toBeNull()
+  })
+  it('退出登录只注销当前会话；更换口令让所有会话失效', () => {
+    setup()
+    const a = req({ cookie: `${SESSION_COOKIE}=${createSessionCookie()}` })
+    const b = req({ cookie: `${SESSION_COOKIE}=${createSessionCookie()}` })
+    revokeSession(a)
+    expect(getRole(a)).toBeNull()
+    expect(getRole(b)).toBe('admin')
+    vi.stubEnv('ADMIN_TOKEN', 'rotated')
+    expect(getRole(b)).toBeNull()
+  })
+  it('设备 Cookie 只能识别设备，不能当作会话使用', () => {
+    setup()
+    const device = createDeviceCookie() as string
+    expect(getDeviceId(req({ cookie: `${DEVICE_COOKIE}=${device}` }))).toBe(device.split('.')[0])
+    expect(getDeviceId(req({ cookie: `${DEVICE_COOKIE}=forged.${device.split('.')[1]}` }))).toBeNull()
+    expect(getDeviceId(req())).toBeNull()
+    expect(getRole(req({ cookie: `${SESSION_COOKIE}=${device}` }))).toBeNull()
+  })
+})
+
+describe('decidePageAccess', () => {
+  it('未登录去登录页，权限不足显示 403，未登记的路由交给布局处理', () => {
+    expect(decidePageAccess(null, 'users:view')).toBe('login')
+    expect(decidePageAccess('viewer', 'settings:view')).toBe('forbidden')
+    expect(decidePageAccess('viewer', 'users:view')).toBe('allow')
+    expect(decidePageAccess('unknown-role', 'users:view')).toBe('forbidden')
+    expect(decidePageAccess(null, undefined)).toBe('allow')
   })
 })
 

@@ -2,11 +2,13 @@ import type { Locale } from '@/lib/preferences/config'
 
 /** 统一的格式化出口：日期、数字、金额全部随界面语言切换 */
 
-export function formatDate(value: string | number | Date, locale: Locale, withTime = false) {
+/** 默认按运行环境的本地时区；会在服务端渲染的时刻请用 `<LocalDate>`，直接调用会因两端时区不同而不一致 */
+export function formatDate(value: string | number | Date, locale: Locale, withTime = false, timeZone?: string) {
   return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
+    timeZone,
     ...(withTime ? { hour: '2-digit', minute: '2-digit', hour12: false } : {}),
   }).format(new Date(value))
 }

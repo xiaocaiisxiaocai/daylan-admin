@@ -20,8 +20,9 @@ export function RevenueChart() {
     orders: { label: t('dashboard.ordersSeries'), color: 'var(--chart-2)' },
   } satisfies ChartConfig
 
+  // 数据是日历日（yyyy-mm-dd），会按 UTC 零点解析；显示也用 UTC，否则西半球用户看到的是前一天
   const formatTick = (value: string) =>
-    new Intl.DateTimeFormat(locale, { month: 'numeric', day: 'numeric' }).format(new Date(value))
+    new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: 'numeric', day: 'numeric' }).format(new Date(value))
 
   return (
     <Card className="dashboard__trend">

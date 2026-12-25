@@ -1,7 +1,5 @@
 'use client'
 
-import { useState } from 'react'
-
 import { FormSection } from '@/components/common/form-section'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -11,27 +9,38 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Textarea } from '@/components/ui/textarea'
 import { localeLabels } from '@/lib/i18n'
 import { locales } from '@/lib/preferences/config'
+import type { Settings } from '@/lib/settings/schema'
 
-const TIMEZONES = [
+import type { SettingsPanelProps } from './settings-view'
+
+const TIMEZONES: { value: Settings['timezone']; label: string }[] = [
   { value: 'Asia/Shanghai', label: '(UTC+08:00) Asia/Shanghai' },
   { value: 'Asia/Tokyo', label: '(UTC+09:00) Asia/Tokyo' },
   { value: 'Europe/London', label: '(UTC+00:00) Europe/London' },
   { value: 'America/New_York', label: '(UTC-05:00) America/New_York' },
 ]
 
-const DOMAIN_PATTERN = /^[a-z0-9-]+$/
-
-export function GeneralSettings() {
+export function GeneralSettings({ values, set, error }: SettingsPanelProps) {
   const { t } = useI18n()
-  const [domain, setDomain] = useState('acme')
-  const domainInvalid = domain.length > 0 && !DOMAIN_PATTERN.test(domain)
+  const nameError = error('name')
+  const domainInvalid = Boolean(error('domain'))
+  const aboutError = error('about')
 
   return (
     <FormSection title={t('settings.general.title')} description={t('settings.general.desc')}>
       <FieldGroup>
-        <Field>
+        <Field data-invalid={nameError ? true : undefined}>
           <FieldLabel htmlFor="ws-name">{t('settings.general.name')}</FieldLabel>
-          <Input id="ws-name" name="name" defaultValue="Acme Studio" required />
+          <Input
+            id="ws-name"
+            name="name"
+            value={values.name}
+            onChange={(event) => set('name', event.target.value)}
+            aria-required
+            aria-invalid={nameError ? true : undefined}
+            aria-describedby={nameError ? 'ws-name-error' : undefined}
+          />
+          <FieldError id="ws-name-error">{nameError}</FieldError>
         </Field>
 
         <Field data-invalid={domainInvalid || undefined}>
@@ -43,8 +52,8 @@ export function GeneralSettings() {
             <InputGroupInput
               id="ws-domain"
               name="domain"
-              value={domain}
-              onChange={(event) => setDomain(event.target.value)}
+              value={values.domain}
+              onChange={(event) => set('domain', event.target.value)}
               aria-invalid={domainInvalid || undefined}
               aria-describedby="ws-domain-hint"
             />
@@ -62,7 +71,12 @@ export function GeneralSettings() {
         <div className="settings__row">
           <Field>
             <FieldLabel htmlFor="ws-timezone">{t('settings.general.timezone')}</FieldLabel>
-            <Select name="timezone" defaultValue="Asia/Shanghai" items={TIMEZONES}>
+            <Select
+              name="timezone"
+              value={values.timezone}
+              onValueChange={(value) => value && set('timezone', value)}
+              items={TIMEZONES}
+            >
               <SelectTrigger id="ws-timezone" className="settings__select">
                 <SelectValue />
               </SelectTrigger>
@@ -81,7 +95,8 @@ export function GeneralSettings() {
             <FieldLabel htmlFor="ws-language">{t('settings.general.language')}</FieldLabel>
             <Select
               name="language"
-              defaultValue="zh-CN"
+              value={values.language}
+              onValueChange={(value) => value && set('language', value)}
               items={locales.map((value) => ({ value, label: localeLabels[value] }))}
             >
               <SelectTrigger id="ws-language" className="settings__select">
@@ -100,9 +115,19 @@ export function GeneralSettings() {
           </Field>
         </div>
 
-        <Field>
+        <Field data-invalid={aboutError ? true : undefined}>
           <FieldLabel htmlFor="ws-about">{t('settings.general.about')}</FieldLabel>
-          <Textarea id="ws-about" name="about" rows={4} placeholder={t('settings.general.aboutPlaceholder')} />
+          <Textarea
+            id="ws-about"
+            name="about"
+            rows={4}
+            value={values.about}
+            onChange={(event) => set('about', event.target.value)}
+            placeholder={t('settings.general.aboutPlaceholder')}
+            aria-invalid={aboutError ? true : undefined}
+            aria-describedby={aboutError ? 'ws-about-error' : undefined}
+          />
+          <FieldError id="ws-about-error">{aboutError}</FieldError>
         </Field>
       </FieldGroup>
     </FormSection>

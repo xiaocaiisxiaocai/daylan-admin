@@ -5,6 +5,7 @@ import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 
 import { SelectAllCheckbox, SelectRowCheckbox } from '@/components/data-table/data-table-parts'
 import { StatusBadge, type StatusTone } from '@/components/common/status-badge'
+import { LocalDate } from '@/components/datetime/local-date'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -148,7 +149,7 @@ export function getUserColumns({ t, locale, onEdit, onDelete }: ColumnOptions): 
       accessorKey: 'createdAt',
       header: t('users.fields.createdAt'),
       size: 140,
-      cell: ({ row }) => <span className="cell-muted tabular">{formatDate(row.original.createdAt, locale)}</span>,
+      cell: ({ row }) => <LocalDate value={row.original.createdAt} className="cell-muted tabular" />,
       meta: {
         label: t('users.fields.createdAt'),
         filter: { type: 'date' },

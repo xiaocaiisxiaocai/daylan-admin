@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 
 import { DemoBlock, DemoGrid } from './demo-block'
+import { DashboardGridDemo } from './kit-demos'
 import { OrdersTableDemo } from './orders-table-demo'
 
 const REGIONS: CascaderOption[] = [
@@ -71,7 +72,7 @@ const MEMBERS: TransferItem[] = [
   { value: 'han', label: '韩悦', description: 'yue.han@daylan.cn' },
 ]
 
-const IMAGES = ['/images/gallery-meeting.png', '/images/gallery-warehouse.png', '/images/showcase-workspace.png']
+const IMAGES = ['/images/gallery-meeting.webp', '/images/gallery-warehouse.webp', '/images/showcase-workspace.webp']
 
 export function AdvancedDemos() {
   const { t, messages } = useI18n()
@@ -167,6 +168,8 @@ export function AdvancedDemos() {
           onChange={setCards}
         />
       </DemoBlock>
+
+      <DashboardGridDemo />
 
       <DemoBlock title="Anchor" layout="full" wide code="<Anchor sections containerRef />">
         <div className="demo__anchor">

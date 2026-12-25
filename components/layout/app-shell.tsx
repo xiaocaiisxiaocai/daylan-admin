@@ -8,12 +8,21 @@ import { PreferencesPanel } from '@/components/layout/preferences-panel'
 import { ShellProvider } from '@/components/layout/shell-context'
 import { useI18n, usePreferences } from '@/components/providers/preferences-provider'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import type { UserRole } from '@/lib/users/schema'
 
 /**
  * 应用骨架：根据偏好在「侧边导航」与「顶部导航」两种布局间切换。
  * 页面内容（children）与布局无关，切换布局不需要修改任何页面。
  */
-export function AppShell({ defaultOpen, children }: { defaultOpen: boolean; children: React.ReactNode }) {
+export function AppShell({
+  defaultOpen,
+  role,
+  children,
+}: {
+  defaultOpen: boolean
+  role: UserRole
+  children: React.ReactNode
+}) {
   const { preferences } = usePreferences()
   const { t } = useI18n()
 
@@ -24,7 +33,7 @@ export function AppShell({ defaultOpen, children }: { defaultOpen: boolean; chil
   )
 
   return (
-    <ShellProvider>
+    <ShellProvider role={role}>
       <a href="#main-content" className="skip-link">
         {t('app.skipToContent')}
       </a>

@@ -89,6 +89,21 @@ test.describe('写接口校验', () => {
     }
   })
 
+  test('编辑：只更新传入的字段，空字符串表示清空', async ({ request }) => {
+    const email = `${unique()}@example.com`
+    const created = await request.post('/api/users', { data: { ...newUser(email), phone: '13800001000', bio: '简介' } })
+    const { id } = (await created.json()) as { id: string }
+    try {
+      const renamed = await (await request.patch(`/api/users/${id}`, { data: { name: '改名' } })).json()
+      expect(renamed).toMatchObject({ name: '改名', email, phone: '13800001000', bio: '简介' })
+      const cleared = await (await request.patch(`/api/users/${id}`, { data: { phone: '' } })).json()
+      expect(cleared.phone).toBeUndefined()
+      expect(cleared.bio).toBe('简介')
+    } finally {
+      await request.delete(`/api/users/${id}`)
+    }
+  })
+
   test('批量删除限制数量，删除不存在的资源返回 404', async ({ request }) => {
     const tooMany = await request.delete('/api/users', { data: { ids: Array.from({ length: 101 }, (_, i) => `x${i}`) } })
     expect(tooMany.status()).toBe(422)

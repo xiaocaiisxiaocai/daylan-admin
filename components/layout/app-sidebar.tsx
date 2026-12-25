@@ -4,6 +4,7 @@ import Link from 'next/link'
 
 import { NavMain } from '@/components/layout/nav-main'
 import { NavUser } from '@/components/layout/nav-user'
+import { useShell } from '@/components/layout/shell-context'
 import { useI18n } from '@/components/providers/preferences-provider'
 import {
   Sidebar,
@@ -15,7 +16,6 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
-import { navigation } from '@/config/navigation'
 import type { SidebarCollapsible, SidebarVariant } from '@/lib/preferences/config'
 
 export function AppSidebar({
@@ -26,6 +26,7 @@ export function AppSidebar({
   collapsible: SidebarCollapsible
 }) {
   const { t } = useI18n()
+  const { navigation } = useShell()
   return (
     <Sidebar variant={variant} collapsible={collapsible}>
       <SidebarHeader>

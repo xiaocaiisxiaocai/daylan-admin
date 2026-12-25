@@ -14,6 +14,8 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Docker 镜像使用独立产物（只含运行所需文件）；平时不开启，否则 next start 会告警
+  output: process.env.BUILD_STANDALONE === '1' ? 'standalone' : undefined,
   images: {
     unoptimized: true,
   },

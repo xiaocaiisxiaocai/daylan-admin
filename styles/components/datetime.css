@@ -123,6 +123,11 @@
     @apply flex w-full flex-col gap-3;
   }
 
+  /* 与渲染后的高度一致（6 周 + 当天日程），避免页面跳动 */
+  .schedule__placeholder {
+    @apply h-[554px] w-full sm:h-[794px];
+  }
+
   .schedule__header {
     @apply flex flex-wrap items-center justify-between gap-2;
   }

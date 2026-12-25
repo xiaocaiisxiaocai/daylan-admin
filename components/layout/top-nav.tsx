@@ -4,6 +4,7 @@ import { ChevronDownIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 
+import { useShell } from '@/components/layout/shell-context'
 import { useI18n } from '@/components/providers/preferences-provider'
 import {
   DropdownMenu,
@@ -12,13 +13,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { isNavActive, navigation } from '@/config/navigation'
+import { isNavActive } from '@/config/navigation'
 
 /** 顶部导航：一级菜单平铺，带子菜单的项使用下拉 */
 export function TopNav() {
   const pathname = usePathname()
   const router = useRouter()
   const { t } = useI18n()
+  const { navigation } = useShell()
   const items = navigation.flatMap((group) => group.items)
 
   return (

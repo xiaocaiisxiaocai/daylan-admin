@@ -4,6 +4,7 @@ import { addDays, addMonths, format, isSameDay } from 'date-fns'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { ClientOnly } from '@/components/common/client-only'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { dayKey, getMonthGrid, groupEventsByDay, type CalendarEvent } from '@/lib/datetime/calendar'
@@ -13,20 +14,26 @@ import { useDateFnsLocale, useWeekStartsOn } from './use-date-locale'
 
 const MAX_CHIPS = 2
 
+type ScheduleCalendarProps = {
+  events: CalendarEvent[]
+  selected?: Date
+  onSelect?: (date: Date) => void
+}
+
 /**
  * 日程月视图：每天显示最多 2 条日程，其余折叠为「还有 N 项」，点击某天在下方查看当天全部日程。
  * 键盘：← → 前后一天，↑ ↓ 前后一周，PageUp / PageDown 切换月份，Home / End 回到本周首尾；Tab 只停在当前日期上（roving tabindex）。
  * 手机上日程名放不下，格内只显示彩色圆点，详情在下方列表。
  */
-export function ScheduleCalendar({
-  events,
-  selected,
-  onSelect,
-}: {
-  events: CalendarEvent[]
-  selected?: Date
-  onSelect?: (date: Date) => void
-}) {
+export function ScheduleCalendar(props: ScheduleCalendarProps) {
+  return (
+    <ClientOnly className="schedule__placeholder">
+      <ScheduleMonth {...props} />
+    </ClientOnly>
+  )
+}
+
+function ScheduleMonth({ events, selected, onSelect }: ScheduleCalendarProps) {
   const { t, locale } = useI18n()
   const dateLocale = useDateFnsLocale()
   const weekStartsOn = useWeekStartsOn()

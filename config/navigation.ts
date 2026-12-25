@@ -67,7 +67,7 @@ export const navigation: NavGroup[] = [
         href: '/components',
         permission: 'components:view',
         icon: BlocksIcon,
-        badge: '140+',
+        badge: '150+',
         keywords: ['components', 'ui', '组件', '控件', '3d', 'three', '动效', 'motion'],
         children: [
           { titleKey: 'nav.components', href: '/components' },
@@ -81,6 +81,7 @@ export const navigation: NavGroup[] = [
           { titleKey: 'nav.componentsDatetime', href: '/components/datetime' },
           { titleKey: 'nav.componentsCharts', href: '/components/charts' },
           { titleKey: 'nav.componentsEditors', href: '/components/editors' },
+          { titleKey: 'nav.componentsMedia', href: '/components/media' },
           { titleKey: 'nav.componentsAdvanced', href: '/components/advanced' },
           { titleKey: 'nav.componentsEffects', href: '/components/effects' },
         ],

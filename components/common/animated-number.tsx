@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { useInView } from '@/hooks/use-in-view'
 import { useMotionEnabled } from '@/hooks/use-motion'
+import { animationProgress } from '@/lib/ui/animation'
 
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
 
@@ -38,7 +39,7 @@ export function AnimatedNumber({
     const start = performance.now()
     let frame = 0
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration)
+      const progress = animationProgress(now, start, duration)
       setDisplay(from + (value - from) * easeOutCubic(progress))
       if (progress < 1) frame = requestAnimationFrame(tick)
       else fromRef.current = value

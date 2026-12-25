@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { ApiError } from '@/lib/api-client'
+import { errorMessageKey } from '@/lib/error-message'
 import type { MessageKey } from '@/lib/i18n'
 import { DEPARTMENTS, USER_ROLES, USER_STATUSES, userInputSchema, type User, type UserInput } from '@/lib/users/schema'
 
@@ -106,7 +107,7 @@ function UserForm({
       if (error instanceof ApiError && error.status === 409) {
         setServerErrors({ email: 'users.validation.emailTaken' })
       } else {
-        toast.error(error instanceof Error ? error.message : t('common.retry'))
+        toast.error(t(errorMessageKey(error)))
       }
     } finally {
       setPending(false)

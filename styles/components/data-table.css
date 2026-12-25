@@ -47,6 +47,19 @@
     }
   }
 
+  /* 刷新失败但仍有旧数据 */
+  .data-table__stale {
+    @apply flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm;
+
+    & > svg {
+      @apply size-4 shrink-0 text-destructive;
+    }
+
+    & > p {
+      @apply min-w-0 flex-1;
+    }
+  }
+
   /* ---------- 表格容器 ---------- */
   .data-table__frame {
     @apply relative overflow-hidden rounded-lg border bg-card;

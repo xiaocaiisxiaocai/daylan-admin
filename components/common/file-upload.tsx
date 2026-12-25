@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { formatNumber } from '@/lib/format'
+import { matchesAccept } from '@/lib/inputs/accept'
 
 type FileUploadProps = {
   value: File[]
@@ -38,12 +39,19 @@ export function FileUpload({
     if (!list) return
     const accepted: File[] = []
     for (const file of Array.from(list)) {
+      // 原生 accept 只约束选择框，拖拽进来的文件要自己检查
+      if (!matchesAccept(file, accept)) {
+        toast.error(t('showcase.demo.uploadWrongType', { name: file.name }))
+        continue
+      }
       if (file.size > maxSize) {
         toast.error(t('showcase.demo.uploadTooLarge', { name: file.name }))
         continue
       }
       accepted.push(file)
     }
+    // 全部被拒绝时保留原有选择，否则单选模式下拖错文件会清掉已选的
+    if (!accepted.length) return
     onChange(multiple ? [...value, ...accepted] : accepted.slice(0, 1))
   }
 

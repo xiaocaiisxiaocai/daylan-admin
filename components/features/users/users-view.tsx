@@ -3,7 +3,7 @@
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import { PlusIcon, Trash2Icon, UsersIcon } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -15,7 +15,7 @@ import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { fetchAllUsers, useUserActions, useUserList } from '@/hooks/use-users'
-import { getErrorMessage } from '@/lib/api-client'
+import { errorMessageKey } from '@/lib/error-message'
 import { serializeQuery, serializeSort } from '@/lib/table/list-params'
 import type { Query } from '@/lib/table/query'
 import { parseUserListParams } from '@/lib/users/list'
@@ -35,20 +35,26 @@ function useUserListState() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const params = useMemo(() => parseUserListParams(searchParams), [searchParams])
+  // 导航是异步的：连续两次修改（输入搜索后马上选角色）时，第二次必须基于第一次的结果，否则会把它覆盖掉
+  const latest = useRef(searchParams.toString())
+  useEffect(() => {
+    latest.current = searchParams.toString()
+  }, [searchParams])
 
   /** 除 page 外任何条件变化都会让页码回到第 1 页（否则筛选后可能停在一个不存在的页） */
   const update = useCallback(
     (patch: Record<string, string | null>) => {
-      const next = new URLSearchParams(searchParams.toString())
+      const next = new URLSearchParams(latest.current)
       if (!('page' in patch)) next.delete('page')
       for (const [key, value] of Object.entries(patch)) {
         if (value) next.set(key, value)
         else next.delete(key)
       }
       const search = next.toString()
+      latest.current = search
       router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false })
     },
-    [pathname, router, searchParams],
+    [pathname, router],
   )
 
   return { params, update, wantsCreate: searchParams.get('create') === '1' }
@@ -97,7 +103,12 @@ export function UsersView() {
     [params.role, params.status],
   )
   const hasFilters = Boolean(params.q) || columnFilters.length > 0 || Boolean(serializeQuery(params.query))
-  const resetFilters = () => update({ q: null, role: null, status: null, f: null })
+  // 重置时重建搜索框，丢弃还没提交的输入，否则防抖到点后又会把它搜出来
+  const [searchKey, setSearchKey] = useState(0)
+  const resetFilters = () => {
+    setSearchKey((key) => key + 1)
+    update({ q: null, role: null, status: null, f: null })
+  }
 
   const serverSide = useMemo<ServerSideConfig<User>>(
     () => ({
@@ -139,7 +150,7 @@ export function UsersView() {
     try {
       await actions.remove(targets.map((u) => u.id))
     } catch (error) {
-      toast.error(getErrorMessage(error))
+      toast.error(t(errorMessageKey(error)))
       throw error
     }
     toast.success(
@@ -149,7 +160,7 @@ export function UsersView() {
       {
         action: {
           label: t('users.toasts.undo'),
-          onClick: () => void actions.restore(targets).catch((error) => toast.error(getErrorMessage(error))),
+          onClick: () => void actions.restore(targets).catch((error) => toast.error(t(errorMessageKey(error)))),
         },
       },
     )
@@ -177,7 +188,8 @@ export function UsersView() {
         data={list.data?.items}
         getRowId={(user) => user.id}
         serverSide={serverSide}
-        isLoading={list.isLoading}
+        // 切换条件时 SWR 仍会给出上一份数据，此时只显示进度条，不闪成骨架屏
+        isLoading={list.isLoading && !list.data}
         isValidating={list.isValidating}
         error={list.error}
         onRetry={() => list.mutate()}
@@ -192,6 +204,7 @@ export function UsersView() {
         toolbar={(table) => (
           <div className="data-table__filters">
             <TableSearch
+              key={searchKey}
               value={params.q}
               onChange={(value) => table.setGlobalFilter(value)}
               placeholder={t('users.searchPlaceholder')}

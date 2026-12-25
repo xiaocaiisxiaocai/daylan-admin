@@ -79,7 +79,8 @@ test.describe('图表', () => {
     await page.goto('/components/charts')
     await expect(page.locator('main h1')).toHaveText('图表')
     await expect(page.locator('.recharts-wrapper')).toHaveCount(8, { timeout: 15_000 })
-    expect(await page.locator('.heatmap__cell').count()).toBeGreaterThan(100)
+    // 热力图截止到用户本地的今天，hydration 后才渲染
+    await expect.poll(() => page.locator('.heatmap__cell').count()).toBeGreaterThan(100)
     await expect(page.locator('.funnel__row')).toHaveCount(5)
     await expect(page.locator('.sparkline')).toHaveCount(4)
   })

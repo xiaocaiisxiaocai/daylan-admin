@@ -50,7 +50,8 @@ theme.css           @theme inline 把 CSS 变量映射成 Tailwind 工具类
 ## 4. 字体
 
 - 只使用一个无衬线字族（Geist），一个等宽字族（Geist Mono）用于代码与数字。
-- 中文由自托管的 **Noto Sans SC** 兜底（`next/font`，按 unicode-range 分片按需加载，不预加载），保证 Windows / macOS / Linux / Android 以及没有中文字体的环境显示一致、不出现方块乱码。系统中文字体只作为网络失败时的最后回退。
+- 中文优先使用系统字体（苹方、微软雅黑、思源黑体），不产生下载；自托管的 **Noto Sans SC** 排在最后兜底，按 unicode-range 分片，只有系统缺字时浏览器才会下载，保证没有中文字体的环境也不出现方块。代价是不同系统的中文字形略有差异。若要求各平台完全一致，把 `styles/theme.css` 里的 `'Noto Sans SC Variable'` 提到系统字体之前，每页约多下载 0.3–1 MB。
+- 字体文件来自 npm 包 `@fontsource-variable/*`，构建时不访问 Google Fonts。
 - 快捷键不直接写 `⌘ ⇧ ⌥` 字符：使用 `Shortcut` 组件，Mac 显示图标，其他平台显示 `Ctrl` / `Shift` / `Alt`。
 - 层级：
 

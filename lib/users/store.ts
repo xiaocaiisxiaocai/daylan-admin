@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { DEPARTMENTS, USER_ROLES, USER_STATUSES, type User, type UserInput } from './schema'
+import { DEPARTMENTS, USER_ROLES, USER_STATUSES, applyUserPatch, type User, type UserInput, type UserPatch } from './schema'
 
 /**
  * 演示用内存数据源（服务重启后重置）。
@@ -78,10 +78,10 @@ export function createUser(input: UserInput): User {
   return user
 }
 
-export function updateUser(id: string, input: UserInput): User | null {
+export function updateUser(id: string, patch: UserPatch): User | null {
   const index = users.findIndex((user) => user.id === id)
   if (index === -1) return null
-  users[index] = { ...users[index], ...input, phone: input.phone || undefined, bio: input.bio || undefined }
+  users[index] = applyUserPatch(users[index], patch)
   return users[index]
 }
 

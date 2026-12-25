@@ -5,7 +5,9 @@
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+@import '../styles/vendor/shadcn.css';
+/* 中文兜底字体：只有系统没有中文字体（或缺字）时浏览器才会下载，见 styles/theme.css */
+@import '@fontsource-variable/noto-sans-sc';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -43,6 +45,7 @@
 @import '../styles/components/charts.css';
 @import '../styles/components/extras.css';
 @import '../styles/components/editors.css';
+@import '../styles/components/kit.css';
 
 @import '../styles/features/dashboard.css';
 @import '../styles/features/settings.css';

@@ -40,3 +40,15 @@ export const userInputSchema = z.object({
 })
 
 export type UserInput = z.infer<typeof userInputSchema>
+
+/** 编辑用户：只传要修改的字段 */
+export const userPatchSchema = userInputSchema.partial()
+
+export type UserPatch = z.infer<typeof userPatchSchema>
+
+/** 没传的字段保持不变；电话与简介传空字符串表示清空 */
+export function applyUserPatch(user: User, patch: UserPatch): User {
+  const changes = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined))
+  const next: User = { ...user, ...changes }
+  return { ...next, phone: next.phone || undefined, bio: next.bio || undefined }
+}

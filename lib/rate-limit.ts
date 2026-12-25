@@ -47,6 +47,12 @@ export function checkRateLimit(key: string, { limit, windowMs }: RateLimitOption
   return { ok: true, remaining: limit - bucket.count }
 }
 
+/** 退回一次计数：例如登录成功不应占用「尝试次数」 */
+export function refundRateLimit(key: string) {
+  const bucket = buckets.get(key)
+  if (bucket && bucket.count > 0) bucket.count--
+}
+
 export function resetRateLimits() {
   buckets.clear()
   nextSweepAt = 0
@@ -77,7 +83,12 @@ export function getClientKey(request: Request) {
 
 /** 超限时返回 429 响应，否则返回 null */
 export function rateLimit(request: Request, name: string, options: RateLimitOptions): Response | null {
-  const result = checkRateLimit(`${name}:${getClientKey(request)}`, options)
+  return rateLimitByKey(`${name}:${getClientKey(request)}`, options)
+}
+
+/** 不按 IP 而按自定义键限流；键必须由服务端验证过，否则客户端换键就能绕过 */
+export function rateLimitByKey(key: string, options: RateLimitOptions): Response | null {
+  const result = checkRateLimit(key, options)
   if (result.ok) return null
   return Response.json(
     { message: 'Too many requests' },
@@ -85,7 +96,7 @@ export function rateLimit(request: Request, name: string, options: RateLimitOpti
   )
 }
 
-/** 登录尝试每分钟 10 次：口令是共享的，必须限制暴力猜测 */
+/** 登录失败每分钟 10 次：口令是共享的，必须限制暴力猜测；登录成功会退回计数 */
 export const AUTH_LIMIT: RateLimitOptions = { limit: 10, windowMs: 60_000 }
 export const READ_LIMIT: RateLimitOptions = { limit: 240, windowMs: 60_000 }
 /** 写接口每分钟 120 次：「撤销删除」会逐条重新创建，批量撤销需要留出余量 */

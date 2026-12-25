@@ -1,0 +1,562 @@
+/*
+ * 提及、Cron、Markdown、甘特图、仪表盘布局、图片裁剪、签名、播放器、PDF
+ */
+
+@layer app {
+  /* ================= 原生滑块 ================= */
+
+  .range-input {
+    @apply h-6 min-w-0 cursor-pointer rounded outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50;
+    accent-color: var(--primary);
+  }
+
+  /* ================= 提及输入 ================= */
+
+  .mention {
+    @apply relative w-full;
+  }
+
+  .mention__list {
+    @apply absolute inset-x-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground sm:right-auto sm:w-72;
+    box-shadow: var(--shadow-md);
+  }
+
+  .mention__option {
+    @apply flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm;
+  }
+
+  .mention__option[data-active] {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  .mention__name {
+    @apply shrink-0 font-medium;
+  }
+
+  .mention__desc {
+    @apply ml-auto min-w-0 truncate text-xs text-muted-foreground;
+  }
+
+  .mention__empty {
+    @apply px-2 py-3 text-center text-sm text-muted-foreground;
+  }
+
+  .mention-text {
+    @apply text-sm leading-relaxed whitespace-pre-wrap;
+  }
+
+  .mention-text__token {
+    @apply rounded bg-primary/10 px-1 font-medium text-primary;
+  }
+
+  /* ================= Cron ================= */
+
+  .cron {
+    @apply flex w-full flex-col gap-4;
+  }
+
+  .cron__row {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .cron__days {
+    @apply flex-wrap;
+  }
+
+  /* 选中的星期用主色：默认的浅灰底在暗色主题下几乎分辨不出 */
+  .cron__days [aria-pressed='true'] {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+
+  .cron__field {
+    @apply flex flex-col gap-2;
+  }
+
+  .cron__input {
+    @apply max-w-64 font-mono;
+  }
+
+  .cron__hint {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .cron__error {
+    @apply text-xs text-destructive;
+  }
+
+  .cron__runs {
+    @apply flex flex-col gap-2 rounded-lg bg-muted/50 p-3;
+  }
+
+  .cron__runs-title {
+    @apply text-xs font-medium text-muted-foreground;
+  }
+
+  .cron__runs-list {
+    @apply flex flex-col gap-1 text-sm;
+  }
+
+  /* ================= Markdown ================= */
+
+  .md-editor__toolbar {
+    @apply justify-between gap-2;
+  }
+
+  .md-editor__toolbar .rte__group {
+    @apply flex-wrap;
+  }
+
+  .md-editor__panes {
+    @apply grid max-h-[32rem] grid-cols-1 overflow-y-auto;
+  }
+
+  .md-editor__input {
+    @apply min-h-52 w-full resize-none bg-transparent px-4 py-3 font-mono text-sm leading-6 outline-none placeholder:text-muted-foreground;
+  }
+
+  .md-editor__preview {
+    @apply min-h-52 min-w-0 overflow-y-auto;
+  }
+
+  .md-editor__panes[data-view='split'] .md-editor__preview {
+    @apply border-t;
+  }
+
+  @media (min-width: 768px) {
+    .md-editor__panes[data-view='split'] {
+      @apply grid-cols-2;
+    }
+
+    .md-editor__panes[data-view='split'] .md-editor__preview {
+      @apply border-t-0 border-l;
+    }
+  }
+
+  .md-editor__empty {
+    @apply px-4 py-3 text-sm text-muted-foreground;
+  }
+
+  .md-view h4,
+  .md-view h5 {
+    @apply font-semibold;
+  }
+
+  .md-view img {
+    @apply max-w-full rounded-lg;
+  }
+
+  .md-view .contains-task-list {
+    @apply list-none pl-1;
+  }
+
+  .md-view .task-list-item input {
+    @apply mr-2 align-middle;
+    accent-color: var(--primary);
+  }
+
+  .md-view__table {
+    @apply overflow-x-auto;
+  }
+
+  .md-view__table th,
+  .md-view__table td {
+    @apply border px-3 py-1.5 text-left;
+  }
+
+  .md-view__table th {
+    @apply bg-muted font-medium;
+  }
+
+  /* ================= 甘特图 ================= */
+
+  .gantt {
+    @apply flex w-full min-w-0 flex-col gap-3;
+  }
+
+  .gantt__toolbar {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+
+  .gantt__warning {
+    @apply flex items-center gap-1.5 text-sm text-destructive;
+  }
+
+  .gantt__warning svg {
+    @apply size-4 shrink-0;
+  }
+
+  .gantt__scroll {
+    @apply relative flex overflow-x-auto rounded-lg border outline-none focus-visible:ring-3 focus-visible:ring-ring/50;
+  }
+
+  .gantt__names {
+    @apply sticky left-0 z-20 w-28 shrink-0 border-r bg-card sm:w-44;
+  }
+
+  .gantt__corner {
+    @apply flex h-14 items-end border-b px-3 pb-1.5 text-xs font-medium text-muted-foreground;
+  }
+
+  .gantt__name {
+    @apply truncate border-b px-3 text-sm last:border-b-0;
+    line-height: 44px;
+  }
+
+  .gantt__timeline {
+    @apply shrink-0;
+  }
+
+  .gantt__header {
+    @apply h-14 border-b;
+  }
+
+  .gantt__header-row {
+    @apply flex h-7 text-xs text-muted-foreground;
+  }
+
+  .gantt__header-row > span {
+    @apply shrink-0 truncate border-r px-1.5 leading-7;
+  }
+
+  .gantt__header-row + .gantt__header-row > span {
+    @apply border-t px-0 text-center;
+  }
+
+  .gantt__body {
+    @apply relative overflow-hidden;
+  }
+
+  .gantt__weekend {
+    @apply absolute inset-y-0 bg-muted/60;
+  }
+
+  .gantt__line {
+    @apply absolute inset-x-0 border-b;
+    margin-top: -1px;
+  }
+
+  .gantt__arrows {
+    @apply pointer-events-none absolute inset-0 fill-none stroke-muted-foreground;
+    stroke-width: 1.5;
+  }
+
+  .gantt__arrows path[data-conflict] {
+    @apply stroke-destructive;
+  }
+
+  .gantt__today {
+    @apply absolute inset-y-0 w-px bg-destructive;
+  }
+
+  .gantt__bar {
+    @apply absolute overflow-hidden rounded-md border border-primary/60 bg-card text-xs outline-none select-none;
+    /* 横向拖动归任务条，纵向滑动仍然滚动页面 */
+    touch-action: pan-y;
+  }
+
+  .gantt__bar[data-editable] {
+    @apply cursor-grab focus-visible:ring-3 focus-visible:ring-ring/60;
+  }
+
+  .gantt__bar[data-dragging] {
+    @apply cursor-grabbing ring-2 ring-ring;
+  }
+
+  .gantt__bar[data-conflict] {
+    @apply border-destructive;
+  }
+
+  .gantt__progress {
+    @apply absolute inset-y-0 left-0 bg-primary/25;
+  }
+
+  .gantt__bar[data-conflict] .gantt__progress {
+    @apply bg-destructive/20;
+  }
+
+  .gantt__percent {
+    @apply absolute inset-0 flex items-center px-2 text-foreground;
+  }
+
+  .gantt__resize {
+    @apply absolute inset-y-0 right-0 w-2 cursor-ew-resize bg-primary/40;
+  }
+
+  /* ================= 仪表盘布局 ================= */
+
+  .dash-grid-wrap {
+    @apply w-full;
+    container-type: inline-size;
+  }
+
+  .dash-grid {
+    @apply flex flex-col gap-3;
+  }
+
+  .dash-grid__item {
+    @apply relative flex min-h-40 min-w-0 flex-col overflow-hidden rounded-xl border bg-card;
+    order: var(--order);
+  }
+
+  .dash-grid__handle,
+  .dash-grid__resize {
+    @apply hidden;
+  }
+
+  @container (min-width: 640px) {
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--dash-cols), minmax(0, 1fr));
+      grid-auto-rows: var(--dash-row);
+    }
+
+    .dash-grid__item {
+      @apply min-h-0;
+      order: 0;
+      grid-column: var(--x) / span var(--w);
+      grid-row: var(--y) / span var(--h);
+    }
+
+    /* 栅格模式下卡片高度确定，图表跟随卡片，否则坐标轴与图例会被裁掉；
+       单列模式高度由内容决定，百分比高度会算成 0，保留图表自身的尺寸 */
+    .dash-grid__content .chart {
+      @apply aspect-auto h-full max-h-none min-h-40 w-full;
+    }
+
+    .dash-grid__handle {
+      @apply flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring;
+    }
+
+    .dash-grid__resize {
+      @apply absolute right-0 bottom-0 flex size-7 cursor-nwse-resize touch-none items-center justify-center rounded-tl-md bg-card/80 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+    }
+  }
+
+  .dash-grid__handle svg,
+  .dash-grid__resize svg {
+    @apply size-4;
+  }
+
+  .dash-grid[data-editable] .dash-grid__item {
+    @apply border-dashed border-primary/40 select-none;
+  }
+
+  .dash-grid__item[data-dragging] {
+    @apply z-10 ring-2 ring-ring;
+  }
+
+  .dash-grid__header {
+    @apply flex h-10 shrink-0 items-center justify-between gap-2 border-b pr-1.5 pl-3;
+  }
+
+  .dash-grid__title {
+    @apply min-w-0 truncate text-sm font-medium;
+  }
+
+  .dash-grid__content {
+    @apply min-h-0 flex-1 overflow-auto p-3;
+  }
+
+  /* ================= 图片裁剪 ================= */
+
+  .cropper {
+    @apply flex w-full max-w-80 flex-col gap-3;
+  }
+
+  .cropper__stage {
+    @apply relative w-full cursor-grab touch-none overflow-hidden rounded-lg bg-muted outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing;
+  }
+
+  .cropper__image {
+    @apply absolute top-1/2 left-1/2 max-w-none opacity-0;
+  }
+
+  .cropper__image[data-ready] {
+    @apply opacity-100;
+  }
+
+  .cropper__mask {
+    @apply pointer-events-none absolute inset-0 rounded-lg ring-2 ring-white/70 ring-inset;
+  }
+
+  .cropper__mask[data-round] {
+    @apply rounded-full;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.8),
+      0 0 0 100rem rgb(0 0 0 / 0.45);
+  }
+
+  .cropper__error {
+    @apply absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-destructive;
+  }
+
+  .cropper__controls {
+    @apply flex items-center gap-1;
+  }
+
+  .cropper__controls .range-input {
+    @apply flex-1;
+  }
+
+  /* ================= 签名板 ================= */
+
+  .signature {
+    @apply flex w-full flex-col gap-3;
+  }
+
+  .signature__toolbar {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+
+  .signature__actions {
+    @apply flex gap-1;
+  }
+
+  .signature__surface {
+    @apply relative h-44 w-full overflow-hidden rounded-lg border bg-background;
+  }
+
+  .signature__canvas {
+    @apply absolute inset-0 size-full cursor-crosshair touch-none fill-none stroke-foreground;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .signature__baseline {
+    @apply pointer-events-none absolute inset-x-6 bottom-10 border-b border-dashed;
+  }
+
+  .signature__placeholder {
+    @apply pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground;
+  }
+
+  .signature__typed {
+    @apply flex flex-col gap-3;
+  }
+
+  .signature__preview {
+    @apply flex h-24 items-center overflow-hidden rounded-lg border px-4 whitespace-nowrap;
+    font:
+      48px 'Segoe Script',
+      'Snell Roundhand',
+      'STXingkai',
+      'Kaiti SC',
+      KaiTi,
+      cursive;
+  }
+
+  /* ================= 播放器 ================= */
+
+  .player {
+    @apply flex w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50;
+    container-type: inline-size;
+  }
+
+  .player__screen {
+    @apply relative flex min-h-0 flex-1 items-center justify-center bg-black;
+  }
+
+  .player__video {
+    @apply aspect-video max-h-full w-full;
+  }
+
+  .player:fullscreen .player__video {
+    @apply aspect-auto h-full object-contain;
+  }
+
+  .player__error {
+    @apply absolute inset-0 flex items-center justify-center bg-black/70 p-4 text-sm text-white;
+  }
+
+  .player__waiting {
+    @apply pointer-events-none absolute size-8 animate-spin rounded-full border-2 border-white/30 border-t-white;
+  }
+
+  .player__controls {
+    @apply flex flex-wrap items-center gap-1.5 p-2;
+  }
+
+  .player__seek {
+    @apply w-24 flex-1;
+  }
+
+  .player__time {
+    @apply text-xs whitespace-nowrap text-muted-foreground;
+  }
+
+  .player__volume {
+    @apply w-20;
+  }
+
+  /* 窄播放器：进度条独占一行；音量用系统按键调节，只保留静音 */
+  @container (max-width: 480px) {
+    .player__seek {
+      @apply order-first w-full flex-none;
+    }
+
+    .player__volume {
+      @apply hidden;
+    }
+  }
+
+  .player__meta {
+    @apply px-3 pt-3;
+  }
+
+  .player__title {
+    @apply truncate text-sm font-medium;
+  }
+
+  .player__desc {
+    @apply truncate text-xs text-muted-foreground;
+  }
+
+  .player__audio-error {
+    @apply px-3 pb-3 text-sm text-destructive;
+  }
+
+  /* ================= PDF ================= */
+
+  .pdf {
+    @apply flex w-full min-w-0 flex-col overflow-hidden rounded-lg border;
+  }
+
+  .pdf__toolbar {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 p-1.5;
+  }
+
+  .pdf__group {
+    @apply flex items-center gap-1;
+  }
+
+  .pdf__page {
+    @apply h-7 w-12 rounded-md border bg-background text-center text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50;
+  }
+
+  .pdf__total,
+  .pdf__zoom {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .pdf__zoom {
+    @apply w-12 text-center;
+  }
+
+  .pdf__viewport {
+    @apply relative h-[32rem] overflow-auto bg-muted p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset;
+    /* 滚动条出现时宽度不变，否则「适应宽度」会在两个尺寸之间来回重绘 */
+    scrollbar-gutter: stable;
+  }
+
+  .pdf__canvas {
+    @apply mx-auto max-w-none bg-white shadow-sm;
+  }
+
+  .pdf__loading {
+    @apply h-full w-full;
+  }
+
+  .pdf__error {
+    @apply flex h-full items-center justify-center text-sm text-destructive;
+  }
+}

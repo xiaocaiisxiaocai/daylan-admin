@@ -5,6 +5,19 @@
     @apply flex flex-col gap-4;
   }
 
+  .demo__toolbar {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .demo__crop-result {
+    @apply size-32 rounded-full border object-cover;
+  }
+
+  /* 签名是深色墨水的透明 PNG：预览始终放在白底上，与放进合同时的效果一致 */
+  .demo__sign-result {
+    @apply h-20 w-fit max-w-full rounded-lg border bg-white object-contain p-2;
+  }
+
   .demo__hint {
     @apply text-sm leading-relaxed text-muted-foreground;
   }

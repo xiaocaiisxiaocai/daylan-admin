@@ -1,7 +1,5 @@
 'use client'
 
-import { useState } from 'react'
-
 import { FormSection } from '@/components/common/form-section'
 import { useI18n } from '@/components/providers/preferences-provider'
 import {
@@ -16,13 +14,18 @@ import {
 } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { NOTIFY_CHANNELS, type Settings } from '@/lib/settings/schema'
 
-const TOGGLES = ['email', 'digest', 'mentions'] as const
-const CHANNELS = ['realtime', 'hourly', 'daily'] as const
+import type { SettingsPanelProps } from './settings-view'
 
-export function NotificationSettings() {
+const TOGGLES = [
+  { key: 'email', field: 'notifyEmail' },
+  { key: 'digest', field: 'notifyDigest' },
+  { key: 'mentions', field: 'notifyMentions' },
+] as const
+
+export function NotificationSettings({ values, set }: SettingsPanelProps) {
   const { t } = useI18n()
-  const [channel, setChannel] = useState<(typeof CHANNELS)[number]>('realtime')
 
   return (
     <FormSection title={t('settings.notifications.title')} description={t('settings.notifications.desc')}>
@@ -30,13 +33,18 @@ export function NotificationSettings() {
         <FieldSet>
           <FieldLegend className="sr-only">{t('settings.notifications.title')}</FieldLegend>
           <FieldGroup>
-            {TOGGLES.map((key, index) => (
+            {TOGGLES.map(({ key, field }) => (
               <Field key={key} orientation="horizontal">
                 <FieldContent>
                   <FieldLabel htmlFor={`notify-${key}`}>{t(`settings.notifications.${key}`)}</FieldLabel>
                   <FieldDescription>{t(`settings.notifications.${key}Desc`)}</FieldDescription>
                 </FieldContent>
-                <Switch id={`notify-${key}`} name={`notify-${key}`} defaultChecked={index !== 1} />
+                <Switch
+                  id={`notify-${key}`}
+                  name={field}
+                  checked={values[field]}
+                  onCheckedChange={(checked) => set(field, checked)}
+                />
               </Field>
             ))}
           </FieldGroup>
@@ -48,11 +56,11 @@ export function NotificationSettings() {
           <FieldLabel>{t('settings.notifications.channel')}</FieldLabel>
           <ToggleGroup
             variant="outline"
-            value={[channel]}
-            onValueChange={(next) => next[0] && setChannel(next[0] as (typeof CHANNELS)[number])}
+            value={[values.notifyChannel]}
+            onValueChange={(next) => next[0] && set('notifyChannel', next[0] as Settings['notifyChannel'])}
             aria-label={t('settings.notifications.channel')}
           >
-            {CHANNELS.map((value) => (
+            {NOTIFY_CHANNELS.map((value) => (
               <ToggleGroupItem key={value} value={value}>
                 {t(`settings.notifications.channels.${value}`)}
               </ToggleGroupItem>

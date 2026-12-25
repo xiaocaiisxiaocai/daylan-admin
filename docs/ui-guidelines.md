@@ -184,7 +184,11 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 权限点形如 `users:update`，角色到权限点的映射集中在 `ROLE_PERMISSIONS`。新增页面或操作时：先登记权限点 → 分配给角色 → 在 `config/navigation.ts` 的 `permission` 与接口里使用。
 - **失败时一律拒绝**：未登录、角色未知、权限点未知都返回 `false`。
 - 服务端校验才是访问控制：接口和 Server Action 先 `assertCan(session.user.role, '…')`，无权限抛出 `ForbiddenError`（403）。前端的 `can()` / `filterNavigation()` 只决定「显不显示」，不能代替服务端校验。
-- 当前使用**演示级共享口令**（`lib/auth/session.ts`）：每个接口入口调用 `requirePermission(request, '…')`，由它取角色并走 `assertCan`；设置 `ADMIN_TOKEN` 后强制校验，生产环境未设置则一律 503（见 `.env.example`）。持有口令即视为 admin，没有个人身份与审计，正式上线前应换成真实账号体系（Better Auth）——只需替换 `getRole()`，接口层不用改。页面本身（`(admin)` 路由）尚未做路由级保护，数据都经由受保护的接口获取。
+- 当前使用**演示级共享口令**（`lib/auth/session.ts`）：每个接口入口调用 `requirePermission(request, '…')`，由它取角色并走 `assertCan`；设置 `ADMIN_TOKEN` 后强制校验，生产环境未设置则一律 503（见 `.env.example`）。持有口令即视为 admin，没有个人身份与审计，正式上线前应换成真实账号体系（Better Auth）——只需替换 `getRole()`，接口层不用改。
+- **页面保护分两层**：根目录 `proxy.ts` 按 `config/navigation.ts` 登记的权限点，在渲染前把未登录的访问送去登录页；`(admin)/layout.tsx` 再用 `requirePageRole()` 校验一次，忘记登记菜单的新页面、已注销的会话由它挡住。服务端直接读取数据的页面，要自己调用 `requirePageRole('…:view')`。
+- **菜单用 `useShell().navigation`**（已按角色过滤），不要直接渲染 `config/navigation.ts` 里的完整菜单。
+- **会话**：Cookie 带签名和过期时间，由服务端校验；退出后该会话立即失效。注销名单保存在当前实例的内存里，多实例部署需要换成 Redis；更换 `ADMIN_TOKEN` 会让所有会话失效。
+- **请求错误**用 `t(errorMessageKey(error))`（`lib/error-message.ts`）展示，不要直接显示 `error.message`：那是给开发者看的英文。
 
 **接口**
 
@@ -229,6 +233,7 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 「某一天」一律按**用户本地日历日**计算；服务端筛选必须传 `tz`。
 - 依赖「现在」的内容（时钟、相对时间、演示用的时间戳）在挂载前不要输出与时区相关的文本，否则服务端与浏览器 hydration 不一致；使用 `useNow()`（挂载前为 `null`）。
 - 滚动选择列表只有当前项可 Tab 到达（roving tabindex），方向键切换；否则弹层打开时焦点落在第一项会把列表滚回顶部。
+- **显示时刻用 `<LocalDate>` / `<RelativeTime>`**，不要在会经过服务端渲染的组件里直接调用 `formatDate`：服务端与用户时区不同时会差一天并触发 hydration 报错。`yyyy-mm-dd` 这类日历日按 UTC 解析，也要按 UTC 显示。整块内容都取决于「今天」时（日历、近 N 天的图表）用 `<ClientOnly>` 包住。
 
 ## 14. 图表（`components/charts/`）
 
@@ -292,3 +297,24 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 无障碍：拖线连接只能用鼠标是缺口，所以右侧面板提供等价操作（连线到…、删除连线、重命名、改类型）；校验问题可点击定位到节点；组织架构图附带文字层级（`sr-only` 列表）。
 - 不劫持页面滚动：`zoomOnScroll={false}` + `preventScrolling={false}`，按住 Ctrl / ⌘ 再滚轮才缩放。
 - 颜色通过 `--xy-*` 变量映射到应用令牌（`styles/components/editors.css`），新版 React Flow 靠 CSS `light-dark()` 适配明暗，没有 `colorMode` 属性。
+
+## 17. Markdown、排期、布局与媒体
+
+逻辑都是 `lib/` 下的纯函数并有单元测试，组件只负责交互；交互本身由 `tests/e2e/kit.spec.ts` 覆盖。
+
+| 场景 | 组件 | 要点 |
+| --- | --- | --- |
+| Markdown 编辑 / 显示 | `MarkdownEditor` / `MarkdownView` | 不解析 HTML，链接走同一份白名单；修改通过浏览器插入命令执行，Ctrl+Z 可用 |
+| 项目排期 | `GanttChart` | 日期是 `YYYY-MM-DD`，结束日包含在内；依赖冲突只提示，不自动顺延 |
+| 用户自定义仪表盘 | `DashboardGrid` | 布局受控；读取已保存的布局先过 `restoreLayout()`；容器小于 640px 变单列 |
+| 评论中提及成员 | `MentionInput` / `MentionText` | 保存文本加带 id 的区间；通知按 id 发送，不解析文本 |
+| 定时任务 | `CronEditor` | 5 段标准语法；预览按浏览器时区计算，提交时一并保存时区 |
+| 头像、封面裁剪 | `ImageCropper` | 通过 ref 调用 `toBlob()`；跨域图片需要 CORS；服务端仍要校验类型与大小 |
+| 手写签名 | `SignaturePad` | 提供「输入姓名」替代方式；只是图像，不等于有法律效力的电子签名 |
+| 音视频 | `VideoPlayer` / `AudioPlayer` | 不自动播放；视频应提供字幕；状态以媒体元素为准 |
+| PDF 预览 | `PdfViewer` | pdf.js 按需加载，一次渲染一页；跨域文件需要 CORS |
+
+- **拖拽都有键盘等价操作**：甘特图 ← → 改期、Shift + ← → 改工期；仪表盘手柄用方向键；裁剪用方向键与加减键。结果通过 `aria-live` 播报，拖动中按 Esc 放弃。
+- **拖动期间不要改变 DOM 顺序**：移动节点会丢失指针捕获与焦点。`DashboardGrid` 编辑时固定顺序，单列模式用 CSS `order` 排列。
+- **依赖「现在」的内容**（甘特图今日线、Cron 预览）用 `useNow`，挂载前为 `null`，避免 hydration 不一致。
+- `public/media/` 里的示例文件都是脚本生成的测试素材，正式项目可以删除。

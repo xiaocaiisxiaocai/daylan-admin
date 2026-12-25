@@ -2,7 +2,13 @@
 
 import { createContext, use, useEffect, useMemo, useState } from 'react'
 
+import { filterNavigation, navigation, type NavGroup } from '@/config/navigation'
+import type { UserRole } from '@/lib/users/schema'
+
 type ShellContextValue = {
+  role: UserRole
+  /** 当前角色可见的菜单；侧边栏、顶部导航、抽屉、命令面板都用它，不要直接渲染完整的 navigation */
+  navigation: NavGroup[]
   commandOpen: boolean
   setCommandOpen: (open: boolean) => void
   preferencesOpen: boolean
@@ -12,7 +18,7 @@ type ShellContextValue = {
 const ShellContext = createContext<ShellContextValue | null>(null)
 
 /** 壳层全局 UI 状态：命令面板、偏好面板。全局快捷键在这里统一注册。 */
-export function ShellProvider({ children }: { children: React.ReactNode }) {
+export function ShellProvider({ role, children }: { role: UserRole; children: React.ReactNode }) {
   const [commandOpen, setCommandOpen] = useState(false)
   const [preferencesOpen, setPreferencesOpen] = useState(false)
 
@@ -28,8 +34,15 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ commandOpen, setCommandOpen, preferencesOpen, setPreferencesOpen }),
-    [commandOpen, preferencesOpen],
+    () => ({
+      role,
+      navigation: filterNavigation(navigation, role),
+      commandOpen,
+      setCommandOpen,
+      preferencesOpen,
+      setPreferencesOpen,
+    }),
+    [role, commandOpen, preferencesOpen],
   )
 
   return <ShellContext value={value}>{children}</ShellContext>

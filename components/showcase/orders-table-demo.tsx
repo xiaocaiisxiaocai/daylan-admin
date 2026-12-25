@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 import { StatusBadge, type StatusTone } from '@/components/common/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
 import { SelectAllCheckbox, SelectRowCheckbox } from '@/components/data-table/data-table-parts'
+import { LocalDate } from '@/components/datetime/local-date'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { formatCurrency, formatDate } from '@/lib/format'
 
@@ -116,7 +117,7 @@ export function OrdersTableDemo() {
         accessorKey: 'createdAt',
         header: t('adv.orders.createdAt'),
         size: 130,
-        cell: ({ row }) => <span className="cell-muted tabular">{formatDate(row.original.createdAt, locale)}</span>,
+        cell: ({ row }) => <LocalDate value={row.original.createdAt} className="cell-muted tabular" />,
         meta: { label: t('adv.orders.createdAt'), filter: { type: 'date' }, copy: (row) => formatDate(row.createdAt, locale) },
       },
     ]

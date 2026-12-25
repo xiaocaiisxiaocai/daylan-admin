@@ -5,6 +5,7 @@ import {
   CalendarClockIcon,
   WorkflowIcon,
   ChartColumnIcon,
+  ClapperboardIcon,
   CompassIcon,
   LayersIcon,
   MousePointerClickIcon,
@@ -25,6 +26,7 @@ export const showcaseCategories = [
   'datetime',
   'charts',
   'editors',
+  'media',
   'advanced',
   'effects',
 ] as const
@@ -66,6 +68,8 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
       'PhoneInput',
       'CurrencyInput',
       'CountedTextarea',
+      'MentionInput',
+      'CronEditor',
     ],
   },
   data: {
@@ -174,7 +178,11 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
   },
   editors: {
     icon: WorkflowIcon,
-    components: ['RichTextEditor', 'RichTextView', 'FlowEditor', 'OrgChart'],
+    components: ['RichTextEditor', 'RichTextView', 'MarkdownEditor', 'FlowEditor', 'OrgChart', 'GanttChart'],
+  },
+  media: {
+    icon: ClapperboardIcon,
+    components: ['ImageCropper', 'SignaturePad', 'VideoPlayer', 'AudioPlayer', 'PdfViewer'],
   },
   advanced: {
     icon: PuzzleIcon,
@@ -192,6 +200,7 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
       'SortableList',
       'Watermark',
       'Kanban',
+      'DashboardGrid',
       'Anchor',
       'Result',
       'BackToTop',

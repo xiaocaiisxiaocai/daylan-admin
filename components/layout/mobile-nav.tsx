@@ -6,17 +6,19 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 
 import { Brand } from '@/components/layout/app-sidebar'
+import { useShell } from '@/components/layout/shell-context'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { isNavActive, navigation } from '@/config/navigation'
+import { isNavActive } from '@/config/navigation'
 
 /** 顶部导航布局在小屏下的抽屉菜单 */
 export function MobileNav() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const { t } = useI18n()
+  const { navigation } = useShell()
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

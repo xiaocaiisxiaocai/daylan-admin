@@ -1,10 +1,12 @@
 'use client'
 
 import { FormExtraDemos } from './extra-demos'
+import { InputKitDemos } from './kit-demos'
 import { useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 import { AtSignIcon, SearchIcon } from 'lucide-react'
 
+import { ClientOnly } from '@/components/common/client-only'
 import { DatePicker, DateRangePicker } from '@/components/common/date-picker'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Calendar } from '@/components/ui/calendar'
@@ -249,10 +251,13 @@ export function FormDemos() {
       </DemoBlock>
 
       <DemoBlock title="Calendar" code={'<Calendar mode="single" />'} layout="center">
-        <Calendar mode="single" selected={calendarDate} onSelect={setCalendarDate} className="demo__calendar" />
+        <ClientOnly className="h-[261px] w-[214px]">
+          <Calendar mode="single" selected={calendarDate} onSelect={setCalendarDate} className="demo__calendar" />
+        </ClientOnly>
       </DemoBlock>
     </DemoGrid>
     <FormExtraDemos />
+    <InputKitDemos />
     </div>
   )
 }

@@ -1,6 +1,5 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 
 import { PasswordInput } from '@/components/common/password-input'
@@ -11,7 +10,6 @@ import { Label } from '@/components/ui/label'
 /** `next` 由服务端页面用 safeRedirectTarget 校验后传入，这里不再信任 URL */
 export function LoginForm({ next }: { next: string }) {
   const { t } = useI18n()
-  const router = useRouter()
   const [token, setToken] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -28,8 +26,8 @@ export function LoginForm({ next }: { next: string }) {
         body: JSON.stringify({ token }),
       })
       if (res.ok) {
-        router.replace(next)
-        router.refresh()
+        // 整页跳转（与退出登录一致）：不沿用未登录时的路由缓存；replace 使「后退」不会回到登录页
+        window.location.replace(next)
         return
       }
       setError(
@@ -43,9 +41,9 @@ export function LoginForm({ next }: { next: string }) {
       )
     } catch {
       setError(t('pages.login.failed'))
-    } finally {
-      setPending(false)
     }
+    // 只在失败时恢复按钮；成功后保持「登录中」直到页面跳转
+    setPending(false)
   }
 
   return (

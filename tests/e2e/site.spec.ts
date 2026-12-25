@@ -16,6 +16,7 @@ const PAGES = [
   '/components/datetime',
   '/components/charts',
   '/components/editors',
+  '/components/media',
   '/components/advanced',
   '/components/effects',
 ]
@@ -98,3 +99,98 @@ test('短文字不折行：按钮、标签、表头、徽标在 375px 下都是�
   }
   expect(offenders).toEqual([])
 })
+
+test('退出登录：清除会话并回到登录页', async ({ page }) => {
+  const hasSession = async () => (await page.context().cookies()).some((cookie) => cookie.name === 'admin_session')
+  const token = process.env.ADMIN_TOKEN
+  if (token) {
+    await page.request.post('/api/auth/session', { data: { token } })
+    expect(await hasSession()).toBe(true)
+  }
+  await page.goto('/users')
+  // 列表数据由客户端请求，出现数据说明页面已可交互
+  await expect(page.locator('.data-table__row').first()).toBeVisible()
+  await page.locator('.nav-user__trigger').click()
+  await page.getByRole('menuitem', { name: '退出登录' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  expect(await hasSession()).toBe(false)
+})
+
+test('退出登录失败时留在原页并提示', async ({ page }) => {
+  await page.route('**/api/auth/session', (route) => route.fulfill({ status: 500, body: '' }))
+  await page.goto('/users')
+  await expect(page.locator('.data-table__row').first()).toBeVisible()
+  await page.locator('.nav-user__trigger').click()
+  await page.getByRole('menuitem', { name: '退出登录' }).click()
+  await expect(page.getByText('退出失败，请重试')).toBeVisible()
+  await expect(page).toHaveURL(/\/users$/)
+})
+
+// 服务端时区与用户时区不同是常态；至少有一个用例与运行测试的服务器时区不同
+for (const [timezoneId, shift] of [
+  ['America/Los_Angeles', 1],
+  ['Asia/Shanghai', 0],
+] as const) {
+  test.describe(`时区 ${timezoneId}`, () => {
+    test.use({ timezoneId })
+    test('日期按用户本地时区显示，且没有 hydration 报错', async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/components/advanced')
+      // 演示数据的时刻都是北京时间 10:00（UTC 02:00），换算到洛杉矶是前一天
+      const cell = page.locator('.data-table__row time').first()
+      await expect
+        .poll(async () => {
+          const iso = (await cell.getAttribute('datetime')) ?? ''
+          const utc = new Date(iso)
+          utc.setUTCDate(utc.getUTCDate() - shift)
+          return (await cell.textContent()) === utc.toISOString().slice(0, 10).replaceAll('-', '/')
+        })
+        .toBe(true)
+      await page.waitForTimeout(500)
+      expect(errors).toEqual([])
+    })
+  })
+}
+
+test('拖拽上传：类型不符的文件被拒绝，符合的保留', async ({ page }) => {
+  await page.goto('/components/business')
+  const zone = page.locator('.file-upload__zone').first()
+  await zone.scrollIntoViewIfNeeded()
+  const drop = async () => {
+    const files = await page.evaluateHandle(() => {
+      const data = new DataTransfer()
+      data.items.add(new File(['x'], 'virus.exe', { type: 'application/x-msdownload' }))
+      data.items.add(new File(['x'], 'photo.png', { type: 'image/png' }))
+      return data
+    })
+    await zone.dispatchEvent('drop', { dataTransfer: files })
+  }
+  const names = page.locator('.file-upload__name')
+  await expect(async () => {
+    await drop()
+    await expect(names.first()).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  expect(await names.allTextContents()).not.toContain('virus.exe')
+  await expect(names.first()).toHaveText('photo.png')
+  await expect(page.getByText(/不支持 virus\.exe 的文件类型/).first()).toBeVisible()
+})
+
+// 两地相差 25 小时，任何时刻都不在同一天，因此必有一个与服务器的「今天」不同
+for (const timezoneId of ['Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+  test.describe(`「今天」与服务器可能不同：${timezoneId}`, () => {
+    test.use({ timezoneId })
+    test('依赖今天的组件按用户本地日期显示，且没有 hydration 报错', async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(`${page.url()} ${error.message}`))
+      const day = new Intl.DateTimeFormat('en', { timeZone: timezoneId, day: 'numeric' }).format(new Date())
+      for (const path of ['/dashboard', '/components/form', '/components/charts', '/components/datetime']) {
+        await page.goto(path)
+        await expect(page.locator('main h1').first(), path).toBeVisible()
+        await page.waitForLoadState('networkidle')
+      }
+      await expect(page.locator('.schedule__day[data-today] .schedule__date')).toHaveText(day)
+      expect(errors).toEqual([])
+    })
+  })
+}

@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Noto_Sans_SC } from 'next/font/google'
+import localFont from 'next/font/local'
 
 import { AppProviders } from '@/components/providers/app-providers'
 import { getI18n } from '@/lib/i18n/server'
@@ -8,10 +8,20 @@ import { preferencesToDataset } from '@/lib/preferences/config'
 import { getPreferences } from '@/lib/preferences/server'
 import './globals.css'
 
-const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
-// 中文字形量大，不预加载；Google 按 unicode-range 切片，浏览器只下载页面用到的字
-const notoSansSc = Noto_Sans_SC({ variable: '--font-noto-sc', preload: false, display: 'swap' })
+// 字体文件来自 npm 包，构建时不需要访问 Google Fonts；中文字体见 styles/theme.css
+const geistSans = localFont({
+  src: '../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
+  weight: '100 900',
+  variable: '--font-geist-sans',
+})
+const geistMono = localFont({
+  src: '../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2',
+  weight: '100 900',
+  variable: '--font-geist-mono',
+  // 默认用 Arial 模拟占位，与等宽字体差距太大
+  adjustFontFallback: false,
+  fallback: ['ui-monospace', 'monospace'],
+})
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n()
@@ -55,12 +65,13 @@ export default async function RootLayout({
     <html
       lang={preferences.locale}
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansSc.variable} bg-background`}
+      className={`${geistSans.variable} ${geistMono.variable} bg-background`}
       {...preferencesToDataset(preferences)}
     >
       <body>
         <AppProviders preferences={preferences}>{children}</AppProviders>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {/* 统计脚本由 Vercel 平台提供，部署在其他地方时地址不存在，每页都会报 404 */}
+        {process.env.VERCEL === '1' ? <Analytics /> : null}
       </body>
     </html>
   )
