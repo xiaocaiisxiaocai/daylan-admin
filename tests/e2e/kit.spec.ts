@@ -109,9 +109,11 @@ test.describe('编辑与规划', () => {
     const block = await demo(page, 'DashboardGrid')
     await expect(block.locator('.dash-grid__handle')).toHaveCount(0)
     // 服务端渲染的按钮在 hydration 完成前就能点到，那次点击没有效果，所以点到进入编辑状态为止
+    // 机器慢时点击可能过一会儿才生效，重试前先看是否已进入编辑状态，否则会一直等一个已经改名的按钮
+    const done = block.getByRole('button', { name: '完成编辑' })
     await expect(async () => {
-      await block.getByRole('button', { name: '编辑布局' }).click({ timeout: 1000 })
-      await expect(block.getByRole('button', { name: '完成编辑' })).toBeVisible({ timeout: 1000 })
+      if (!(await done.isVisible())) await block.getByRole('button', { name: '编辑布局' }).click({ timeout: 1000 })
+      await expect(done).toBeVisible({ timeout: 1000 })
     }).toPass()
     const card = block.getByRole('region', { name: '订单渠道' })
     const start = (await card.boundingBox())!
