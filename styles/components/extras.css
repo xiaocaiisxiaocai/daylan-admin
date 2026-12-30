@@ -123,6 +123,53 @@
     @apply bg-accent font-medium;
   }
 
+  .remote-select {
+    @apply w-full max-w-sm;
+  }
+
+  .remote-select__label {
+    @apply min-w-0 shrink-0 truncate;
+    max-width: 60%;
+  }
+
+  .remote-select__description {
+    @apply min-w-0 flex-1 truncate text-right text-xs text-muted-foreground;
+  }
+
+  /* 高度、内边距与 ComboboxList / ComboboxItem 一致，新结果到达时不跳动 */
+  .remote-select__placeholders {
+    @apply overflow-hidden p-1 opacity-50;
+    max-height: min(calc(--spacing(72) - --spacing(9)), calc(var(--available-height) - --spacing(9)));
+  }
+
+  .remote-select__placeholder {
+    @apply flex items-center gap-2 py-1 pr-8 pl-1.5 text-sm;
+  }
+
+  .remote-select__sentinel {
+    @apply h-px;
+  }
+
+  .remote-select__footer {
+    @apply flex min-h-9 items-center justify-between gap-2 border-t px-2.5 py-1.5;
+  }
+
+  .remote-select__status {
+    @apply flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground;
+  }
+
+  .remote-select__status[data-error] {
+    @apply text-destructive;
+  }
+
+  .remote-select__chip {
+    @apply max-w-full;
+  }
+
+  .remote-select__chip-label {
+    @apply min-w-0 truncate;
+  }
+
   .phone-input {
     @apply flex w-full max-w-sm flex-col gap-1.5;
   }

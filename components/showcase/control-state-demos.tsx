@@ -24,6 +24,7 @@ import { MentionInput } from '@/components/form-controls/mention-input'
 import { OptionCards } from '@/components/form-controls/option-cards'
 import { PhoneInput } from '@/components/form-controls/phone-input'
 import { RangeSlider } from '@/components/form-controls/range-slider'
+import { RemoteMultiSelect, RemoteSelect } from '@/components/form-controls/remote-select'
 import { Segmented } from '@/components/form-controls/segmented'
 import { TreeSelect } from '@/components/form-controls/tree-select'
 import { SignaturePad } from '@/components/media/signature-pad'
@@ -35,6 +36,7 @@ import { Switch } from '@/components/ui/switch'
 import { useFocusInvalid } from '@/hooks/use-focus-invalid'
 import type { FormControlProps } from '@/lib/inputs/control'
 import { emptyMention } from '@/lib/inputs/mention'
+import type { LoadRemoteOptions, RemoteOption } from '@/lib/inputs/remote'
 
 import { DemoBlock } from './demo-block'
 import { MountWhenVisible } from './mount-when-visible'
@@ -45,6 +47,7 @@ const OPTIONS = [
 ] as const
 const TREE = [{ id: 'root', label: 'Root', children: [{ id: 'leaf', label: 'Leaf' }] }]
 const REGIONS = [{ value: 'x', label: 'X', children: [{ value: 'x1', label: 'X1' }] }]
+const loadLetters: LoadRemoteOptions = async () => ({ items: [...OPTIONS], hasMore: false })
 const MEMBERS = ['A', 'B', 'C'].map((label) => ({ value: label, label }))
 
 /** 一组输入组件共用两个开关，直观对比「整体禁用」与「外部报错」；字段名用组件名，方便对照查找 */
@@ -68,6 +71,8 @@ export function ControlStateDemos() {
   const [note, setNote] = useState('')
   const [mention, setMention] = useState(emptyMention)
   const [node, setNode] = useState<string | null>('leaf')
+  const [remote, setRemote] = useState<RemoteOption | null>(OPTIONS[0])
+  const [remotes, setRemotes] = useState<RemoteOption[]>([...OPTIONS])
   const [region, setRegion] = useState(['x', 'x1'])
   const [color, setColor] = useState('#1f5c99')
   const [date, setDate] = useState<Date>()
@@ -134,6 +139,8 @@ export function ControlStateDemos() {
           {field('PhoneInput', (props) => <PhoneInput value={phone} onChange={setPhone} countryId={country} onCountryChange={setCountry} {...props} />)}
           {field('TagInput', (props) => <TagInput value={tags} onChange={setTags} {...props} />)}
           {field('TreeSelect', (props) => <TreeSelect nodes={TREE} value={node} onChange={setNode} label="TreeSelect" placeholder="—" defaultExpanded={['root']} {...props} />)}
+          {field('RemoteSelect', (props) => <RemoteSelect source="letters" load={loadLetters} value={remote} onChange={setRemote} {...props} />)}
+          {field('RemoteMultiSelect', (props) => <RemoteMultiSelect source="letters" load={loadLetters} value={remotes} onChange={setRemotes} {...props} />)}
           {field('CountedTextarea', (props) => <CountedTextarea label="CountedTextarea" value={note} onChange={setNote} maxChars={60} {...props} />)}
           {field('MentionInput', (props) => <MentionInput label="MentionInput" value={mention} onChange={setMention} people={[{ id: 'a', name: 'A' }]} {...props} />)}
           {field('Cascader', (props) => <Cascader options={REGIONS} value={region} onChange={setRegion} {...props} />)}

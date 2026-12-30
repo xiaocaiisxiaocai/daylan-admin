@@ -415,6 +415,15 @@ const enUS: Messages = {
   },
   extras: {
     treeSelect: { hint: 'Press Enter to open the tree and choose a node' },
+    remote: {
+      placeholder: 'Type to search',
+      searching: 'Searching…',
+      loadingMore: 'Loading more…',
+      partial: '{count} loaded, scroll for more',
+      total: '{count} in total',
+      toggle: 'Show options',
+      remove: 'Remove {name}',
+    },
     phone: {
       country: 'Country or region code',
       invalid: 'Enter a complete, valid phone number',
@@ -451,6 +460,9 @@ const enUS: Messages = {
       },
       department: 'Department',
       pickDepartment: 'Pick a department',
+      owner: 'Owner',
+      members: 'Participants',
+      searchUser: 'Search name, email or phone',
       org: { root: 'Group', rd: 'R&D', frontend: 'Frontend', backend: 'Backend', design: 'Design', sales: 'Sales', east: 'East region' },
       phoneLabel: 'Phone number',
       amount: 'Order amount (0 – 50,000)',

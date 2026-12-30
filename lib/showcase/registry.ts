@@ -65,6 +65,7 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
       'RangeSlider',
       'OptionCards',
       'TreeSelect',
+      'RemoteSelect',
       'PhoneInput',
       'CurrencyInput',
       'CountedTextarea',

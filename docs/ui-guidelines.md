@@ -79,7 +79,7 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 | 加载 | `Skeleton`（首屏）、`Spinner`（按钮） | 自定义 `animate-pulse` |
 | 状态 | `StatusBadge`（色点 + 文字） | 纯色块 |
 | 2–5 个互斥选项 | `ToggleGroup` / `RadioGroup` | 多个 Button 模拟 |
-| 长选项列表 | `Select`（≤ 15）/ `Combobox`（可搜索） | — |
+| 长选项列表 | `Select`（≤ 15）/ `Combobox`（可搜索）/ `RemoteSelect`（数据量大，服务端搜索） | — |
 | 日期 | `DatePicker` / 范围 `DateRangePicker` | 原生 input date |
 | 表单布局 | `FieldGroup` + `Field` + `FieldLabel` + `FieldError` | div + Label |
 | 带前后缀输入 | `InputGroup` + `InputGroupAddon` | 绝对定位图标 |
@@ -286,6 +286,7 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 | 数值区间 | `RangeSlider` | 两个滑块不会交叉，区间文字对读屏器可见 |
 | 选项需要说明的单选（套餐） | `OptionCards` | 整张卡片可点；描述文字允许换行（`text-wrap-allowed`） |
 | 层级里选一个节点 | `TreeSelect` | 触发按钮显示完整路径 |
+| 从大量数据里选（客户、用户、商品） | `RemoteSelect` / `RemoteMultiSelect` | 传 `source`（缓存标识）和 `load({ query, page })`；附加筛选条件变化时 `source` 也要变。值是完整选项 `{ value, label }` 而不只是 id，否则编辑时显示不出名称。示例见 `lib/users/options.ts` |
 | 手机号 | `PhoneInput` | 值是纯数字串；分组显示；失焦后才校验 |
 | 金额 | `CurrencyInput` | 聚焦时可编辑原始文本，失焦后千分位；越界提示但不悄悄改值 |
 | 带字数上限的文本 | `CountedTextarea` | 按「看到的字符」计数，粘贴超长内容按字符安全截断 |

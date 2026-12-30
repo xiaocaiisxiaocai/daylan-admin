@@ -418,6 +418,15 @@ const zhCN = {
   },
   extras: {
     treeSelect: { hint: '按下回车展开树，选择一个节点' },
+    remote: {
+      placeholder: '输入关键字搜索',
+      searching: '搜索中…',
+      loadingMore: '正在加载更多…',
+      partial: '已加载 {count} 项，向下滚动查看更多',
+      total: '共 {count} 项',
+      toggle: '展开选项',
+      remove: '移除 {name}',
+    },
     phone: {
       country: '国家或地区区号',
       invalid: '请输入完整且有效的手机号',
@@ -454,6 +463,9 @@ const zhCN = {
       },
       department: '所属部门',
       pickDepartment: '选择部门',
+      owner: '负责人',
+      members: '参与人',
+      searchUser: '搜索姓名、邮箱或电话',
       org: { root: '集团', rd: '研发中心', frontend: '前端组', backend: '后端组', design: '设计部', sales: '销售中心', east: '华东区' },
       phoneLabel: '手机号',
       amount: '订单金额（0 – 50,000）',

@@ -33,11 +33,13 @@
 
   /* ---------- 禁用 ---------- */
   .tag-input__control[data-disabled],
+  .remote-select--multiple[data-disabled],
   .file-upload__zone[data-disabled] {
     @apply cursor-not-allowed opacity-50;
   }
 
-  .tag-input__control[data-disabled] {
+  .tag-input__control[data-disabled],
+  .remote-select--multiple[data-disabled] {
     @apply bg-input/50 dark:bg-input/80;
   }
 
@@ -46,6 +48,7 @@
   }
 
   .tag-input__field:disabled,
+  .remote-select--multiple input:disabled,
   .tag-input__remove:disabled {
     @apply cursor-not-allowed;
   }

@@ -22,6 +22,7 @@ import { CurrencyInput } from '@/components/form-controls/currency-input'
 import { OptionCards } from '@/components/form-controls/option-cards'
 import { PhoneInput } from '@/components/form-controls/phone-input'
 import { RangeSlider } from '@/components/form-controls/range-slider'
+import { RemoteMultiSelect, RemoteSelect } from '@/components/form-controls/remote-select'
 import { Segmented } from '@/components/form-controls/segmented'
 import { TreeSelect } from '@/components/form-controls/tree-select'
 import { useI18n } from '@/components/providers/preferences-provider'
@@ -30,7 +31,9 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { formatNumber } from '@/lib/format'
 import type { PhoneCountry } from '@/lib/inputs/format'
+import type { RemoteOption } from '@/lib/inputs/remote'
 import { toastError } from '@/lib/toast'
+import { loadUserOptions } from '@/lib/users/options'
 
 import { DemoBlock, DemoGrid } from './demo-block'
 
@@ -43,6 +46,8 @@ export function FormExtraDemos() {
   const [price, setPrice] = useState<[number, number]>([200, 600])
   const [plan, setPlan] = useState<PlanId>('team')
   const [department, setDepartment] = useState<string | null>('frontend')
+  const [owner, setOwner] = useState<RemoteOption | null>(null)
+  const [members, setMembers] = useState<RemoteOption[]>([])
   const [country, setCountry] = useState<PhoneCountry['id']>('CN')
   const [phone, setPhone] = useState('13800138000')
   const [amount, setAmount] = useState<number | null>(1288.5)
@@ -104,6 +109,13 @@ export function FormExtraDemos() {
             placeholder={t('extras.demo.pickDepartment')}
             defaultExpanded={['root', 'rd']}
           />
+        </DemoBlock>
+
+        <DemoBlock title="RemoteSelect" layout="stack" code='<RemoteSelect source="users" load={loadUserOptions} value onChange />'>
+          <Label htmlFor="extra-owner">{t('extras.demo.owner')}</Label>
+          <RemoteSelect id="extra-owner" source="users" load={loadUserOptions} value={owner} onChange={setOwner} placeholder={t('extras.demo.searchUser')} />
+          <Label htmlFor="extra-members">{t('extras.demo.members')}</Label>
+          <RemoteMultiSelect id="extra-members" source="users" load={loadUserOptions} value={members} onChange={setMembers} placeholder={t('extras.demo.searchUser')} />
         </DemoBlock>
 
         <DemoBlock title="PhoneInput" layout="stack" code="<PhoneInput value onChange countryId />">
