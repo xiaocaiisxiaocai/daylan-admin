@@ -298,7 +298,7 @@ test.describe('流程图', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/components/editors')
     // 流程图体积大，示例页滚动到才加载（MountWhenVisible）
-    await page.locator('#demo-floweditor').scrollIntoViewIfNeeded()
+    await page.locator('#demo-title-floweditor').scrollIntoViewIfNeeded()
     await expect(page.locator('.react-flow__node').first()).toBeVisible({ timeout: 20_000 })
   })
 
@@ -371,10 +371,114 @@ test.describe('流程图', () => {
 test.describe('组织架构图', () => {
   test('渲染所有人员，并为读屏器提供文字层级', async ({ page }) => {
     await page.goto('/components/editors')
-    await page.locator('#demo-orgchart').scrollIntoViewIfNeeded()
+    await page.locator('#demo-title-orgchart').scrollIntoViewIfNeeded()
     await expect(page.locator('.org-node')).toHaveCount(8, { timeout: 20_000 })
     const group = page.getByRole('group', { name: /组织架构图/ })
     await expect(group.locator('ul.sr-only li')).toHaveCount(8)
     await expect(group.locator('ul.sr-only')).toContainText('汇报给 林知远')
+  })
+})
+
+test.describe('高级组件：键盘与输入', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/components/advanced')
+    await expect(page.locator('main h1')).toBeVisible()
+  })
+
+  test('数字输入：步进以正在输入的数为起点，全角数字可识别，超出范围收回边界', async ({ page }) => {
+    const input = page.getByRole('spinbutton', { name: '数量' })
+    await input.fill('20')
+    await input.press('ArrowUp')
+    await expect(input).toHaveValue('21')
+    await input.fill('１２')
+    await input.blur()
+    await expect(input).toHaveValue('12')
+    await input.fill('500')
+    await input.blur()
+    await expect(input).toHaveValue('99')
+    await input.fill('abc')
+    await input.blur()
+    await expect(input).toHaveValue('99')
+  })
+
+  test('级联选择：只用键盘完成选择，→ 进入下一列，← 回到上一列', async ({ page }) => {
+    const trigger = page.locator('#demo-cascader')
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    const focused = page.locator('.cascader__option:focus')
+    await expect(focused).toContainText('浙江')
+    await page.keyboard.press('ArrowDown')
+    await expect(focused).toContainText('广东')
+    await page.keyboard.press('ArrowRight')
+    await expect(focused).toContainText('深圳')
+    await page.keyboard.press('ArrowDown')
+    await expect(focused).toContainText('广州')
+    await page.keyboard.press('ArrowLeft')
+    await expect(focused).toContainText('广东')
+    await page.keyboard.press('ArrowRight')
+    // 重新展开后回到这一列的第一项
+    await expect(focused).toContainText('深圳')
+    await page.keyboard.press('End')
+    await page.keyboard.press('ArrowRight')
+    await expect(focused).toContainText('天河')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.cascader__panel')).toHaveCount(0)
+    await expect(trigger).toContainText('天河')
+  })
+
+  test('树：逐个勾满叶子时父节点变为全选，取消一个后回到半选', async ({ page }) => {
+    const tree = page.getByRole('tree')
+    const styles = tree.getByRole('treeitem', { name: 'styles' })
+    await expect(styles).toHaveAttribute('aria-checked', 'mixed')
+    await styles.focus()
+    await page.keyboard.press('ArrowRight')
+    const motion = tree.getByRole('treeitem', { name: 'motion.css' })
+    await motion.focus()
+    await page.keyboard.press('Space')
+    await expect(styles).toHaveAttribute('aria-checked', 'true')
+    await page.keyboard.press('Space')
+    await expect(styles).toHaveAttribute('aria-checked', 'mixed')
+  })
+
+  test('水印：颜色随明暗主题变化，且不遮挡操作', async ({ page }) => {
+    const layer = page.locator('.watermark__layer[data-ready]')
+    await expect(layer).toHaveCSS('pointer-events', 'none')
+    const color = () => layer.evaluate((element) => getComputedStyle(element).backgroundColor)
+    await page.evaluate(() => document.documentElement.classList.remove('dark'))
+    const light = await color()
+    await page.evaluate(() => document.documentElement.classList.add('dark'))
+    await expect.poll(color).not.toBe(light)
+  })
+})
+
+test.describe('业务组件：标签与上传', () => {
+  test.beforeEach(({ page }) => page.goto('/components/business').then(() => undefined))
+
+  test('标签：粘贴一列自动拆开，超出上限的留在输入框并提示', async ({ page }) => {
+    const input = page.locator('#demo-tags')
+    const tags = page.locator('.tag-input__tag')
+    const before = await tags.count()
+    await input.evaluate((element, text) => {
+      const data = new DataTransfer()
+      data.setData('text/plain', text)
+      element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+    }, 'x1\nx2，x3,x4\tx5\nx6')
+    await expect(tags).toHaveCount(6)
+    const rest = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6'].slice(6 - before)
+    await expect(input).toHaveValue(rest.join(', '))
+    const alert = page.locator('.tag-input__error')
+    await expect(alert).toContainText('最多 6 个标签')
+    // 腾出一个位置后提示消失，留下的内容可以继续添加
+    await page.getByRole('button', { name: '删除 x1' }).click()
+    await expect(alert).toHaveCount(0)
+    await input.press('Enter')
+    await expect(tags).toHaveCount(6)
+  })
+
+  test('上传：提示文字与实际限制一致，过大的文件说明上限', async ({ page }) => {
+    const upload = page.locator('.file-upload')
+    await expect(upload.locator('.file-upload__hint')).toHaveText('支持 PNG、JPG、PDF，单个文件不超过 10 MB')
+    await upload.locator('input[type=file]').setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(10 * 1024 * 1024 + 1) })
+    await expect(page.getByText('big.png 超过 10 MB，已忽略')).toBeVisible()
   })
 })

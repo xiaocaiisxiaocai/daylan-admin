@@ -4,19 +4,17 @@ import { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-r
 import { useMemo, useRef, useState } from 'react'
 
 import { Checkbox } from '@/components/ui/checkbox'
+import { checkState, tabStop, toggleChecked, type TreeNode } from '@/lib/ui/tree'
 
-export type TreeNode = { id: string; label: string; children?: TreeNode[] }
+export type { TreeNode }
 
 type FlatNode = { node: TreeNode; level: number; parentId: string | null }
-
-function collectIds(node: TreeNode): string[] {
-  return [node.id, ...(node.children ?? []).flatMap(collectIds)]
-}
 
 /**
  * 树形控件（WAI-ARIA Tree 模式）
  * 键盘：↑↓ 移动、→ 展开 / 进入子级、← 收起 / 回到父级、Home / End 首尾、空格勾选、Enter 展开。
  * 勾选：父节点勾选会级联到全部子孙；子节点部分勾选时父节点显示半选。
+ * 父节点状态由叶子推算，因此 checked 只传叶子 id 也可以；回调里的父节点 id 只在其叶子全部勾选时出现。
  */
 export function TreeView({
   nodes,
@@ -56,29 +54,12 @@ export function TreeView({
     return list
   }, [nodes, expanded])
 
-  const setChecked = (next: Set<string>) => {
-    const ids = [...next]
-    if (!controlledChecked) setInnerChecked(ids)
-    onCheckedChange?.(ids)
-  }
-
-  const stateOf = (node: TreeNode): boolean | 'mixed' => {
-    if (!node.children?.length) return checked.has(node.id)
-    const leaves = collectIds(node).filter((id) => id !== node.id)
-    const count = leaves.filter((id) => checked.has(id)).length
-    if (count === 0) return false
-    return count === leaves.length ? true : 'mixed'
-  }
+  const tabbableId = tabStop(visible.map((flat) => flat.node.id), focusedId)
 
   const toggleCheck = (node: TreeNode) => {
-    const ids = collectIds(node)
-    const next = new Set(checked)
-    const on = stateOf(node) !== true
-    for (const id of ids) {
-      if (on) next.add(id)
-      else next.delete(id)
-    }
-    setChecked(next)
+    const ids = toggleChecked(nodes, checked, node)
+    if (!controlledChecked) setInnerChecked(ids)
+    onCheckedChange?.(ids)
   }
 
   const toggleExpand = (id: string, force?: boolean) =>
@@ -129,7 +110,7 @@ export function TreeView({
         const { node, level } = flat
         const hasChildren = Boolean(node.children?.length)
         const isOpen = expanded.has(node.id)
-        const state = stateOf(node)
+        const state = checkState(node, checked)
         const Icon = hasChildren ? (isOpen ? FolderOpenIcon : FolderIcon) : FileIcon
         return (
           <div
@@ -142,8 +123,8 @@ export function TreeView({
             aria-level={level}
             aria-expanded={hasChildren ? isOpen : undefined}
             aria-checked={checkable ? state : undefined}
-            aria-selected={checkable ? undefined : onSelect ? selectedId === node.id : focusedId === node.id}
-            tabIndex={focusedId === node.id ? 0 : -1}
+            aria-selected={checkable ? undefined : onSelect ? selectedId === node.id : tabbableId === node.id}
+            tabIndex={tabbableId === node.id ? 0 : -1}
             className="tree__item"
             data-selected={(onSelect && selectedId === node.id) || undefined}
             style={{ '--tree-level': level - 1 } as React.CSSProperties}

@@ -39,8 +39,9 @@ export type TimelineItem = { title: string; time: string; tone?: 'default' | 'ac
 export function Timeline({ items }: { items: TimelineItem[] }) {
   return (
     <ol className="timeline">
-      {items.map((item) => (
-        <li key={item.title} className="timeline__item" data-tone={item.tone ?? 'default'}>
+      {/* 同一标题可以出现多次（例如两次「审批通过」），不能拿标题当 key */}
+      {items.map((item, index) => (
+        <li key={index} className="timeline__item" data-tone={item.tone ?? 'default'}>
           <span className="timeline__dot" aria-hidden="true" />
           <span className="timeline__title">{item.title}</span>
           <time className="timeline__time">{item.time}</time>

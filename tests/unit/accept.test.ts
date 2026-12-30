@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { matchesAccept } from '@/lib/inputs/accept'
+import { describeAccept, matchesAccept } from '@/lib/inputs/accept'
 
 const file = (name: string, type: string) => ({ name, type })
 
@@ -21,5 +21,20 @@ describe('matchesAccept', () => {
     expect(matchesAccept(file('unknown', ''), undefined)).toBe(true)
     expect(matchesAccept(file('unknown', ''), '')).toBe(true)
     expect(matchesAccept(file('unknown', ''), '*/*')).toBe(true)
+  })
+})
+
+describe('describeAccept', () => {
+  const groups = { image: '图片', video: '视频', audio: '音频' }
+  it('MIME 类型与扩展名转成常见名称并去重', () => {
+    expect(describeAccept('image/png,image/jpeg,application/pdf', groups)).toEqual(['PNG', 'JPG', 'PDF'])
+    expect(describeAccept('.jpg, .jpeg, IMAGE/JPEG', groups)).toEqual(['JPG'])
+    expect(describeAccept('text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', groups)).toEqual(['CSV', 'XLSX'])
+    expect(describeAccept('application/x-tar', groups)).toEqual(['TAR'])
+  })
+  it('通配用本地化名称；不限类型时返回空数组', () => {
+    expect(describeAccept('image/*,video/*', groups)).toEqual(['图片', '视频'])
+    expect(describeAccept('*/*', groups)).toEqual([])
+    expect(describeAccept(undefined, groups)).toEqual([])
   })
 })

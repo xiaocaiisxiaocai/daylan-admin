@@ -11,7 +11,7 @@ type DemoBlockProps = {
 }
 
 export function DemoBlock({ title, code, layout = 'row', wide, children }: DemoBlockProps) {
-  const id = `demo-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+  const id = `demo-title-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
   return (
     <section className={cn('demo', wide && 'demo--wide')} aria-labelledby={id}>
       <header className="demo__header">

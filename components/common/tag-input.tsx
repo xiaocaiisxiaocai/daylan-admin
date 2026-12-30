@@ -1,11 +1,16 @@
 'use client'
 
 import { XIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Badge } from '@/components/ui/badge'
+import { hasTagSeparator, mergeTags } from '@/lib/inputs/tags'
 
+/**
+ * 标签输入：回车或逗号（中英文均可）确认，粘贴多个时按逗号、换行、制表符自动拆开。
+ * 超出 max 的内容留在输入框里并给出提示，不会悄悄丢弃。
+ */
 export function TagInput({
   value,
   onChange,
@@ -20,46 +25,75 @@ export function TagInput({
   max?: number
 }) {
   const { t } = useI18n()
+  const errorId = useId()
   const [draft, setDraft] = useState('')
+  const [overflow, setOverflow] = useState(false)
+  // 移除标签腾出位置后提示自动消失
+  const full = overflow && value.length >= max
 
-  function commit() {
-    const tag = draft.trim()
-    if (tag && !value.includes(tag) && value.length < max) onChange([...value, tag])
-    setDraft('')
+  function add(text: string) {
+    const { tags, rest } = mergeTags(value, text, max)
+    if (tags.length > value.length) onChange(tags)
+    setDraft(rest.join(', '))
+    setOverflow(rest.length > 0)
   }
 
   return (
     <div className="tag-input">
-      {value.map((tag) => (
-        <Badge key={tag} variant="secondary" className="tag-input__tag">
-          {tag}
-          <button
-            type="button"
-            className="tag-input__remove"
-            aria-label={`${t('common.delete')} ${tag}`}
-            onClick={() => onChange(value.filter((item) => item !== tag))}
-          >
-            <XIcon />
-          </button>
-        </Badge>
-      ))}
-      <input
-        id={id}
-        className="tag-input__field"
-        value={draft}
-        placeholder={value.length ? undefined : (placeholder ?? t('showcase.demo.tagPlaceholder'))}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing || event.keyCode === 229) return
-          if (event.key === 'Enter' || event.key === ',') {
+      <div className="tag-input__control">
+        {value.map((tag) => (
+          <Badge key={tag} variant="secondary" className="tag-input__tag">
+            {tag}
+            <button
+              type="button"
+              className="tag-input__remove"
+              aria-label={`${t('common.delete')} ${tag}`}
+              onClick={() => onChange(value.filter((item) => item !== tag))}
+            >
+              <XIcon />
+            </button>
+          </Badge>
+        ))}
+        <input
+          id={id}
+          className="tag-input__field"
+          value={draft}
+          placeholder={value.length ? undefined : (placeholder ?? t('showcase.demo.tagPlaceholder'))}
+          aria-invalid={full || undefined}
+          aria-describedby={full ? errorId : undefined}
+          onChange={(event) => {
+            const text = event.target.value
+            const composing = (event.nativeEvent as InputEvent).isComposing
+            // 已满时不自动拆分，否则留在框里的内容带着逗号，每次修改都会被重新整理、光标跳走
+            if (!composing && value.length < max && hasTagSeparator(text)) return add(text)
+            setDraft(text)
+            if (!text.trim()) setOverflow(false)
+          }}
+          // 单行输入框会直接删掉换行符，从表格复制的一列会粘成一个词，所以要在粘贴时自己拆
+          onPaste={(event) => {
+            const text = event.clipboardData.getData('text/plain')
+            if (!hasTagSeparator(text)) return
             event.preventDefault()
-            commit()
-          } else if (event.key === 'Backspace' && !draft && value.length) {
-            onChange(value.slice(0, -1))
-          }
-        }}
-      />
+            const { selectionStart, selectionEnd } = event.currentTarget
+            add(draft.slice(0, selectionStart ?? draft.length) + text + draft.slice(selectionEnd ?? draft.length))
+          }}
+          onBlur={() => add(draft)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return
+            if (event.key === 'Enter' || event.key === ',') {
+              event.preventDefault()
+              add(draft)
+            } else if (event.key === 'Backspace' && !draft && value.length) {
+              onChange(value.slice(0, -1))
+            }
+          }}
+        />
+      </div>
+      {full ? (
+        <p id={errorId} role="alert" className="tag-input__error">
+          {t('showcase.demo.tagLimit', { max })}
+        </p>
+      ) : null}
     </div>
   )
 }

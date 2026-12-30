@@ -518,8 +518,12 @@
 
   .watermark__layer {
     @apply pointer-events-none absolute inset-0 z-10;
-    background-repeat: repeat;
-    background-size: 240px 150px;
+    mask: var(--watermark) repeat 0 0 / 240px 150px;
+  }
+
+  /* 图案生成之前不着色，否则没有遮罩的整块前景色会盖住内容 */
+  .watermark__layer[data-ready] {
+    @apply bg-foreground;
   }
 
   /* ---------- 拖拽排序 ---------- */

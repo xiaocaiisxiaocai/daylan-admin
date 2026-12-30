@@ -6,7 +6,7 @@ import { useId, useRef, useState } from 'react'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { formatNumber } from '@/lib/format'
-import { matchesAccept } from '@/lib/inputs/accept'
+import { describeAccept, matchesAccept } from '@/lib/inputs/accept'
 import { toastError } from '@/lib/toast'
 
 type FileUploadProps = {
@@ -30,10 +30,16 @@ export function FileUpload({
   maxSize = 10 * 1024 * 1024,
   multiple = true,
 }: FileUploadProps) {
-  const { t, locale } = useI18n()
+  const { t, locale, messages } = useI18n()
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
+  // 提示文字由 accept 与 maxSize 生成，不能写死，否则调用方改了限制界面仍在说旧规则
+  const types = describeAccept(accept, messages.showcase.demo.uploadGroups)
+  const hint = [
+    types.length ? t('showcase.demo.uploadTypes', { types: types.join(locale === 'zh-CN' ? '、' : ', ') }) : null,
+    Number.isFinite(maxSize) ? t('showcase.demo.uploadMaxSize', { size: formatSize(maxSize, locale) }) : null,
+  ].filter(Boolean)
 
   function addFiles(list: FileList | null) {
     if (!list) return
@@ -45,7 +51,7 @@ export function FileUpload({
         continue
       }
       if (file.size > maxSize) {
-        toastError(t('showcase.demo.uploadTooLarge', { name: file.name }))
+        toastError(t('showcase.demo.uploadTooLarge', { name: file.name, size: formatSize(maxSize, locale) }))
         continue
       }
       accepted.push(file)
@@ -74,7 +80,7 @@ export function FileUpload({
       >
         <UploadCloudIcon className="file-upload__icon" aria-hidden="true" />
         <span className="file-upload__title">{t('showcase.demo.upload')}</span>
-        <span className="file-upload__hint">{t('showcase.demo.uploadHint')}</span>
+        {hint.length ? <span className="file-upload__hint">{hint.join(locale === 'zh-CN' ? '，' : ', ')}</span> : null}
         <input
           ref={inputRef}
           id={inputId}
