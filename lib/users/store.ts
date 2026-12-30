@@ -70,13 +70,13 @@ export function findUser(id: string) {
   return users.find((user) => user.id === id) ?? null
 }
 
-export function createUser(input: UserInput): User {
+export function createUser(input: UserInput, createdAt = Date.now()): User {
   const user: User = {
     ...input,
     phone: input.phone || undefined,
     bio: input.bio || undefined,
     id: `u_${crypto.randomUUID().slice(0, 8)}`,
-    createdAt: new Date().toISOString(),
+    createdAt: new Date(createdAt).toISOString(),
     lastActiveAt: null,
     version: 1,
   }
@@ -84,9 +84,13 @@ export function createUser(input: UserInput): User {
   return user
 }
 
-/** 批量创建：倒序插入，列表里的顺序与导入文件一致 */
+/**
+ * 批量创建：列表里的顺序与导入文件一致。
+ * 列表按创建时间倒序，时间相同时按随机的 id 排，所以同一批要依次相差 1 毫秒，不能共用一个时间
+ */
 export function createUsers(inputs: readonly UserInput[]): number {
-  for (const input of [...inputs].reverse()) createUser(input)
+  const start = Date.now()
+  for (const [index, input] of [...inputs.entries()].reverse()) createUser(input, start - index)
   return inputs.length
 }
 

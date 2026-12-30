@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from '@/app/api/users/import/route'
 import { resetRateLimits } from '@/lib/rate-limit'
 import { USER_IMPORT_MAX } from '@/lib/users/schema'
+import { parseUserListParams, queryUsers } from '@/lib/users/list'
 import { deleteUsers, isEmailTaken, listUsers } from '@/lib/users/store'
 
 // 测试环境没有 react-server 条件，server-only 会直接报错
@@ -32,6 +33,12 @@ describe('批量导入接口', () => {
     expect(response.status).toBe(201)
     expect(await response.json()).toEqual({ issues: [], created: 2 })
     expect(emails().slice(0, 2)).toEqual(['a@import.test', 'b@import.test'])
+  })
+  it('同一批用户在默认列表里保持文件顺序，不会因为创建时间相同而随机排列', async () => {
+    const expected = Array.from({ length: 30 }, (_, index) => `${index}@import.test`)
+    await send({ rows: expected.map((email) => user(email)) })
+    const { items } = queryUsers(listUsers(), parseUserListParams(new URLSearchParams('q=import.test&size=100')))
+    expect(items.map((item) => item.email)).toEqual(expected)
   })
   it('只要有一行有问题就一条都不写，并返回逐行原因', async () => {
     const taken = emails()[0]
