@@ -1,7 +1,8 @@
 'use client'
 
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
-import { PlusIcon, Trash2Icon, UsersIcon } from 'lucide-react'
+import { PlusIcon, Trash2Icon, UploadIcon, UsersIcon } from 'lucide-react'
+import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -13,7 +14,7 @@ import { DataTableFacetedFilter } from '@/components/data-table/data-table-facet
 import { TableSearch } from '@/components/data-table/data-table-parts'
 import { useCan } from '@/components/layout/shell-context'
 import { useI18n } from '@/components/providers/preferences-provider'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { fetchAllUsers, useUserActions, useUserList } from '@/hooks/use-users'
 import { conflictOf } from '@/lib/api-client'
@@ -203,7 +204,17 @@ export function UsersView() {
         eyebrow={t('users.eyebrow')}
         title={t('users.title')}
         description={t('users.description')}
-        actions={createButton}
+        actions={
+          canCreate ? (
+            <>
+              <Link href="/users/import" className={buttonVariants({ variant: 'outline' })}>
+                <UploadIcon data-icon="inline-start" />
+                {t('common.import')}
+              </Link>
+              {createButton}
+            </>
+          ) : null
+        }
       />
 
       <DataTable

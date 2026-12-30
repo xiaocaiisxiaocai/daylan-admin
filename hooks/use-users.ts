@@ -2,7 +2,8 @@
 
 import useSWR, { useSWRConfig } from 'swr'
 
-import { fetcher, request } from '@/lib/api-client'
+import { ApiError, fetcher, request } from '@/lib/api-client'
+import type { ImportIssue, ImportRecord } from '@/lib/import/rows'
 import type { UserListParams } from '@/lib/users/list'
 import { buildUserListSearch, type UserListResult } from '@/lib/users/list-url'
 import type { User, UserInput } from '@/lib/users/schema'
@@ -50,6 +51,18 @@ export function useUserActions() {
     async remove(ids: string[]) {
       await request(BASE, 'DELETE', { ids })
       await revalidate()
+    },
+    /** 批量导入：全部成功返回空数组；有问题时一条都不会写入，返回逐行原因。dryRun 只检查不写入 */
+    async importMany(rows: ImportRecord[], { dryRun = false } = {}): Promise<ImportIssue[]> {
+      try {
+        const { issues } = await request<{ issues: ImportIssue[] }>(`${BASE}/import`, 'POST', { rows, dryRun })
+        if (!dryRun) await revalidate()
+        return issues
+      } catch (error) {
+        const issues = error instanceof ApiError && error.status === 422 ? (error.details as { issues?: ImportIssue[] } | null)?.issues : undefined
+        if (issues?.length) return issues
+        throw error
+      }
     },
     /** 撤销删除：按原数据重新创建（演示用，真实后端建议提供软删除 / 恢复接口） */
     async restore(users: User[]) {

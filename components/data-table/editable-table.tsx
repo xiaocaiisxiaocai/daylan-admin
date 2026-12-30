@@ -90,6 +90,7 @@ export function EditableTable<Row extends EditableRow>({
   onChange,
   createRow,
   maxRows,
+  checkRequired: initialCheckRequired = false,
 }: {
   ref?: Ref<EditableTableHandle<Row>>
   /** 读屏器播报的表格名称 */
@@ -100,6 +101,8 @@ export function EditableTable<Row extends EditableRow>({
   /** 提供后可以添加行，粘贴时行数不够也会自动补；id 必须唯一 */
   createRow?: () => Row
   maxRows?: number
+  /** 一开始就提示必填，用于已经有内容的数据（如导入）；默认在第一次提交后才提示 */
+  checkRequired?: boolean
 }) {
   const { t, locale } = useI18n()
   const helpId = useId()
@@ -112,7 +115,7 @@ export function EditableTable<Row extends EditableRow>({
   const [history, setHistory] = useState<History<Row>>(emptyHistory)
   /** 无法识别的键入内容，按单元格保存 */
   const [invalid, setInvalid] = useState<Record<string, string>>({})
-  const [checkRequired, setCheckRequired] = useState(false)
+  const [checkRequired, setCheckRequired] = useState(initialCheckRequired)
   const [status, setStatus] = useState('')
 
   const full = maxRows !== undefined && rows.length >= maxRows

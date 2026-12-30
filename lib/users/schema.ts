@@ -43,6 +43,9 @@ export const userInputSchema = z.object({
 
 export type UserInput = z.infer<typeof userInputSchema>
 
+/** 一次最多导入的行数，前后端共用 */
+export const USER_IMPORT_MAX = 500
+
 /** 编辑用户：只传要修改的字段 */
 export const userPatchSchema = userInputSchema.partial()
 

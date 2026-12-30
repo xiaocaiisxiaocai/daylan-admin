@@ -1,0 +1,60 @@
+/*
+ * CSV 导入向导 ImportWizard
+ * 结构：.import-wizard > .steps-container + .import-wizard__section
+ */
+
+@layer app {
+  .import-wizard {
+    @apply flex flex-col gap-6 rounded-xl border bg-card p-4 sm:p-6;
+  }
+
+  .import-wizard__section {
+    @apply flex min-w-0 flex-col gap-4 outline-none;
+  }
+
+  .import-wizard__intro,
+  .import-wizard__summary {
+    @apply flex flex-wrap items-center justify-between gap-3 text-sm;
+  }
+
+  .import-wizard__intro,
+  .import-wizard__hint {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .import-wizard__frame {
+    @apply overflow-hidden rounded-lg border;
+  }
+
+  .import-wizard__map {
+    min-width: 36rem;
+  }
+
+  .import-wizard__required {
+    @apply ml-1 text-xs font-normal text-destructive;
+  }
+
+  .import-wizard__select {
+    @apply w-44;
+  }
+
+  .import-wizard__sample {
+    @apply max-w-56 truncate text-muted-foreground;
+  }
+
+  .import-wizard__empty {
+    @apply rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground;
+  }
+
+  .import-wizard__pager {
+    @apply flex items-center justify-center gap-3 text-sm text-muted-foreground tabular-nums;
+  }
+
+  .import-wizard__skip {
+    @apply flex items-center gap-2;
+  }
+
+  .import-wizard__footer {
+    @apply flex flex-wrap justify-end gap-2 border-t pt-4;
+  }
+}

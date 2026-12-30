@@ -84,6 +84,12 @@ export function createUser(input: UserInput): User {
   return user
 }
 
+/** 批量创建：倒序插入，列表里的顺序与导入文件一致 */
+export function createUsers(inputs: readonly UserInput[]): number {
+  for (const input of [...inputs].reverse()) createUser(input)
+  return inputs.length
+}
+
 export function updateUser(id: string, patch: UserPatch): User | null {
   const index = users.findIndex((user) => user.id === id)
   if (index === -1) return null

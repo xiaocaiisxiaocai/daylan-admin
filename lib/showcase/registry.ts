@@ -134,6 +134,7 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
       'StatusBadge',
       'DataTable',
       'EditableTable',
+      'ImportWizard',
       'FormSection',
       'ConfirmDialog',
       'Steps',

@@ -70,6 +70,7 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 | --- | --- | --- |
 | 列表数据 | `DataTable`（排序 / 筛选 / 分页 / 列显隐 / 多选） | 手写 `<table>` |
 | 一次录入 / 修改多行（订单明细、报价单） | `EditableTable`（见下文） | 在 `DataTable` 单元格里塞输入框 |
+| 从 CSV 文件批量导入 | `ImportWizard` + 独立页面（见下文） | 上传后直接写入，出错只提示「导入失败」 |
 | 新建 / 编辑（字段 ≤ 8） | `Sheet` 侧滑表单 | 新开页面 |
 | 复杂表单（字段多、分组） | 独立页面 + `FormSection` 分区 | 超长对话框 |
 | 二次确认 | `ConfirmDialog`（AlertDialog） | `window.confirm` |
@@ -142,6 +143,19 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 提供 `createRow` 才能添加行，`id` 必须唯一；粘贴行数不够时也用它补行，用 `maxRows` 限制上限。
 - 保存期间用 `LoadingOverlay` 包住，避免边保存边修改。
 - 解析、校验、粘贴、撤销都在 `lib/table/editable.ts`（纯函数，有单元测试）。
+- 校验已有内容的数据（如导入）时传 `checkRequired`，一开始就提示必填。
+
+### CSV 导入 `ImportWizard`
+
+四步：上传文件 → 对应列 → 检查数据 → 完成。参考实现：`components/features/users/user-import-view.tsx` 与 `app/api/users/import/route.ts`。
+
+- 只需提供 `fields`（字段、别名、默认值、`unique`、`validate`）和 `onCheck` / `onImport` 两个请求，其余由组件处理。`fields` 用 `useMemo` 保持引用稳定。
+- **接口必须要么全部写入，要么一条都不写**。写入一部分再报错，用户重试就会产生重复数据。问题以 `{ index, key, message }[]` 返回，`index` 是提交数组的下标。
+- `onCheck` 只检查不写入，用来提前发现服务端才知道的问题（邮箱已被使用）。正式导入时接口仍要完整校验一次。
+- 权限类字段的 `defaultValue` 取最低权限；无法识别的选项标红让用户选，不要悄悄换成默认值。
+- 页面需要的权限通常高于列表页，在 `page.tsx` 里用 `requirePageRole('…:create')` 校验。
+- 支持 UTF-8、UTF-16 与 GBK（中文版 Excel 的默认编码），逗号、分号、制表符分隔。引号未闭合、内容比列名多时整份拒绝并指出行号，不猜测。
+- 解码与分列在 `lib/import/csv.ts`，列对应与校验在 `lib/import/rows.ts`（纯函数，有单元测试）。
 
 ## 6. 表单
 

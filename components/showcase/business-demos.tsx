@@ -72,6 +72,13 @@ export function BusinessDemos() {
 
       <EditableTableDemo />
 
+      <DemoBlock title="ImportWizard" code="<ImportWizard fields={fields} onCheck={check} onImport={save} />">
+        <Link href="/users/import" className={buttonVariants({ variant: 'outline' })}>
+          {t('users.import.title')}
+          <ArrowRightIcon data-icon="inline-end" />
+        </Link>
+      </DemoBlock>
+
       <DemoBlock title="Steps" code="<Steps items={items} current={1} />" layout="stack" wide>
         <Steps
           current={step}
