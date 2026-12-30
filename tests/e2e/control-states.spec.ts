@@ -4,10 +4,13 @@ import { expect, test, type Page } from '@playwright/test'
 const open = async (page: Page) => {
   await page.goto('/components/form')
   const block = page.locator('.control-states')
-  // 两个编辑器滚动到才加载
+  // 两个编辑器滚动到才加载。上方内容晚加载会把它们推出视口，因此每次重试都重新滚动
   for (const name of ['MarkdownEditor', 'RichTextEditor']) {
-    await block.locator(`[data-control="${name}"]`).scrollIntoViewIfNeeded()
-    await expect(block.locator(`[data-control="${name}"]`).getByRole('textbox')).toBeVisible()
+    const field = block.locator(`[data-control="${name}"]`)
+    await expect(async () => {
+      await field.scrollIntoViewIfNeeded()
+      await expect(field.getByRole('textbox')).toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 20_000 })
   }
   return block
 }
