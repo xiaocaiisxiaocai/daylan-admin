@@ -1,8 +1,9 @@
 'use client'
 
-import { createContext, use, useEffect, useMemo, useState } from 'react'
+import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { filterNavigation, navigation, type NavGroup } from '@/config/navigation'
+import { can, type Permission } from '@/lib/auth/permissions'
 import type { UserRole } from '@/lib/users/schema'
 
 type ShellContextValue = {
@@ -46,6 +47,12 @@ export function ShellProvider({ role, children }: { role: UserRole; children: Re
   )
 
   return <ShellContext value={value}>{children}</ShellContext>
+}
+
+/** 当前角色有没有某个权限点：用来决定是否显示按钮。只是体验优化，真正的校验在接口里 */
+export function useCan() {
+  const { role } = useShell()
+  return useCallback((permission: Permission) => can(role, permission), [role])
 }
 
 export function useShell() {

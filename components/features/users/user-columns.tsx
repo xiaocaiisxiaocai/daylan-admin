@@ -32,8 +32,9 @@ export const statusTone: Record<UserStatus, StatusTone> = {
 type ColumnOptions = {
   t: Translate
   locale: Locale
-  onEdit: (user: User) => void
-  onDelete: (user: User) => void
+  /** 没有对应权限时不传，菜单项不显示；两个都不传则没有操作列 */
+  onEdit?: (user: User) => void
+  onDelete?: (user: User) => void
 }
 
 /**
@@ -50,7 +51,7 @@ export function getUserColumns({ t, locale, onEdit, onDelete }: ColumnOptions): 
   const status = (value: User['status']) => t(`users.statuses.${value}`)
   const department = (value: User['department']) => t(`users.departments.${value}`)
 
-  return [
+  const columns: ColumnDef<User, unknown>[] = [
     {
       id: 'select',
       header: ({ table }) => <SelectAllCheckbox table={table} />,
@@ -156,38 +157,45 @@ export function getUserColumns({ t, locale, onEdit, onDelete }: ColumnOptions): 
         copy: (row) => formatDate(row.createdAt, locale),
       },
     },
-    {
-      id: 'actions',
-      header: () => <span className="sr-only">{t('common.actions')}</span>,
-      size: 56,
-      enableHiding: false,
-      enableSorting: false,
-      enableResizing: false,
-      meta: { className: 'data-table__cell--actions', utility: true },
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t('table.rowActions')} />}>
-            <MoreHorizontalIcon />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+  ]
+  if (!onEdit && !onDelete) return columns
+
+  columns.push({
+    id: 'actions',
+    header: () => <span className="sr-only">{t('common.actions')}</span>,
+    size: 56,
+    enableHiding: false,
+    enableSorting: false,
+    enableResizing: false,
+    meta: { className: 'data-table__cell--actions', utility: true },
+    cell: ({ row }) => (
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t('table.rowActions')} />}>
+          <MoreHorizontalIcon />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {onEdit ? (
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={() => onEdit(row.original)}>
                 <PencilIcon />
                 {t('common.edit')}
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
+          ) : null}
+          {onEdit && onDelete ? <DropdownMenuSeparator /> : null}
+          {onDelete ? (
             <DropdownMenuGroup>
               <DropdownMenuItem variant="destructive" onClick={() => onDelete(row.original)}>
                 <Trash2Icon />
                 {t('common.delete')}
               </DropdownMenuItem>
             </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ]
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+  })
+  return columns
 }
 
 /** 不作为独立列展示、但可用于高级筛选的字段 */

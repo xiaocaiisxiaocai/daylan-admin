@@ -50,6 +50,7 @@ function seed(): User[] {
       department: DEPARTMENTS[index % DEPARTMENTS.length],
       createdAt: new Date(now - (index * 9 + 3) * DAY).toISOString(),
       lastActiveAt: status === 'invited' ? null : new Date(now - ((index * 7919) % 72) * 3_600_000).toISOString(),
+      version: 1,
     }
   })
 }
@@ -65,6 +66,10 @@ export function isEmailTaken(email: string, exceptId?: string) {
   return users.some((user) => user.email === email && user.id !== exceptId)
 }
 
+export function findUser(id: string) {
+  return users.find((user) => user.id === id) ?? null
+}
+
 export function createUser(input: UserInput): User {
   const user: User = {
     ...input,
@@ -73,6 +78,7 @@ export function createUser(input: UserInput): User {
     id: `u_${crypto.randomUUID().slice(0, 8)}`,
     createdAt: new Date().toISOString(),
     lastActiveAt: null,
+    version: 1,
   }
   users.unshift(user)
   return user
@@ -81,7 +87,7 @@ export function createUser(input: UserInput): User {
 export function updateUser(id: string, patch: UserPatch): User | null {
   const index = users.findIndex((user) => user.id === id)
   if (index === -1) return null
-  users[index] = applyUserPatch(users[index], patch)
+  users[index] = { ...applyUserPatch(users[index], patch), version: users[index].version + 1 }
   return users[index]
 }
 

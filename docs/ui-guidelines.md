@@ -124,6 +124,8 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 日期条件按用户本地日历日计算，客户端必须传 `tz`，否则服务端（通常在 UTC）会把东八区晚间的数据算到前一天。
 - 翻页、排序、筛选后清空行选择，避免批量操作作用到已不可见的行。
 - 写操作成功后让所有列表缓存失效并重新请求（`useUserActions`），不做本地乐观更新——分页后新增 / 删除会改变各页成员，本地无法正确推演。
+- 一次取回的行数有上限（`MAX_EXPORT_ROWS`）。`fetchAll` 要同时返回 `total`，取不全时表格会提示数据不完整。
+- 新建、编辑、删除按钮用 `useCan()` 按权限显示；这只是界面，接口仍要用 `requirePermission` 校验。
 - 接入数据库时只需替换 `queryUsers` 的实现：`q/role/status/f → WHERE`，`sort → ORDER BY`，`page/size → LIMIT/OFFSET`，`facets → GROUP BY`。
 
 ### 可编辑表格 `EditableTable`
@@ -131,6 +133,7 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 用于一次录入或修改多行，数据量以 200 行内为宜；浏览、筛选、分页用 `DataTable`，改单条记录用 `Sheet` 表单。参考实现：`components/showcase/editable-table-demo.tsx`。
 
 - 列类型：`text` / `number` / `date` / `select` / `checkbox` / `computed`。金额小计这类派生值用 `computed`，**不要在 `onChange` 里改写行数据**，`onChange` 给出的数组也要原样存回，否则撤销会失效。
+- `columns` 用 `useMemo` 保持引用稳定，`validate` 只依赖传入的参数。表格只重画受影响的行，每次都传新的 `columns` 会让每次修改重画整张表。
 - 值是干净值：数字为 `number | null`，日期为 `YYYY-MM-DD` 或空串，单选为选项的 `value`。
 - 提交前调用 `ref.current.validate()`：通过时返回最新数据，请提交这个返回值而不是组件外的 state；不通过返回 `null` 并定位到第一处错误。服务端仍需再校验一次。
 - 提示时机：超出范围、业务规则（`validate`）立即提示；必填只在第一次提交后提示。

@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { z } from 'zod'
 
+import { ConflictAlert } from '@/components/common/conflict-alert'
 import { useI18n } from '@/components/providers/preferences-provider'
+import { useConfirmLeave, useUnsavedChanges } from '@/components/providers/unsaved-changes'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -13,9 +14,11 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
-import { ApiError } from '@/lib/api-client'
+import { useFocusInvalid } from '@/hooks/use-focus-invalid'
+import { ApiError, conflictOf } from '@/lib/api-client'
 import { errorMessageKey } from '@/lib/error-message'
 import type { MessageKey } from '@/lib/i18n'
+import { dismissErrors, toastError } from '@/lib/toast'
 import { DEPARTMENTS, USER_ROLES, USER_STATUSES, userInputSchema, type User, type UserInput } from '@/lib/users/schema'
 
 type FieldErrors = Partial<Record<keyof UserInput, string>>
@@ -54,20 +57,31 @@ type UserFormSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   user?: User | null
-  onSubmit: (values: UserInput) => Promise<void>
+  /** version 是编辑时看到的版本；新建时为 0，不使用 */
+  onSubmit: (values: UserInput, version: number) => Promise<void>
 }
 
 export function UserFormSheet({ open, onOpenChange, user, onSubmit }: UserFormSheetProps) {
   const { t } = useI18n()
+  const { confirmLeave, isAsking } = useConfirmLeave()
+  const [pending, setPending] = useState(false)
+
+  // Esc、点遮罩、右上角关闭、「取消」都走这里：保存中不关闭，有未保存的内容先询问
+  const requestClose = () => {
+    if (!pending && !isAsking()) confirmLeave(() => onOpenChange(false))
+  }
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
       <SheetContent className="sheet-form">
         <SheetHeader>
           <SheetTitle>{user ? t('users.editTitle') : t('users.createTitle')}</SheetTitle>
           <SheetDescription>{user ? t('users.editDesc') : t('users.createDesc')}</SheetDescription>
         </SheetHeader>
         {/* key 保证每次打开都以最新数据初始化表单 */}
-        {open ? <UserForm key={user?.id ?? 'new'} user={user} onSubmit={onSubmit} onCancel={() => onOpenChange(false)} /> : null}
+        {open ? (
+          <UserForm key={user?.id ?? 'new'} user={user} pending={pending} setPending={setPending} onSubmit={onSubmit} onCancel={requestClose} />
+        ) : null}
       </SheetContent>
     </Sheet>
   )
@@ -75,39 +89,55 @@ export function UserFormSheet({ open, onOpenChange, user, onSubmit }: UserFormSh
 
 function UserForm({
   user,
+  pending,
+  setPending,
   onSubmit,
   onCancel,
 }: {
   user?: User | null
-  onSubmit: (values: UserInput) => Promise<void>
+  pending: boolean
+  setPending: (pending: boolean) => void
+  onSubmit: UserFormSheetProps['onSubmit']
   onCancel: () => void
 }) {
   const { t } = useI18n()
+  const { formRef, focusInvalid } = useFocusInvalid()
+  /** 编辑的起点：用来判断有没有改动，以及保存时带上版本号 */
+  const [base, setBase] = useState(user)
   const [values, setValues] = useState<UserInput>(() => toInput(user))
+  const [conflict, setConflict] = useState<User | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [serverErrors, setServerErrors] = useState<FieldErrors>({})
-  const [pending, setPending] = useState(false)
+
+  useUnsavedChanges(JSON.stringify(values) !== JSON.stringify(toInput(base)))
 
   // 首次提交后才展示错误，之后随输入实时校验
   const errors: FieldErrors = submitted ? { ...validate(values), ...serverErrors } : serverErrors
 
   function set<K extends keyof UserInput>(key: K, value: UserInput[K]) {
     setValues((prev) => ({ ...prev, [key]: value }))
-    if (serverErrors[key]) setServerErrors((prev) => ({ ...prev, [key]: undefined }))
+    // 整个键要删掉：留着 undefined 会在下面合并时盖住本地校验的错误
+    if (serverErrors[key]) setServerErrors(({ [key]: _removed, ...rest }) => rest)
   }
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault()
+  async function submit(version: number) {
+    if (pending) return
+    dismissErrors()
     setSubmitted(true)
-    if (Object.keys(validate(values)).length) return
+    if (Object.keys(validate(values)).length) return focusInvalid()
     setPending(true)
+    setConflict(null)
     try {
-      await onSubmit(values)
+      await onSubmit(values, version)
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
+      const latest = conflictOf<User>(error)
+      if (latest) {
+        setConflict(latest)
+      } else if (error instanceof ApiError && error.status === 409) {
         setServerErrors({ email: 'users.validation.emailTaken' })
+        focusInvalid()
       } else {
-        toast.error(t(errorMessageKey(error)))
+        toastError(t(errorMessageKey(error)))
       }
     } finally {
       setPending(false)
@@ -115,9 +145,19 @@ function UserForm({
   }
 
   const err = (key: keyof UserInput) => (errors[key] ? t(errors[key] as MessageKey) : undefined)
+  /** 把错误文案关联到输入框，读屏器聚焦时会一起播报 */
+  const invalidProps = (key: keyof UserInput) => (err(key) ? { 'aria-invalid': true, 'aria-describedby': `user-${key}-error` } : {})
 
   return (
-    <form className="sheet-form__body" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="sheet-form__body"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submit(base?.version ?? 0)
+      }}
+      noValidate
+    >
       <div className="sheet-form__scroll">
         <FieldGroup>
           <Field data-invalid={Boolean(err('name'))}>
@@ -127,10 +167,11 @@ function UserForm({
               autoFocus
               value={values.name}
               placeholder={t('users.placeholders.name')}
-              aria-invalid={Boolean(err('name'))}
+              aria-required
+              {...invalidProps('name')}
               onChange={(event) => set('name', event.target.value)}
             />
-            <FieldError>{err('name')}</FieldError>
+            <FieldError id="user-name-error">{err('name')}</FieldError>
           </Field>
 
           <Field data-invalid={Boolean(err('email'))}>
@@ -141,10 +182,11 @@ function UserForm({
               autoComplete="off"
               value={values.email}
               placeholder={t('users.placeholders.email')}
-              aria-invalid={Boolean(err('email'))}
+              aria-required
+              {...invalidProps('email')}
               onChange={(event) => set('email', event.target.value)}
             />
-            <FieldError>{err('email')}</FieldError>
+            <FieldError id="user-email-error">{err('email')}</FieldError>
           </Field>
 
           <Field data-invalid={Boolean(err('phone'))}>
@@ -157,10 +199,10 @@ function UserForm({
               inputMode="numeric"
               value={values.phone}
               placeholder={t('users.placeholders.phone')}
-              aria-invalid={Boolean(err('phone'))}
+              {...invalidProps('phone')}
               onChange={(event) => set('phone', event.target.value)}
             />
-            <FieldError>{err('phone')}</FieldError>
+            <FieldError id="user-phone-error">{err('phone')}</FieldError>
           </Field>
 
           <div className="sheet-form__row">
@@ -233,14 +275,29 @@ function UserForm({
               rows={3}
               value={values.bio}
               placeholder={t('users.placeholders.bio')}
-              aria-invalid={Boolean(err('bio'))}
+              {...invalidProps('bio')}
               onChange={(event) => set('bio', event.target.value)}
             />
             <FieldDescription className="field-counter">{(values.bio ?? '').length} / 200</FieldDescription>
-            <FieldError>{err('bio')}</FieldError>
+            <FieldError id="user-bio-error">{err('bio')}</FieldError>
           </Field>
         </FieldGroup>
       </div>
+
+      {conflict ? (
+        <div className="sheet-form__notice">
+          <ConflictAlert
+            pending={pending}
+            onReload={() => {
+              setBase(conflict)
+              setValues(toInput(conflict))
+              setServerErrors({})
+              setConflict(null)
+            }}
+            onOverwrite={() => void submit(conflict.version)}
+          />
+        </div>
+      ) : null}
 
       <SheetFooter className="sheet-form__footer">
         <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>

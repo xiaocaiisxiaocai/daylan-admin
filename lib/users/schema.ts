@@ -19,6 +19,8 @@ export type User = {
   bio?: string
   createdAt: string
   lastActiveAt: string | null
+  /** 每次修改加一，用来发现多人同时编辑，见 lib/versioning.ts */
+  version: number
 }
 
 /**

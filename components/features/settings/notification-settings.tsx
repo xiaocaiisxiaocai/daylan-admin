@@ -24,7 +24,7 @@ const TOGGLES = [
   { key: 'mentions', field: 'notifyMentions' },
 ] as const
 
-export function NotificationSettings({ values, set }: SettingsPanelProps) {
+export function NotificationSettings({ values, set, readOnly }: SettingsPanelProps) {
   const { t } = useI18n()
 
   return (
@@ -42,6 +42,7 @@ export function NotificationSettings({ values, set }: SettingsPanelProps) {
                 <Switch
                   id={`notify-${key}`}
                   name={field}
+                  disabled={readOnly}
                   checked={values[field]}
                   onCheckedChange={(checked) => set(field, checked)}
                 />
@@ -56,6 +57,7 @@ export function NotificationSettings({ values, set }: SettingsPanelProps) {
           <FieldLabel>{t('settings.notifications.channel')}</FieldLabel>
           <ToggleGroup
             variant="outline"
+            disabled={readOnly}
             value={[values.notifyChannel]}
             onValueChange={(next) => next[0] && set('notifyChannel', next[0] as Settings['notifyChannel'])}
             aria-label={t('settings.notifications.channel')}

@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
 
 import { AudioPlayer, ImageCropper, PdfViewer, SignaturePad, VideoPlayer, type ImageCropperHandle, type SignaturePadHandle } from '@/components/media'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
+import { toastError } from '@/lib/toast'
 
 import { DemoBlock, DemoGrid } from './demo-block'
 import { MountWhenVisible } from './mount-when-visible'
@@ -28,7 +28,7 @@ function CropperDemo() {
     try {
       setResult((await cropper.current?.toBlob({ maxSide: 512 })) ?? null)
     } catch {
-      toast.error(t('kit.demo.cropBlocked'))
+      toastError(t('kit.demo.cropBlocked'))
     }
   }
 

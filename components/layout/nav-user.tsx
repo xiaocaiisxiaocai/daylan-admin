@@ -2,9 +2,9 @@
 
 import { BellIcon, ChevronsUpDownIcon, LogOutIcon, SettingsIcon, UserIcon } from 'lucide-react'
 import Link from 'next/link'
-import { toast } from 'sonner'
 
 import { useI18n } from '@/components/providers/preferences-provider'
+import { useConfirmLeave } from '@/components/providers/unsaved-changes'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { getInitials } from '@/lib/format'
 import { Button } from '@/components/ui/button'
@@ -20,16 +20,18 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { currentUser, type CurrentUser } from '@/config/site'
 import { request } from '@/lib/api-client'
+import { toastError } from '@/lib/toast'
 
 function UserMenuContent({ user, side }: { user: CurrentUser; side: 'right' | 'bottom' }) {
   const { t } = useI18n()
+  const { confirmLeave } = useConfirmLeave()
 
   const logout = async () => {
     try {
       await request('/api/auth/session', 'DELETE')
     } catch {
       // 会话 Cookie 是 httpOnly，只能由服务端清除；失败时必须告诉用户仍处于登录状态
-      toast.error(t('userMenu.logoutFailed'))
+      toastError(t('userMenu.logoutFailed'))
       return
     }
     // 整页跳转：清掉内存里的列表缓存，下一个使用者不会看到上一个人的数据
@@ -64,7 +66,7 @@ function UserMenuContent({ user, side }: { user: CurrentUser; side: 'right' | 'b
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem variant="destructive" onClick={logout}>
+        <DropdownMenuItem variant="destructive" onClick={() => confirmLeave(logout)}>
           <LogOutIcon />
           {t('userMenu.logout')}
         </DropdownMenuItem>

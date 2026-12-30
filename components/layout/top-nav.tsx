@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 
 import { useShell } from '@/components/layout/shell-context'
 import { useI18n } from '@/components/providers/preferences-provider'
+import { useConfirmLeave } from '@/components/providers/unsaved-changes'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ export function TopNav() {
   const router = useRouter()
   const { t } = useI18n()
   const { navigation } = useShell()
+  const { confirmLeave } = useConfirmLeave()
   const items = navigation.flatMap((group) => group.items)
 
   return (
@@ -54,7 +56,7 @@ export function TopNav() {
                 <DropdownMenuContent align="start" className="top-nav__menu">
                   <DropdownMenuGroup>
                     {item.children.map((child) => (
-                      <DropdownMenuItem key={child.href} onClick={() => router.push(child.href)}>
+                      <DropdownMenuItem key={child.href} onClick={() => confirmLeave(() => router.push(child.href))}>
                         {t(child.titleKey)}
                       </DropdownMenuItem>
                     ))}

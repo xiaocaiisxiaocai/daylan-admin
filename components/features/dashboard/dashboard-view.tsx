@@ -1,6 +1,7 @@
 'use client'
 
 import { ActivityIcon, DownloadIcon, PercentIcon, ShoppingCartIcon, WalletIcon } from 'lucide-react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { AnimatedNumber } from '@/components/common/animated-number'
@@ -8,8 +9,9 @@ import { PageHeader } from '@/components/common/page-header'
 import { StatCard, StatGrid, type Trend } from '@/components/common/stat-card'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
-import { dashboardStats } from '@/lib/dashboard/data'
+import { dashboardStats, getTrendSeries, type DashboardRange } from '@/lib/dashboard/data'
 import { formatCurrency, formatNumber, formatPercent } from '@/lib/format'
+import { downloadCsv } from '@/lib/table/clipboard'
 
 import { ChannelChart } from './channel-chart'
 import { RecentActivity } from './recent-activity'
@@ -24,7 +26,18 @@ function toTrend(delta: number): Trend {
 
 export function DashboardView() {
   const { t, locale } = useI18n()
+  const [range, setRange] = useState<DashboardRange>('d30')
   const formatDelta = (delta: number) => `${delta > 0 ? '+' : ''}${formatPercent(delta, locale)}`
+
+  /** 导出趋势图当前时间范围内的每日数据 */
+  const exportTrend = () => {
+    const series = getTrendSeries(range)
+    downloadCsv(`${t('dashboard.trendTitle')}-${t(`dashboard.range.${range}`)}`, [
+      [t('dashboard.dateColumn'), t('dashboard.revenueSeries'), t('dashboard.ordersSeries')],
+      ...series.map((point) => [point.date, String(point.revenue), String(point.orders)]),
+    ])
+    toast.success(t('table.exported', { count: series.length }))
+  }
 
   return (
     <div className="page">
@@ -33,9 +46,9 @@ export function DashboardView() {
         title={t('dashboard.title')}
         description={t('dashboard.description')}
         actions={
-          <Button variant="outline" onClick={() => toast.success(t('showcase.demo.toastSaved'))}>
+          <Button variant="outline" onClick={exportTrend}>
             <DownloadIcon data-icon="inline-start" />
-            {t('dashboard.exportReport')}
+            {t('dashboard.exportTrend')}
           </Button>
         }
       />
@@ -76,7 +89,7 @@ export function DashboardView() {
       </StatGrid>
 
       <div className="dashboard__grid motion-stagger">
-        <RevenueChart />
+        <RevenueChart range={range} onRangeChange={setRange} />
         <ChannelChart />
       </div>
 

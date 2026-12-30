@@ -12,6 +12,7 @@ const user: User = {
   department: 'product',
   bio: '简介',
   createdAt: '2026-01-01T00:00:00.000Z',
+  version: 1,
   lastActiveAt: null,
 }
 const patch = (input: object) => applyUserPatch(user, userPatchSchema.parse(input))

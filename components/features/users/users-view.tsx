@@ -11,13 +11,16 @@ import { PageHeader } from '@/components/common/page-header'
 import { DataTable, type ServerSideConfig } from '@/components/data-table/data-table'
 import { DataTableFacetedFilter } from '@/components/data-table/data-table-faceted-filter'
 import { TableSearch } from '@/components/data-table/data-table-parts'
+import { useCan } from '@/components/layout/shell-context'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { fetchAllUsers, useUserActions, useUserList } from '@/hooks/use-users'
+import { conflictOf } from '@/lib/api-client'
 import { errorMessageKey } from '@/lib/error-message'
 import { serializeQuery, serializeSort } from '@/lib/table/list-params'
 import type { Query } from '@/lib/table/query'
+import { dismissErrors, toastError } from '@/lib/toast'
 import { parseUserListParams } from '@/lib/users/list'
 import { USER_ROLES, USER_STATUSES, type User, type UserInput } from '@/lib/users/schema'
 
@@ -65,13 +68,17 @@ export function UsersView() {
   const { params, update, wantsCreate } = useUserListState()
   const list = useUserList(params)
   const actions = useUserActions()
+  const can = useCan()
+  const canCreate = can('users:create')
+  const canUpdate = can('users:update')
+  const canDelete = can('users:delete')
 
   const [editing, setEditing] = useState<User | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [pendingDelete, setPendingDelete] = useState<User[] | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<{ users: User[]; onDeleted?: () => void } | null>(null)
 
   // 命令面板通过 ?create=1 唤起新建
-  const formOpen = sheetOpen || wantsCreate
+  const formOpen = sheetOpen || (wantsCreate && canCreate)
   // 由 ?create=1 打开时（sheetOpen 为 false）一定是新建：此时 editing 可能还残留着上次编辑的用户，
   // 若直接传给表单，会变成「编辑上一个用户」并覆盖其数据
   const formUser = sheetOpen ? editing : null
@@ -90,8 +97,14 @@ export function UsersView() {
   }
 
   const columns = useMemo(
-    () => getUserColumns({ t, locale, onEdit: openEdit, onDelete: (user) => setPendingDelete([user]) }),
-    [t, locale, openEdit],
+    () =>
+      getUserColumns({
+        t,
+        locale,
+        onEdit: canUpdate ? openEdit : undefined,
+        onDelete: canDelete ? (user) => setPendingDelete({ users: [user] }) : undefined,
+      }),
+    [t, locale, openEdit, canUpdate, canDelete],
   )
   const extraQueryFields = useMemo(() => getUserExtraQueryFields(t), [t])
 
@@ -133,9 +146,13 @@ export function UsersView() {
     [list.data?.page, list.data?.total, params, update],
   )
 
-  async function handleSubmit(input: UserInput) {
+  async function handleSubmit(input: UserInput, version: number) {
     if (formUser) {
-      const user = await actions.update(formUser.id, input)
+      const user = await actions.update(formUser.id, input, version).catch((error) => {
+        // 列表里也是旧数据，一并刷新
+        if (conflictOf(error)) void list.mutate()
+        throw error
+      })
       toast.success(t('users.toasts.updated', { name: user.name }))
     } else {
       const user = await actions.create(input)
@@ -146,25 +163,39 @@ export function UsersView() {
 
   async function handleDelete() {
     if (!pendingDelete) return
-    const targets = pendingDelete
+    const { users: targets, onDeleted } = pendingDelete
+    dismissErrors()
     try {
       await actions.remove(targets.map((u) => u.id))
     } catch (error) {
-      toast.error(t(errorMessageKey(error)))
+      toastError(t(errorMessageKey(error)))
       throw error
     }
+    onDeleted?.()
     toast.success(
       targets.length === 1
         ? t('users.toasts.deleted', { name: targets[0].name })
         : t('users.toasts.bulkDeleted', { count: targets.length }),
       {
-        action: {
-          label: t('users.toasts.undo'),
-          onClick: () => void actions.restore(targets).catch((error) => toast.error(t(errorMessageKey(error)))),
-        },
+        duration: 5000,
+        // 撤销是重新创建，需要创建权限
+        action: canCreate
+          ? {
+              label: t('users.toasts.undo'),
+              onClick: () => void actions.restore(targets).catch((error) => toastError(t(errorMessageKey(error)))),
+            }
+          : undefined,
       },
     )
   }
+
+  const deleting = pendingDelete?.users ?? []
+  const createButton = canCreate ? (
+    <Button onClick={openCreate}>
+      <PlusIcon data-icon="inline-start" />
+      {t('users.create')}
+    </Button>
+  ) : null
 
   return (
     <div className="page">
@@ -172,12 +203,7 @@ export function UsersView() {
         eyebrow={t('users.eyebrow')}
         title={t('users.title')}
         description={t('users.description')}
-        actions={
-          <Button onClick={openCreate}>
-            <PlusIcon data-icon="inline-start" />
-            {t('users.create')}
-          </Button>
-        }
+        actions={createButton}
       />
 
       <DataTable
@@ -238,19 +264,15 @@ export function UsersView() {
             ) : null}
           </div>
         )}
-        bulkActions={(rows, clear) => (
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => {
-              setPendingDelete(rows)
-              clear()
-            }}
-          >
-            <Trash2Icon data-icon="inline-start" />
-            {t('common.delete')}
-          </Button>
-        )}
+        bulkActions={(rows, clear) =>
+          canDelete ? (
+            // 删除成功后才清空勾选：取消时保留，用户可以调整后再来
+            <Button variant="destructive" size="sm" onClick={() => setPendingDelete({ users: rows, onDeleted: clear })}>
+              <Trash2Icon data-icon="inline-start" />
+              {t('common.delete')}
+            </Button>
+          ) : null
+        }
         emptyState={
           <Empty>
             <EmptyHeader>
@@ -260,12 +282,7 @@ export function UsersView() {
               <EmptyTitle>{t('users.emptyTitle')}</EmptyTitle>
               <EmptyDescription>{t('users.emptyDesc')}</EmptyDescription>
             </EmptyHeader>
-            <EmptyContent>
-              <Button onClick={openCreate}>
-                <PlusIcon data-icon="inline-start" />
-                {t('users.create')}
-              </Button>
-            </EmptyContent>
+            {createButton ? <EmptyContent>{createButton}</EmptyContent> : null}
           </Empty>
         }
       />
@@ -276,11 +293,12 @@ export function UsersView() {
         open={Boolean(pendingDelete)}
         onOpenChange={(open) => !open && setPendingDelete(null)}
         title={
-          pendingDelete?.length === 1
-            ? t('users.deleteTitle', { name: pendingDelete[0].name })
-            : t('users.bulkDeleteTitle', { count: pendingDelete?.length ?? 0 })
+          deleting.length === 1
+            ? t('users.deleteTitle', { name: deleting[0].name })
+            : t('users.bulkDeleteTitle', { count: deleting.length })
         }
-        description={pendingDelete?.length === 1 ? t('users.deleteDesc') : t('users.bulkDeleteDesc')}
+        description={deleting.length === 1 ? t('users.deleteDesc') : t('users.bulkDeleteDesc')}
+        requireText={deleting.length > 1 ? String(deleting.length) : undefined}
         confirmLabel={t('common.delete')}
         onConfirm={handleDelete}
       />

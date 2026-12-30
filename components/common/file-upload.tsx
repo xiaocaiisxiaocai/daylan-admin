@@ -2,12 +2,12 @@
 
 import { FileIcon, UploadCloudIcon, XIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
-import { toast } from 'sonner'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { formatNumber } from '@/lib/format'
 import { matchesAccept } from '@/lib/inputs/accept'
+import { toastError } from '@/lib/toast'
 
 type FileUploadProps = {
   value: File[]
@@ -41,11 +41,11 @@ export function FileUpload({
     for (const file of Array.from(list)) {
       // 原生 accept 只约束选择框，拖拽进来的文件要自己检查
       if (!matchesAccept(file, accept)) {
-        toast.error(t('showcase.demo.uploadWrongType', { name: file.name }))
+        toastError(t('showcase.demo.uploadWrongType', { name: file.name }))
         continue
       }
       if (file.size > maxSize) {
-        toast.error(t('showcase.demo.uploadTooLarge', { name: file.name }))
+        toastError(t('showcase.demo.uploadTooLarge', { name: file.name }))
         continue
       }
       accepted.push(file)

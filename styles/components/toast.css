@@ -4,6 +4,20 @@
  */
 
 @layer app {
+  /* 让出底部操作条的高度。滚动到底时吸底条离窗口底部还有一个页面边距，要一并算上 */
+  body:has(.form-actions) {
+    --toast-lift: calc(3.5625rem + var(--layout-gutter));
+  }
+
+  /* 侧滑表单盖在页面上方，以它的底栏为准；手机上两个按钮上下排列 */
+  body:has(.sheet-form__footer) {
+    --toast-lift: 6.625rem;
+
+    @media (width >= 40rem) {
+      --toast-lift: 4.125rem;
+    }
+  }
+
   .app-toast {
     @apply gap-3 shadow-lg;
     font-family: var(--font-sans);

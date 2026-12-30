@@ -1,7 +1,7 @@
 'use client'
 
 import { CalendarIcon, PlusIcon, Redo2Icon, Trash2Icon, Undo2Icon } from 'lucide-react'
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { memo, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 
 import { useDateFnsLocale } from '@/components/datetime/use-date-locale'
 import { useI18n } from '@/components/providers/preferences-provider'
@@ -12,6 +12,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { dayKey } from '@/lib/datetime/calendar'
+import type { Translate } from '@/lib/i18n'
 import { formatAmount } from '@/lib/inputs/format'
 import { toDelimited } from '@/lib/table/clipboard'
 import {
@@ -53,6 +54,25 @@ const isComposing = (event: React.KeyboardEvent) => event.nativeEvent.isComposin
 const same = (a: CellValue, b: CellValue) => a === b || (isEmpty(a) && isEmpty(b))
 const invalidKey = (row: EditableRow, column: { key: string }) => `${row.id}\n${column.key}`
 
+/** 单元格的错误文案；没有错误返回 null */
+function describeError<Row extends EditableRow>(
+  row: Row,
+  column: EditableColumn<Row>,
+  source: { rows: readonly Row[]; invalid: Record<string, string>; required: boolean },
+  t: Translate,
+  locale: string,
+): string | null {
+  if (source.invalid[invalidKey(row, column)] !== undefined) {
+    return t(column.type === 'date' ? 'kit.editable.errors.date' : 'kit.editable.errors.number')
+  }
+  const error = cellError(column, row, source.rows, { checkRequired: source.required })
+  if (!error) return null
+  if (error.code === 'custom') return error.message
+  if (error.code === 'required') return t('kit.editable.errors.required')
+  const decimals = column.type === 'number' ? (column.decimals ?? 0) : 0
+  return t(`kit.editable.errors.${error.code}`, { limit: formatAmount(error.limit, locale, decimals) })
+}
+
 /**
  * 可编辑表格：用于订单明细、报价单、批量录入等一次改多行的场景；只读列表用 DataTable。
  *  - 每个单元格始终是真实的输入控件。选中时文字全选，直接输入即替换（中文输入法首字母不会丢），F2 或再次点击则在原文上修改
@@ -60,6 +80,7 @@ const invalidKey = (row: EditableRow, column: { key: string }) => `${row.id}\n${
  *  - 可从 Excel 等表格软件粘贴多行多列；无法识别的内容跳过并告知，不猜测
  *  - 无法识别的键入内容（如数量填「abc」）原样保留并标红，不写入数据，也不悄悄丢弃
  *  - 受控：onChange 传出新数组，请原样存回，撤销依赖引用相等
+ *  - 移动焦点或修改一格时只重新渲染受影响的行；columns 请用 useMemo 保持引用稳定，否则每次修改都会重画整张表
  */
 export function EditableTable<Row extends EditableRow>({
   ref,
@@ -168,17 +189,27 @@ export function EditableTable<Row extends EditableRow>({
     if (refocus) pendingFocus.current = current
   }
 
-  const describeError = (row: Row, column: EditableColumn<Row>, source: { rows: readonly Row[]; invalid: Record<string, string>; required: boolean }): string | null => {
-    if (source.invalid[invalidKey(row, column)] !== undefined) {
-      return t(column.type === 'date' ? 'kit.editable.errors.date' : 'kit.editable.errors.number')
+  const errors = useMemo(
+    () => rows.map((row) => columns.map((column) => describeError(row, column, { rows, invalid, required: checkRequired }, t, locale))),
+    [rows, columns, invalid, checkRequired, t, locale],
+  )
+
+  // 交给各行的操作引用固定，内部始终调用最新的处理函数，这样 memo 才有效
+  const handlers = useRef<RowActions<Row> | null>(null)
+  useLayoutEffect(() => {
+    handlers.current = {
+      commit: commitCell,
+      reject: (rowId, column, text) => updateInvalid({ ...latest.current.invalid, [invalidKey({ id: rowId }, column)]: text }),
+      revert: (rowId, column) => clearInvalid((key) => key === invalidKey({ id: rowId }, column)),
+      remove: (rowId) => removeRow(latest.current.rows.findIndex((row) => row.id === rowId)),
     }
-    const error = cellError(column, row, source.rows, { checkRequired: source.required })
-    if (!error) return null
-    if (error.code === 'custom') return error.message
-    if (error.code === 'required') return t('kit.editable.errors.required')
-    const decimals = column.type === 'number' ? (column.decimals ?? 0) : 0
-    return t(`kit.editable.errors.${error.code}`, { limit: formatAmount(error.limit, locale, decimals) })
-  }
+  })
+  const [actions] = useState<RowActions<Row>>(() => ({
+    commit: (...args) => handlers.current?.commit(...args),
+    reject: (...args) => handlers.current?.reject(...args),
+    revert: (...args) => handlers.current?.revert(...args),
+    remove: (...args) => handlers.current?.remove(...args),
+  }))
 
   useImperativeHandle(ref, () => ({
     validate: () => {
@@ -189,7 +220,7 @@ export function EditableTable<Row extends EditableRow>({
       const all = latest.current.rows as Row[]
       const source = { rows: all, invalid: latest.current.invalid, required: true }
       const failures = all.flatMap((row, rowIndex) =>
-        columns.flatMap((column, columnIndex) => (describeError(row, column, source) ? [{ row: rowIndex, column: columnIndex }] : [])),
+        columns.flatMap((column, columnIndex) => (describeError(row, column, source, t, locale) ? [{ row: rowIndex, column: columnIndex }] : [])),
       )
       if (!failures.length) {
         setStatus('')
@@ -353,38 +384,17 @@ export function EditableTable<Row extends EditableRow>({
           </TableHeader>
           <TableBody>
             {rows.map((row, rowIndex) => (
-              <TableRow key={row.id} className="editable-table__row">
-                <TableHead scope="row" className="editable-table__number">
-                  {rowIndex + 1}
-                </TableHead>
-                {columns.map((column, columnIndex) => (
-                  <EditableCell
-                    key={column.key}
-                    column={column}
-                    row={row}
-                    position={{ row: rowIndex, column: columnIndex }}
-                    active={current.row === rowIndex && current.column === columnIndex}
-                    last={rowIndex === rows.length - 1}
-                    invalidText={invalid[invalidKey(row, column)]}
-                    error={describeError(row, column, { rows, invalid, required: checkRequired })}
-                    onCommit={(value) => commitCell(row.id, column, value)}
-                    onReject={(text) => updateInvalid({ ...latest.current.invalid, [invalidKey(row, column)]: text })}
-                    onRevert={() => clearInvalid((key) => key === invalidKey(row, column))}
-                  />
-                ))}
-                <TableCell data-row={rowIndex} data-column={columns.length} className="editable-table__action">
-                  <Button
-                    data-cell-control
-                    variant="ghost"
-                    size="icon-sm"
-                    tabIndex={current.row === rowIndex && current.column === columns.length ? 0 : -1}
-                    aria-label={t('kit.editable.removeRow', { row: rowIndex + 1 })}
-                    onClick={() => removeRow(rowIndex)}
-                  >
-                    <Trash2Icon />
-                  </Button>
-                </TableCell>
-              </TableRow>
+              <EditableTableRow
+                key={row.id}
+                row={row}
+                index={rowIndex}
+                columns={columns}
+                activeColumn={current.row === rowIndex ? current.column : -1}
+                last={rowIndex === rows.length - 1}
+                errors={errors[rowIndex]}
+                invalidTexts={columns.map((column) => invalid[invalidKey(row, column)])}
+                actions={actions}
+              />
             ))}
             {rows.length ? null : (
               <TableRow>
@@ -445,6 +455,82 @@ function isOpen(select: HTMLSelectElement) {
     return false
   }
 }
+
+type RowActions<Row extends EditableRow> = {
+  commit: (rowId: string, column: EditableColumn<Row>, value: CellValue) => void
+  reject: (rowId: string, column: EditableColumn<Row>, text: string) => void
+  revert: (rowId: string, column: EditableColumn<Row>) => void
+  remove: (rowId: string) => void
+}
+
+type RowProps<Row extends EditableRow> = {
+  row: Row
+  index: number
+  columns: readonly EditableColumn<Row>[]
+  /** Tab 停靠点在本行的第几列；不在本行为 -1 */
+  activeColumn: number
+  last: boolean
+  errors: readonly (string | null)[]
+  invalidTexts: readonly (string | undefined)[]
+  actions: RowActions<Row>
+}
+
+const sameList = (a: readonly unknown[], b: readonly unknown[]) => a.length === b.length && a.every((item, index) => item === b[index])
+
+/** errors 与 invalidTexts 每次都是新数组，按内容比较；其余按引用比较 */
+function sameRowProps<Row extends EditableRow>(a: RowProps<Row>, b: RowProps<Row>) {
+  return (
+    a.row === b.row &&
+    a.index === b.index &&
+    a.columns === b.columns &&
+    a.activeColumn === b.activeColumn &&
+    a.last === b.last &&
+    a.actions === b.actions &&
+    sameList(a.errors, b.errors) &&
+    sameList(a.invalidTexts, b.invalidTexts)
+  )
+}
+
+function RowView<Row extends EditableRow>({ row, index, columns, activeColumn, last, errors, invalidTexts, actions }: RowProps<Row>) {
+  const { t } = useI18n()
+  return (
+    <TableRow className="editable-table__row">
+      <TableHead scope="row" className="editable-table__number">
+        {index + 1}
+      </TableHead>
+      {columns.map((column, columnIndex) => (
+        <EditableCell
+          key={column.key}
+          column={column}
+          row={row}
+          position={{ row: index, column: columnIndex }}
+          active={activeColumn === columnIndex}
+          last={last}
+          invalidText={invalidTexts[columnIndex]}
+          error={errors[columnIndex]}
+          onCommit={(value) => actions.commit(row.id, column, value)}
+          onReject={(text) => actions.reject(row.id, column, text)}
+          onRevert={() => actions.revert(row.id, column)}
+        />
+      ))}
+      <TableCell data-row={index} data-column={columns.length} className="editable-table__action">
+        <Button
+          data-cell-control
+          variant="ghost"
+          size="icon-sm"
+          tabIndex={activeColumn === columns.length ? 0 : -1}
+          aria-label={t('kit.editable.removeRow', { row: index + 1 })}
+          onClick={() => actions.remove(row.id)}
+        >
+          <Trash2Icon />
+        </Button>
+      </TableCell>
+    </TableRow>
+  )
+}
+
+// memo 会丢掉泛型参数，这里还原
+const EditableTableRow = memo(RowView, sameRowProps) as typeof RowView
 
 type CellProps<Row extends EditableRow> = {
   column: EditableColumn<Row>

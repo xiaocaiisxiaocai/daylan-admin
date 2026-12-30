@@ -13,6 +13,7 @@ export function errorMessageKey(error: unknown): MessageKey {
   if (error.status === 401) return 'errors.unauthorized'
   if (error.status === 403) return 'errors.forbidden'
   if (error.status === 404) return 'errors.notFound'
+  if (error.status === 412) return 'errors.conflict'
   if (error.status === 422) return 'errors.invalid'
   if (error.status === 429) return 'errors.tooMany'
   if (error.status === 503) return 'errors.unavailable'

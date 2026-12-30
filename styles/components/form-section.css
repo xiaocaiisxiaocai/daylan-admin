@@ -55,8 +55,25 @@
     @apply grid gap-4 sm:grid-cols-2;
   }
 
+  .sheet-form__notice {
+    @apply px-4 pb-2;
+  }
+
   .sheet-form__footer {
     @apply border-t sm:flex-row sm:justify-end;
+  }
+
+  /* ---------- 编辑冲突、输入确认 ---------- */
+  .conflict-alert {
+    @apply border-warning;
+  }
+
+  .conflict-alert__actions {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .confirm-dialog__field {
+    @apply flex flex-col gap-2;
   }
 
   /* ---------- 字段辅助 ---------- */

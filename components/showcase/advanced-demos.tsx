@@ -173,7 +173,8 @@ export function AdvancedDemos() {
 
       <DemoBlock title="Anchor" layout="full" wide code="<Anchor sections containerRef />">
         <div className="demo__anchor">
-          <div ref={anchorScroll} className="demo__anchor-scroll">
+          {/* 内容里没有可聚焦元素，容器自身要能聚焦，键盘用户才能滚动 */}
+          <div ref={anchorScroll} className="demo__anchor-scroll" tabIndex={0} role="region" aria-label={t('adv.anchor.title')}>
             {anchorSections.map((section) => (
               <section key={section.id} id={section.id} className="demo__anchor-section">
                 <h3 className="demo__anchor-heading">{section.title}</h3>

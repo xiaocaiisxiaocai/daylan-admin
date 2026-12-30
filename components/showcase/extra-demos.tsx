@@ -30,6 +30,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { formatNumber } from '@/lib/format'
 import type { PhoneCountry } from '@/lib/inputs/format'
+import { toastError } from '@/lib/toast'
 
 import { DemoBlock, DemoGrid } from './demo-block'
 
@@ -312,7 +313,7 @@ export function FeedbackExtraDemos() {
             items={[
               { label: demo.saveAs, onClick: () => toast(demo.saveAs) },
               { label: demo.saveClose, onClick: () => toast(demo.saveClose) },
-              { label: demo.discard, onClick: () => toast.error(demo.discard), destructive: true },
+              { label: demo.discard, onClick: () => toastError(demo.discard), destructive: true },
             ]}
           />
         </DemoBlock>

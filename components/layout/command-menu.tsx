@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 
 import { useShell } from '@/components/layout/shell-context'
 import { useI18n, usePreferences } from '@/components/providers/preferences-provider'
+import { useConfirmLeave } from '@/components/providers/unsaved-changes'
 import {
   Command,
   CommandDialog,
@@ -23,6 +24,7 @@ export function CommandMenu() {
   const { t, locale } = useI18n()
   const { setPreference } = usePreferences()
   const router = useRouter()
+  const { confirmLeave } = useConfirmLeave()
   const { setTheme } = useTheme()
 
   const run = (action: () => void) => {
@@ -54,7 +56,7 @@ export function CommandMenu() {
                   <CommandItem
                     key={entry.href}
                     value={[entry.title, entry.href, ...(item.keywords ?? [])].join(' ')}
-                    onSelect={() => run(() => router.push(entry.href))}
+                    onSelect={() => run(() => confirmLeave(() => router.push(entry.href)))}
                   >
                     <item.icon />
                     {entry.title}
@@ -66,7 +68,7 @@ export function CommandMenu() {
           <CommandSeparator />
           <CommandGroup heading={t('command.quickActions')}>
             {can(role, 'users:create') ? (
-              <CommandItem value="create user 新建用户" onSelect={() => run(() => router.push('/users?create=1'))}>
+              <CommandItem value="create user 新建用户" onSelect={() => run(() => confirmLeave(() => router.push('/users?create=1')))}>
                 <PlusIcon />
                 {t('command.createUser')}
               </CommandItem>

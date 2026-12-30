@@ -46,7 +46,7 @@ import { DataTablePagination } from './data-table-pagination'
 import { DataTableQueryBuilder, DataTableQueryChips } from './data-table-query-builder'
 import { DataTableViewOptions } from './data-table-view-options'
 import './types'
-import { columnLabel, useTableCopy } from './use-table-copy'
+import { columnLabel, useTableCopy, type FetchAllResult } from './use-table-copy'
 import { useTableView } from './use-table-view'
 
 /**
@@ -64,7 +64,7 @@ export type ServerSideConfig<TData> = {
   query: Query
   onQueryChange: (query: Query) => void
   /** 按当前筛选取回全部匹配行，用于「导出 CSV」与「复制整列」 */
-  fetchAll: () => Promise<TData[]>
+  fetchAll: () => Promise<FetchAllResult<TData>>
 }
 
 type DataTableProps<TData> = {

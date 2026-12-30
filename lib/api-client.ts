@@ -11,6 +11,12 @@ export class ApiError extends Error {
   }
 }
 
+/** 保存时发现内容已被其他人修改：返回服务端的当前内容，其他错误返回 null */
+export function conflictOf<T>(error: unknown): T | null {
+  if (!(error instanceof ApiError) || error.status !== 412) return null
+  return (error.details as { current?: T } | null)?.current ?? null
+}
+
 /** 会话失效 / 未登录：回到登录页，登录后再跳回当前页面（next 在服务端会再次校验） */
 function redirectToLogin() {
   if (typeof window === 'undefined' || window.location.pathname.startsWith('/login')) return
@@ -36,10 +42,10 @@ export function fetcher<T>(url: string): Promise<T> {
 
 type Method = 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
-export function request<T>(url: string, method: Method, data?: unknown): Promise<T> {
+export function request<T>(url: string, method: Method, data?: unknown, headers?: Record<string, string>): Promise<T> {
   return fetch(url, {
     method,
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...headers },
     body: data === undefined ? undefined : JSON.stringify(data),
   }).then((res) => parse<T>(res))
 }

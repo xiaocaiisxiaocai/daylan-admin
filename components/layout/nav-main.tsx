@@ -76,29 +76,28 @@ function NavCollapsible({
     if (active) setOpen(true)
   }
 
+  // 直接渲染成 <li>：外面再包一层 <div> 会让 <ul> 的子元素不是 <li>，读屏器无法正确播报列表
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
-      <SidebarMenuItem>
-        <CollapsibleTrigger render={<SidebarMenuButton tooltip={t(item.titleKey)} isActive={active} />}>
-          <item.icon />
-          <span>{t(item.titleKey)}</span>
-          <ChevronRightIcon className="nav-collapse__chevron" />
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <SidebarMenuSub>
-            {item.children?.map((child) => (
-              <SidebarMenuSubItem key={child.href}>
-                <SidebarMenuSubButton
-                  isActive={isNavActive(pathname, child.href, child.href === item.href)}
-                  render={<Link href={child.href} onClick={onNavigate} />}
-                >
-                  <span>{t(child.titleKey)}</span>
-                </SidebarMenuSubButton>
-              </SidebarMenuSubItem>
-            ))}
-          </SidebarMenuSub>
-        </CollapsibleContent>
-      </SidebarMenuItem>
+    <Collapsible data-slot="sidebar-menu-item" render={<SidebarMenuItem />} open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger render={<SidebarMenuButton tooltip={t(item.titleKey)} isActive={active} />}>
+        <item.icon />
+        <span>{t(item.titleKey)}</span>
+        <ChevronRightIcon className="nav-collapse__chevron" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <SidebarMenuSub>
+          {item.children?.map((child) => (
+            <SidebarMenuSubItem key={child.href}>
+              <SidebarMenuSubButton
+                isActive={isNavActive(pathname, child.href, child.href === item.href)}
+                render={<Link href={child.href} onClick={onNavigate} />}
+              >
+                <span>{t(child.titleKey)}</span>
+              </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+          ))}
+        </SidebarMenuSub>
+      </CollapsibleContent>
     </Collapsible>
   )
 }

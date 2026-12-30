@@ -6,6 +6,10 @@ import { toast } from 'sonner'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { copyText, downloadCsv, toDelimited } from '@/lib/table/clipboard'
+import { toastError } from '@/lib/toast'
+
+/** total 是符合条件的总行数。服务端对一次取回的行数有上限，rows 可能比 total 少，此时要告诉用户 */
+export type FetchAllResult<TData> = { rows: TData[]; total: number }
 
 /** 复制 / 导出只包含「数据列」：可见、且不是勾选框或操作列 */
 export function dataColumns<TData>(table: Table<TData>) {
@@ -16,6 +20,9 @@ export function columnLabel<TData>(column: Column<TData, unknown>) {
   const { meta, header } = column.columnDef
   return meta?.label ?? (typeof header === 'string' ? header : column.id)
 }
+
+/** 数据不完整必须让用户看到，不自动消失 */
+const PARTIAL = { duration: Number.POSITIVE_INFINITY }
 
 function valueToText(value: unknown) {
   if (value === null || value === undefined) return ''
@@ -39,7 +46,7 @@ export function dataText<TData>(item: TData, column: Column<TData, unknown>) {
 /**
  * @param fetchAll 服务端模式：按当前筛选取回全部匹配行。不传则使用表格本地的筛选结果（客户端模式）
  */
-export function useTableCopy<TData>(table: Table<TData>, exportName = 'export', fetchAll?: () => Promise<TData[]>) {
+export function useTableCopy<TData>(table: Table<TData>, exportName = 'export', fetchAll?: () => Promise<FetchAllResult<TData>>) {
   const { t } = useI18n()
 
   const write = useCallback(
@@ -48,7 +55,7 @@ export function useTableCopy<TData>(table: Table<TData>, exportName = 'export', 
         await copyText(text)
         toast.success(message)
       } catch {
-        toast.error(t('table.copyFailed'))
+        toastError(t('table.copyFailed'))
       }
     },
     [t],
@@ -90,29 +97,38 @@ export function useTableCopy<TData>(table: Table<TData>, exportName = 'export', 
   const copyColumn = useCallback(
     async (column: Column<TData, unknown>) => {
       let values: string[]
+      let total: number
       try {
-        values = fetchAll
-          ? (await fetchAll()).map((item) => dataText(item, column))
+        const all = await fetchAll?.()
+        values = all
+          ? all.rows.map((item) => dataText(item, column))
           : table.getPrePaginationRowModel().rows.map((row) => cellText(row, column))
+        total = all?.total ?? values.length
       } catch {
-        toast.error(t('table.loadFailed'))
+        toastError(t('table.loadFailed'))
         return
       }
       await write(values.join('\n'), t('table.copiedColumn', { name: columnLabel(column), count: values.length }))
+      if (total > values.length) toast.warning(t('table.partial', { count: values.length, total }), PARTIAL)
     },
     [fetchAll, t, table, write],
   )
 
   const exportCsv = useCallback(async () => {
     let matrix: string[][]
+    let total: number
     try {
-      matrix = fetchAll ? itemsToMatrix(await fetchAll()) : rowsToMatrix(table.getPrePaginationRowModel().rows)
+      const all = await fetchAll?.()
+      matrix = all ? itemsToMatrix(all.rows) : rowsToMatrix(table.getPrePaginationRowModel().rows)
+      total = all?.total ?? matrix.length - 1
     } catch {
-      toast.error(t('table.loadFailed'))
+      toastError(t('table.loadFailed'))
       return
     }
     downloadCsv(exportName, matrix)
-    toast.success(t('table.exported', { count: matrix.length - 1 }))
+    const count = matrix.length - 1
+    if (total > count) toast.warning(t('table.partial', { count, total }), PARTIAL)
+    else toast.success(t('table.exported', { count }))
   }, [exportName, fetchAll, itemsToMatrix, rowsToMatrix, t, table])
 
   return { copyRows, copyRowJson, copyCell, copyColumn, exportCsv }

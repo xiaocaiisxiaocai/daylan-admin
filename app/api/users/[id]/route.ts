@@ -4,7 +4,8 @@ import { z } from 'zod'
 import { requirePermission } from '@/lib/auth/session'
 import { WRITE_LIMIT, rateLimit } from '@/lib/rate-limit'
 import { userPatchSchema } from '@/lib/users/schema'
-import { deleteUsers, isEmailTaken, updateUser } from '@/lib/users/store'
+import { deleteUsers, findUser, isEmailTaken, updateUser } from '@/lib/users/store'
+import { conflictResponse, isStale } from '@/lib/versioning'
 
 type Context = { params: Promise<{ id: string }> }
 
@@ -18,6 +19,10 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!parsed.success) {
     return NextResponse.json({ message: 'Invalid input', issues: z.flattenError(parsed.error).fieldErrors }, { status: 422 })
   }
+  // 接入数据库后，版本比较要和更新放在同一条语句里（UPDATE … WHERE id = ? AND version = ?），否则两个请求可能同时通过检查
+  const current = findUser(id)
+  if (!current) return NextResponse.json({ message: 'Not found' }, { status: 404 })
+  if (isStale(request, current.version)) return conflictResponse(current)
   if (parsed.data.email && isEmailTaken(parsed.data.email, id)) {
     return NextResponse.json({ message: 'users.validation.emailTaken', issues: { email: ['users.validation.emailTaken'] } }, { status: 409 })
   }

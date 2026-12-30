@@ -20,7 +20,7 @@ const TIMEZONES: { value: Settings['timezone']; label: string }[] = [
   { value: 'America/New_York', label: '(UTC-05:00) America/New_York' },
 ]
 
-export function GeneralSettings({ values, set, error }: SettingsPanelProps) {
+export function GeneralSettings({ values, set, error, readOnly }: SettingsPanelProps) {
   const { t } = useI18n()
   const nameError = error('name')
   const domainInvalid = Boolean(error('domain'))
@@ -34,6 +34,7 @@ export function GeneralSettings({ values, set, error }: SettingsPanelProps) {
           <Input
             id="ws-name"
             name="name"
+            disabled={readOnly}
             value={values.name}
             onChange={(event) => set('name', event.target.value)}
             aria-required
@@ -52,6 +53,7 @@ export function GeneralSettings({ values, set, error }: SettingsPanelProps) {
             <InputGroupInput
               id="ws-domain"
               name="domain"
+              disabled={readOnly}
               value={values.domain}
               onChange={(event) => set('domain', event.target.value)}
               aria-invalid={domainInvalid || undefined}
@@ -73,6 +75,7 @@ export function GeneralSettings({ values, set, error }: SettingsPanelProps) {
             <FieldLabel htmlFor="ws-timezone">{t('settings.general.timezone')}</FieldLabel>
             <Select
               name="timezone"
+              disabled={readOnly}
               value={values.timezone}
               onValueChange={(value) => value && set('timezone', value)}
               items={TIMEZONES}
@@ -95,6 +98,7 @@ export function GeneralSettings({ values, set, error }: SettingsPanelProps) {
             <FieldLabel htmlFor="ws-language">{t('settings.general.language')}</FieldLabel>
             <Select
               name="language"
+              disabled={readOnly}
               value={values.language}
               onValueChange={(value) => value && set('language', value)}
               items={locales.map((value) => ({ value, label: localeLabels[value] }))}
@@ -120,6 +124,7 @@ export function GeneralSettings({ values, set, error }: SettingsPanelProps) {
           <Textarea
             id="ws-about"
             name="about"
+            disabled={readOnly}
             rows={4}
             value={values.about}
             onChange={(event) => set('about', event.target.value)}

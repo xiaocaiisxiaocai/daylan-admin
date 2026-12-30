@@ -5,6 +5,7 @@ import { requirePermission } from '@/lib/auth/session'
 import { READ_LIMIT, WRITE_LIMIT, rateLimit } from '@/lib/rate-limit'
 import { settingsSchema } from '@/lib/settings/schema'
 import { getSettings, saveSettings } from '@/lib/settings/store'
+import { conflictResponse, isStale } from '@/lib/versioning'
 
 export async function GET(request: Request) {
   const limited = rateLimit(request, 'settings:read', READ_LIMIT)
@@ -24,5 +25,7 @@ export async function PUT(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ message: 'Invalid input', issues: z.flattenError(parsed.error).fieldErrors }, { status: 422 })
   }
+  const current = getSettings()
+  if (isStale(request, current.version)) return conflictResponse(current)
   return NextResponse.json(saveSettings(parsed.data))
 }

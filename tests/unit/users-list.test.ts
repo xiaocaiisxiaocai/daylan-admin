@@ -11,6 +11,7 @@ const make = (i: number, patch: Partial<User> = {}): User => ({
   status: 'active',
   department: 'product',
   createdAt: new Date(Date.UTC(2026, 0, 1 + i)).toISOString(),
+  version: 1,
   lastActiveAt: null,
   ...patch,
 })

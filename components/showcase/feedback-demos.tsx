@@ -12,6 +12,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Progress, ProgressLabel, ProgressValue } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { toastError } from '@/lib/toast'
 
 import { DemoBlock, DemoGrid } from './demo-block'
 
@@ -50,7 +51,7 @@ export function FeedbackDemos() {
         <Button variant="outline" onClick={() => toast.success(t('showcase.demo.toastSaved'))}>
           {t('showcase.demo.toastSuccess')}
         </Button>
-        <Button variant="outline" onClick={() => toast.error(t('showcase.demo.toastFailed'))}>
+        <Button variant="outline" onClick={() => toastError(t('showcase.demo.toastFailed'))}>
           {t('showcase.demo.toastError')}
         </Button>
         <Button variant="outline" onClick={runPromiseToast}>

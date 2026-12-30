@@ -6,6 +6,7 @@ import { fetcher, request } from '@/lib/api-client'
 import type { UserListParams } from '@/lib/users/list'
 import { buildUserListSearch, type UserListResult } from '@/lib/users/list-url'
 import type { User, UserInput } from '@/lib/users/schema'
+import { ifMatch } from '@/lib/versioning'
 
 const BASE = '/api/users'
 
@@ -23,7 +24,7 @@ export function useUserList(params: UserListParams) {
 /** 导出 / 复制整列：按当前筛选取回全部匹配行（上限由服务端控制） */
 export function fetchAllUsers(params: UserListParams) {
   const search = buildUserListSearch(params, { all: true, tz: true })
-  return fetcher<UserListResult>(`${BASE}?${search}`).then((result) => result.items)
+  return fetcher<UserListResult>(`${BASE}?${search}`).then(({ items, total }) => ({ rows: items, total }))
 }
 
 /**
@@ -40,8 +41,9 @@ export function useUserActions() {
       await revalidate()
       return user
     },
-    async update(id: string, input: UserInput) {
-      const user = await request<User>(`${BASE}/${id}`, 'PATCH', input)
+    /** version 是打开表单时看到的版本；期间被其他人改过会得到 412，见 conflictOf() */
+    async update(id: string, input: UserInput, version: number) {
+      const user = await request<User>(`${BASE}/${id}`, 'PATCH', input, ifMatch(version))
       await revalidate()
       return user
     },
@@ -52,7 +54,7 @@ export function useUserActions() {
     /** 撤销删除：按原数据重新创建（演示用，真实后端建议提供软删除 / 恢复接口） */
     async restore(users: User[]) {
       for (const user of users) {
-        const { id: _id, createdAt: _c, lastActiveAt: _l, ...input } = user
+        const { id: _id, createdAt: _c, lastActiveAt: _l, version: _v, ...input } = user
         await request<User>(BASE, 'POST', input)
       }
       await revalidate()

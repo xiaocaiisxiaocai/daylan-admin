@@ -203,3 +203,19 @@ test('删除行：焦点留在表格内，可撤销；删空后可继续添加',
   await expect(cell(page, '商品', 1)).toHaveValue('27 英寸显示器')
   await expect(undo).toBeDisabled()
 })
+
+test('移动焦点或修改一格时，不重画其他行', async ({ page }) => {
+  await cell(page, '数量', 1).click()
+  // 给未受影响的行打上标记并监听变化：整表重画时 tabindex、aria 属性会被重新写入，但 memo 命中时完全不会触碰
+  await page.evaluate(() => {
+    const row = document.querySelectorAll('.editable-table__row')[2]
+    const state = window as unknown as { __touched: number }
+    state.__touched = 0
+    new MutationObserver((records) => (state.__touched += records.length)).observe(row, { subtree: true, childList: true, attributes: true, characterData: true })
+  })
+  await page.keyboard.type('30')
+  await page.keyboard.press('ArrowUp')
+  await cell(page, '单价', 1).click()
+  await expect(cell(page, '数量', 1)).toHaveValue('30')
+  expect(await page.evaluate(() => (window as unknown as { __touched: number }).__touched)).toBe(0)
+})

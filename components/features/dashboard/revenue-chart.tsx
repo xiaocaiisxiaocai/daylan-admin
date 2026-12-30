@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 
 import { useI18n } from '@/components/providers/preferences-provider'
@@ -10,9 +10,8 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { DASHBOARD_RANGES, getTrendSeries, type DashboardRange } from '@/lib/dashboard/data'
 import { formatNumber } from '@/lib/format'
 
-export function RevenueChart() {
+export function RevenueChart({ range, onRangeChange }: { range: DashboardRange; onRangeChange: (range: DashboardRange) => void }) {
   const { t, locale } = useI18n()
-  const [range, setRange] = useState<DashboardRange>('d30')
   const data = useMemo(() => getTrendSeries(range), [range])
 
   const config = {
@@ -34,7 +33,7 @@ export function RevenueChart() {
             variant="outline"
             size="sm"
             value={[range]}
-            onValueChange={(next) => next[0] && setRange(next[0] as DashboardRange)}
+            onValueChange={(next) => next[0] && onRangeChange(next[0] as DashboardRange)}
             aria-label={t('dashboard.trendTitle')}
           >
             {DASHBOARD_RANGES.map((value) => (

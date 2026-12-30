@@ -42,6 +42,8 @@ export const settingsSchema = z.object({
 })
 
 export type Settings = z.infer<typeof settingsSchema>
+/** 服务端保存的设置，version 用来发现多人同时编辑，见 lib/versioning.ts */
+export type SavedSettings = Settings & { version: number }
 export type SettingsErrors = Partial<Record<keyof Settings, string>>
 
 export const defaultSettings: Settings = {

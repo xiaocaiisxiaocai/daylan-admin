@@ -1,5 +1,6 @@
 'use client'
 
+import { InfoIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -15,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 import type { SettingsPanelProps } from './settings-view'
 
-export function SecuritySettings({ values, set, error }: SettingsPanelProps) {
+export function SecuritySettings({ values, set, error, readOnly }: SettingsPanelProps) {
   const { t } = useI18n()
   const timeoutError = error('sessionTimeout')
   const ipError = error('ipAllowlist')
@@ -25,6 +26,11 @@ export function SecuritySettings({ values, set, error }: SettingsPanelProps) {
     <>
       <FormSection title={t('settings.security.title')} description={t('settings.security.desc')}>
         <FieldGroup>
+          <Alert role="note">
+            <InfoIcon />
+            <AlertTitle>{t('settings.security.demoTitle')}</AlertTitle>
+            <AlertDescription>{t('settings.security.demoDesc')}</AlertDescription>
+          </Alert>
           <Field orientation="horizontal">
             <FieldContent>
               <FieldLabel htmlFor="sec-2fa">{t('settings.security.twoFactor')}</FieldLabel>
@@ -33,6 +39,7 @@ export function SecuritySettings({ values, set, error }: SettingsPanelProps) {
             <Switch
               id="sec-2fa"
               name="twoFactor"
+              disabled={readOnly}
               checked={values.twoFactor}
               onCheckedChange={(checked) => set('twoFactor', checked)}
             />
@@ -42,6 +49,7 @@ export function SecuritySettings({ values, set, error }: SettingsPanelProps) {
             <Input
               id="sec-timeout"
               name="sessionTimeout"
+              disabled={readOnly}
               type="number"
               inputMode="numeric"
               min={5}
@@ -60,6 +68,7 @@ export function SecuritySettings({ values, set, error }: SettingsPanelProps) {
             <Textarea
               id="sec-ip"
               name="ipAllowlist"
+              disabled={readOnly}
               rows={3}
               className="settings__mono"
               placeholder={t('settings.security.ipPlaceholder')}
@@ -83,6 +92,7 @@ export function SecuritySettings({ values, set, error }: SettingsPanelProps) {
               variant="destructive"
               size="sm"
               className="settings__danger-action"
+              disabled={readOnly}
               onClick={() => setConfirmOpen(true)}
             >
               {t('settings.security.deleteWorkspace')}
@@ -95,7 +105,8 @@ export function SecuritySettings({ values, set, error }: SettingsPanelProps) {
               confirmLabel={t('common.delete')}
               destructive
               onConfirm={() => {
-                toast.success(t('showcase.demo.toastDeleted'))
+                // 没有对应的接口，不能显示「已删除」
+                toast.info(t('settings.security.deleteDemo'))
               }}
             />
           </AlertDescription>

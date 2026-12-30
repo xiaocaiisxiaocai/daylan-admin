@@ -7,6 +7,7 @@ import { CommandMenu } from '@/components/layout/command-menu'
 import { PreferencesPanel } from '@/components/layout/preferences-panel'
 import { ShellProvider } from '@/components/layout/shell-context'
 import { useI18n, usePreferences } from '@/components/providers/preferences-provider'
+import { UnsavedChangesProvider } from '@/components/providers/unsaved-changes'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import type { UserRole } from '@/lib/users/schema'
 
@@ -34,28 +35,30 @@ export function AppShell({
 
   return (
     <ShellProvider role={role}>
-      <a href="#main-content" className="skip-link">
-        {t('app.skipToContent')}
-      </a>
+      <UnsavedChangesProvider>
+        <a href="#main-content" className="skip-link">
+          {t('app.skipToContent')}
+        </a>
 
-      {preferences.layout === 'topnav' ? (
-        <div className="app-shell app-shell--topnav">
-          <AppHeader layout="topnav" />
-          {main}
-        </div>
-      ) : (
-        <SidebarProvider defaultOpen={defaultOpen}>
-          <AppSidebar variant={preferences.sidebarVariant} collapsible={preferences.sidebarCollapsible} />
-          <SidebarInset className="app-shell__inset">
-            <AppHeader layout="sidebar" />
+        {preferences.layout === 'topnav' ? (
+          <div className="app-shell app-shell--topnav">
+            <AppHeader layout="topnav" />
             {main}
-          </SidebarInset>
-        </SidebarProvider>
-      )}
+          </div>
+        ) : (
+          <SidebarProvider defaultOpen={defaultOpen}>
+            <AppSidebar variant={preferences.sidebarVariant} collapsible={preferences.sidebarCollapsible} />
+            <SidebarInset className="app-shell__inset">
+              <AppHeader layout="sidebar" />
+              {main}
+            </SidebarInset>
+          </SidebarProvider>
+        )}
 
-      <CommandMenu />
-      <PreferencesPanel />
-      <BackToTop />
+        <CommandMenu />
+        <PreferencesPanel />
+        <BackToTop />
+      </UnsavedChangesProvider>
     </ShellProvider>
   )
 }

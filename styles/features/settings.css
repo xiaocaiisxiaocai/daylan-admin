@@ -2,7 +2,21 @@
 
 @layer app {
   .settings {
-    @apply flex flex-col;
+    @apply flex flex-1 flex-col;
+  }
+
+  /* 表单比窗口短时撑满高度，操作条始终贴着底部；通知的上移高度按这个位置计算（styles/components/toast.css） */
+  .motion-page:has(> .page > .settings),
+  .page:has(> .settings) {
+    @apply flex flex-1 flex-col;
+  }
+
+  .settings > .conflict-alert {
+    @apply mb-6;
+  }
+
+  .settings > .form-actions {
+    @apply mt-auto;
   }
 
   .settings__tabs {
@@ -27,6 +41,10 @@
 
   .settings__mono {
     @apply font-mono text-xs;
+  }
+
+  .settings__readonly {
+    @apply mt-6 text-sm text-muted-foreground;
   }
 
   .settings__danger-action {

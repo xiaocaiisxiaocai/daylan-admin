@@ -7,6 +7,13 @@ export default defineConfig([
   ...nextTs,
   {
     rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.object.name='toast'][callee.property.name='error']",
+          message: '错误提示用 lib/toast.ts 的 toastError：它不会自动消失。',
+        },
+      ],
       // 以 _ 开头表示「有意忽略」，例如从对象里剔除字段：const { id: _id, ...rest } = user
       '@typescript-eslint/no-unused-vars': [
         'warn',
