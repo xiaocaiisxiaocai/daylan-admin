@@ -6,6 +6,7 @@ import { useI18n } from '@/components/providers/preferences-provider'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Textarea } from '@/components/ui/textarea'
 import { getInitials } from '@/lib/format'
+import type { FormControlProps } from '@/lib/inputs/control'
 import {
   applyTextChange,
   findMentionTrigger,
@@ -30,6 +31,9 @@ export function MentionInput({
   placeholder,
   id,
   rows = 3,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: MentionValue
   onChange: (value: MentionValue) => void
@@ -38,7 +42,7 @@ export function MentionInput({
   placeholder?: string
   id?: string
   rows?: number
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const listId = useId()
   const field = useRef<HTMLTextAreaElement>(null)
@@ -46,7 +50,9 @@ export function MentionInput({
   const [active, setActive] = useState(0)
 
   const options = trigger ? searchPeople(people, trigger.query) : []
-  const open = trigger !== null
+  // 聚焦时被禁用的文本框不会触发 blur，人员列表要在这里收起
+  if (disabled && trigger) setTrigger(null)
+  const open = trigger !== null && !disabled
   const activeIndex = Math.min(active, Math.max(0, options.length - 1))
   const optionId = (index: number) => `${listId}-${index}`
 
@@ -100,6 +106,9 @@ export function MentionInput({
         value={value.text}
         placeholder={placeholder}
         role="combobox"
+        disabled={disabled}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         aria-label={id ? undefined : label}
         aria-autocomplete="list"
         aria-haspopup="listbox"

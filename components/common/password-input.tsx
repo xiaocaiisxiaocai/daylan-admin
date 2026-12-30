@@ -15,7 +15,7 @@ export function PasswordInput(props: Omit<React.ComponentProps<typeof InputGroup
     <InputGroup>
       <InputGroupInput type={visible ? 'text' : 'password'} autoComplete="current-password" {...props} />
       <InputGroupAddon align="inline-end">
-        <InputGroupButton size="icon-xs" aria-label={label} aria-pressed={visible} onClick={() => setVisible((v) => !v)}>
+        <InputGroupButton size="icon-xs" aria-label={label} aria-pressed={visible} disabled={props.disabled} onClick={() => setVisible((v) => !v)}>
           {visible ? <EyeOffIcon /> : <EyeIcon />}
         </InputGroupButton>
       </InputGroupAddon>

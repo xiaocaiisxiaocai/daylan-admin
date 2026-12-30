@@ -7,6 +7,7 @@ import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 export type TransferItem = { value: string; label: string; description?: string; disabled?: boolean }
 
@@ -15,11 +16,13 @@ function TransferPanel({
   items,
   selected,
   onSelectedChange,
+  disabled,
 }: {
   title: string
   items: TransferItem[]
   selected: Set<string>
   onSelectedChange: (next: Set<string>) => void
+  disabled?: boolean
 }) {
   const { t } = useI18n()
   const id = useId()
@@ -43,7 +46,7 @@ function TransferPanel({
           aria-label={`${t('adv.transfer.selectAll')}：${title}`}
           checked={allChecked}
           indeterminate={someChecked && !allChecked}
-          disabled={!selectable.length}
+          disabled={disabled || !selectable.length}
           onCheckedChange={(value) => {
             const next = new Set(selected)
             for (const item of selectable) {
@@ -77,11 +80,11 @@ function TransferPanel({
           shown.map((item) => {
             const checkboxId = `${id}-${item.value}`
             return (
-              <li key={item.value} className="transfer__item" data-disabled={item.disabled || undefined}>
+              <li key={item.value} className="transfer__item" data-disabled={disabled || item.disabled || undefined}>
                 <Checkbox
                   id={checkboxId}
                   checked={selected.has(item.value)}
-                  disabled={item.disabled}
+                  disabled={disabled || item.disabled}
                   onCheckedChange={() => toggle(item.value)}
                 />
                 <label htmlFor={checkboxId} className="transfer__label">
@@ -101,19 +104,22 @@ function TransferPanel({
 
 /**
  * 穿梭框：左右两栏，勾选后通过中间按钮移动。两栏各自支持搜索与全选（全选只作用于当前搜索结果）。
- * 手机上两栏上下排列，移动按钮改为横向。
+ * 手机上两栏上下排列，移动按钮改为横向。整体禁用时仍可搜索，方便查看已分配了哪些。
  */
 export function Transfer({
   items,
   value,
   onChange,
   titles,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   items: TransferItem[]
   value: string[]
   onChange: (value: string[]) => void
   titles?: [string, string]
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const [leftSelected, setLeftSelected] = useState<Set<string>>(new Set())
   const [rightSelected, setRightSelected] = useState<Set<string>>(new Set())
@@ -121,20 +127,32 @@ export function Transfer({
   const left = items.filter((item) => !target.has(item.value))
   const right = items.filter((item) => target.has(item.value))
 
+  const [sourceTitle, targetTitle] = titles ?? [t('adv.transfer.source'), t('adv.transfer.target')]
+
   return (
-    <div className="transfer">
+    <div
+      role="group"
+      data-slot="control-group"
+      aria-label={`${sourceTitle} / ${targetTitle}`}
+      aria-disabled={disabled || undefined}
+      // group 不支持 aria-invalid，错误由 aria-describedby 朗读，data-invalid 供样式和焦点定位使用
+      data-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      className="transfer"
+    >
       <TransferPanel
-        title={titles?.[0] ?? t('adv.transfer.source')}
+        title={sourceTitle}
         items={left}
         selected={leftSelected}
         onSelectedChange={setLeftSelected}
+        disabled={disabled}
       />
       <div className="transfer__actions">
         <Button
           variant="outline"
           size="icon-sm"
           aria-label={t('adv.transfer.moveRight')}
-          disabled={!leftSelected.size}
+          disabled={disabled || !leftSelected.size}
           onClick={() => {
             onChange([...value, ...leftSelected])
             setLeftSelected(new Set())
@@ -146,7 +164,7 @@ export function Transfer({
           variant="outline"
           size="icon-sm"
           aria-label={t('adv.transfer.moveLeft')}
-          disabled={!rightSelected.size}
+          disabled={disabled || !rightSelected.size}
           onClick={() => {
             onChange(value.filter((v) => !rightSelected.has(v)))
             setRightSelected(new Set())
@@ -156,10 +174,11 @@ export function Transfer({
         </Button>
       </div>
       <TransferPanel
-        title={titles?.[1] ?? t('adv.transfer.target')}
+        title={targetTitle}
         items={right}
         selected={rightSelected}
         onSelectedChange={setRightSelected}
+        disabled={disabled}
       />
     </div>
   )

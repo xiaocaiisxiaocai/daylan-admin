@@ -5,6 +5,7 @@ import { useId, useState } from 'react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Badge } from '@/components/ui/badge'
+import { joinIds, type FormControlProps } from '@/lib/inputs/control'
 import { hasTagSeparator, mergeTags } from '@/lib/inputs/tags'
 
 /**
@@ -17,13 +18,16 @@ export function TagInput({
   placeholder,
   id,
   max = 10,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: string[]
   onChange: (tags: string[]) => void
   placeholder?: string
   id?: string
   max?: number
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const errorId = useId()
   const [draft, setDraft] = useState('')
@@ -40,13 +44,14 @@ export function TagInput({
 
   return (
     <div className="tag-input">
-      <div className="tag-input__control">
+      <div className="tag-input__control" data-disabled={disabled || undefined}>
         {value.map((tag) => (
           <Badge key={tag} variant="secondary" className="tag-input__tag">
             {tag}
             <button
               type="button"
               className="tag-input__remove"
+              disabled={disabled}
               aria-label={`${t('common.delete')} ${tag}`}
               onClick={() => onChange(value.filter((item) => item !== tag))}
             >
@@ -59,8 +64,9 @@ export function TagInput({
           className="tag-input__field"
           value={draft}
           placeholder={value.length ? undefined : (placeholder ?? t('showcase.demo.tagPlaceholder'))}
-          aria-invalid={full || undefined}
-          aria-describedby={full ? errorId : undefined}
+          disabled={disabled}
+          aria-invalid={invalid || full || undefined}
+          aria-describedby={joinIds(describedBy, full && errorId)}
           onChange={(event) => {
             const text = event.target.value
             const composing = (event.nativeEvent as InputEvent).isComposing

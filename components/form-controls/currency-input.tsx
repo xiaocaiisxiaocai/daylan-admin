@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { joinIds, type FormControlProps } from '@/lib/inputs/control'
 import { formatAmount, parseAmount } from '@/lib/inputs/format'
 
 /**
@@ -19,6 +20,9 @@ export function CurrencyInput({
   min = 0,
   max,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: number | null
   onChange: (value: number | null) => void
@@ -27,11 +31,13 @@ export function CurrencyInput({
   min?: number
   max?: number
   id?: string
-}) {
+} & FormControlProps) {
   const { t, locale } = useI18n()
   const errorId = useId()
   const [draft, setDraft] = useState<string | null>(null)
   const outOfRange = value !== null && ((min !== undefined && value < min) || (max !== undefined && value > max))
+  // 聚焦时被禁用的输入框不会触发 blur，要在这里结束编辑，否则恢复后仍停在旧文本
+  if (disabled && draft !== null) setDraft(null)
   const text = draft ?? (value === null ? '' : formatAmount(value, locale, decimals))
 
   return (
@@ -42,8 +48,9 @@ export function CurrencyInput({
           id={id}
           inputMode="decimal"
           value={text}
-          aria-invalid={outOfRange || undefined}
-          aria-describedby={outOfRange ? errorId : undefined}
+          disabled={disabled}
+          aria-invalid={invalid || outOfRange || undefined}
+          aria-describedby={joinIds(describedBy, outOfRange && errorId)}
           className="tabular"
           // 聚焦时文本保持不变（解析时可识别千分位），不重写输入框内容，光标位置才不会被打乱
           onFocus={(event) => {

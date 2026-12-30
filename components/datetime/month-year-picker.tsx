@@ -6,7 +6,9 @@ import { useMemo, useState } from 'react'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
 import { getYearGrid } from '@/lib/datetime/calendar'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 /** 月份选择（账期、报表月）。值为该月 1 日 00:00 的本地时间；min / max 之外的月份不可选 */
 export function MonthPicker({
@@ -16,6 +18,9 @@ export function MonthPicker({
   max,
   placeholder,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value?: Date
   onChange: (date: Date) => void
@@ -23,9 +28,9 @@ export function MonthPicker({
   max?: Date
   placeholder?: string
   id?: string
-}) {
+} & FormControlProps) {
   const { t, locale } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlOpen(Boolean(disabled))
   const [year, setYear] = useState(() => (value ?? new Date()).getFullYear())
 
   const monthNames = useMemo(
@@ -48,7 +53,7 @@ export function MonthPicker({
         if (next) setYear((value ?? new Date()).getFullYear())
       }}
     >
-      <PopoverTrigger render={<Button id={id} variant="outline" className="date-picker__trigger" data-empty={!value} />}>
+      <PopoverTrigger render={<Button id={id} variant="outline" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="date-picker__trigger" data-empty={!value} />}>
         <CalendarDaysIcon data-icon="inline-start" />
         {label}
       </PopoverTrigger>
@@ -98,6 +103,9 @@ export function YearPicker({
   max,
   placeholder,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value?: number
   onChange: (year: number) => void
@@ -105,9 +113,9 @@ export function YearPicker({
   max?: number
   placeholder?: string
   id?: string
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlOpen(Boolean(disabled))
   const [anchor, setAnchor] = useState(() => value ?? new Date().getFullYear())
   const years = getYearGrid(anchor)
   const first = years[0] ?? anchor
@@ -121,7 +129,7 @@ export function YearPicker({
         if (next) setAnchor(value ?? new Date().getFullYear())
       }}
     >
-      <PopoverTrigger render={<Button id={id} variant="outline" className="date-picker__trigger" data-empty={!value} />}>
+      <PopoverTrigger render={<Button id={id} variant="outline" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="date-picker__trigger" data-empty={!value} />}>
         <CalendarDaysIcon data-icon="inline-start" />
         <span className="tabular">{value ?? placeholder ?? t('datetime.pickYear')}</span>
       </PopoverTrigger>

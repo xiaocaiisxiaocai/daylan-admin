@@ -149,6 +149,11 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 字段宽度与内容长度匹配（手机号不占满整行），桌面端两列网格，移动端单列。
 - 按钮区在表单底部右对齐：次要操作在左（取消），主操作在右（保存更改）。
 - 校验使用 zod schema（`lib/<domain>/schema.ts`），前后端共用。
+- **禁用与报错统一用 `FormControlProps`**（`lib/inputs/control.ts`）：所有输入类组件都接受 `disabled`、`aria-invalid`、`aria-describedby`，写法与原生 `Input` 一致。新增输入组件时必须支持这三项，并加进示例页的 `FormControlProps` 区块（端到端测试据此逐个检查）。
+  - `aria-invalid` 标在能聚焦的元素上；单选组标在 `radiogroup` 上。穿梭框、签名板这类 `role="group"` 不支持 `aria-invalid`，改用 `data-slot="control-group"` 加 `data-invalid`。`useFocusInvalid` 会定位到其中的选中项或第一个可用元素。
+  - 组件自带的提示用 `joinIds` 与外部的 `aria-describedby` 合并，不能互相覆盖。
+  - 带弹层的组件用 `useControlOpen(disabled)` 管理开关：提交锁定时弹层可能正开着，必须一起关闭。
+  - 日期类选择器的 `disabled` 传 `true` 表示整体禁用，传匹配条件表示部分日期不可选。
 
 ## 7. 文案
 

@@ -22,14 +22,16 @@ import {
   UnderlineIcon,
   Undo2Icon,
 } from 'lucide-react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
+import { useControlOpen } from '@/hooks/use-control-open'
 import { MaxChars } from './max-chars'
+import type { FormControlProps } from '@/lib/inputs/control'
 import { countChars } from '@/lib/inputs/format'
 import { isSafeLinkUrl, normalizeLinkUrl } from '@/lib/editors/link'
 import { cn } from '@/lib/utils'
@@ -76,9 +78,9 @@ function readToolbarState(editor: Editor) {
   }
 }
 
-function LinkButton({ editor, active, tabbable, onFocusItem }: { editor: Editor; active: boolean; tabbable: boolean; onFocusItem: () => void }) {
+function LinkButton({ editor, active, tabbable, disabled, onFocusItem }: { editor: Editor; active: boolean; tabbable: boolean; disabled: boolean; onFocusItem: () => void }) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlOpen(disabled)
   const [url, setUrl] = useState('')
   const [error, setError] = useState(false)
 
@@ -104,7 +106,7 @@ function LinkButton({ editor, active, tabbable, onFocusItem }: { editor: Editor;
       }}
     >
       <PopoverTrigger
-        render={<Button type="button" variant={active ? 'secondary' : 'ghost'} size="icon-sm" aria-pressed={active} aria-label={t('editors.rte.link')} title={t('editors.rte.link')} tabIndex={tabbable ? 0 : -1} data-toolbar-item="link" onFocus={onFocusItem} />}
+        render={<Button type="button" variant={active ? 'secondary' : 'ghost'} size="icon-sm" disabled={disabled} aria-pressed={active} aria-label={t('editors.rte.link')} title={t('editors.rte.link')} tabIndex={tabbable ? 0 : -1} data-toolbar-item="link" onFocus={onFocusItem} />}
       >
         <LinkIcon />
       </PopoverTrigger>
@@ -160,7 +162,7 @@ function LinkButton({ editor, active, tabbable, onFocusItem }: { editor: Editor;
   )
 }
 
-function Toolbar({ editor, state }: { editor: Editor; state: ToolbarState }) {
+function Toolbar({ editor, state, disabled }: { editor: Editor; state: ToolbarState; disabled: boolean }) {
   const { t } = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const [tabbableKey, setTabbableKey] = useState('bold')
@@ -224,7 +226,7 @@ function Toolbar({ editor, state }: { editor: Editor; state: ToolbarState }) {
         aria-label={item.label}
         title={item.label}
         aria-pressed={item.active === undefined ? undefined : item.active}
-        disabled={item.disabled}
+        disabled={disabled || item.disabled}
         tabIndex={item.key === activeKey ? 0 : -1}
         data-toolbar-item={item.key}
         onFocus={() => setTabbableKey(item.key)}
@@ -246,7 +248,7 @@ function Toolbar({ editor, state }: { editor: Editor; state: ToolbarState }) {
         </div>
       ))}
       <div className="rte__group" onMouseDown={(event) => event.preventDefault()}>
-        <LinkButton editor={editor} active={state.link} tabbable={activeKey === 'link'} onFocusItem={() => setTabbableKey('link')} />
+        <LinkButton editor={editor} active={state.link} tabbable={activeKey === 'link'} disabled={disabled} onFocusItem={() => setTabbableKey('link')} />
         <Separator orientation="vertical" className="rte__divider" />
       </div>
       <div className="rte__group">{history.map(renderItem)}</div>
@@ -268,6 +270,9 @@ export function RichTextEditor({
   placeholder,
   maxChars = 2000,
   minHeight = 200,
+  disabled = false,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   initialContent?: JSONContent | string
   onChange?: (value: RichTextValue) => void
@@ -275,14 +280,25 @@ export function RichTextEditor({
   placeholder?: string
   maxChars?: number
   minHeight?: number
-}) {
+} & FormControlProps) {
   const editor = useEditor({
     // Next 在服务端渲染客户端组件：必须关闭首帧同步渲染，否则 hydration 不一致
     immediatelyRender: false,
     extensions: createExtensions({ editable: true, placeholder, maxChars }),
     content: initialContent,
+    editable: !disabled,
     editorProps: {
-      attributes: { id: 'rte-content', class: 'rte__content', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label },
+      attributes: {
+        id: 'rte-content',
+        class: 'rte__content',
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': label,
+        ...(invalid ? { 'aria-invalid': 'true' } : {}),
+        ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+        // 不可编辑后元素默认无法聚焦，补上 tabindex，键盘用户才能滚动阅读
+        ...(disabled ? { 'aria-disabled': 'true', tabindex: '0' } : {}),
+      },
     },
     onUpdate: ({ editor: instance }) =>
       onChange?.({
@@ -293,24 +309,29 @@ export function RichTextEditor({
       }),
   })
 
+  // useEditor 只在创建时读取 editable，之后的变化要手动同步；第二个参数关掉更新事件，否则会误报「内容已修改」
+  useEffect(() => {
+    if (editor && editor.isEditable === disabled) editor.setEditable(!disabled, false)
+  }, [editor, disabled])
+
   if (!editor) {
     return <div className="rte rte--loading" style={{ minHeight: minHeight + 48 }} aria-busy="true" />
   }
-  return <Surface editor={editor} maxChars={maxChars} minHeight={minHeight} />
+  return <Surface editor={editor} disabled={disabled} maxChars={maxChars} minHeight={minHeight} />
 }
 
 /**
  * 编辑器创建完成后才订阅状态：useEditorState 在 editor 为 null 时拿到的是空快照，
  * 编辑器创建后不会因此重新渲染，会一直停在加载态。
  */
-function Surface({ editor, maxChars, minHeight }: { editor: Editor; maxChars: number; minHeight: number }) {
+function Surface({ editor, disabled, maxChars, minHeight }: { editor: Editor; disabled: boolean; maxChars: number; minHeight: number }) {
   const { t } = useI18n()
   const state = useEditorState({ editor, selector: ({ editor: instance }) => readToolbarState(instance) })
   const near = state.chars >= maxChars * 0.9
 
   return (
     <div className="rte">
-      <Toolbar editor={editor} state={state} />
+      <Toolbar editor={editor} state={state} disabled={disabled} />
       <div className="rte__scroll" style={{ minHeight }}>
         <EditorContent editor={editor} />
       </div>

@@ -7,6 +7,7 @@ import { Segmented } from '@/components/form-controls/segmented'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import type { FormControlProps } from '@/lib/inputs/control'
 import { strokeBounds, strokeToPath, type Stroke, type StrokePoint } from '@/lib/media/signature'
 
 export type SignaturePadHandle = {
@@ -27,7 +28,18 @@ const TYPED_FONT = '48px "Segoe Script", "Snell Roundhand", "STXingkai", "Kaiti 
  *  - 提供「输入姓名」方式：用键盘或读屏器的人无法手写，不能把他们挡在流程外
  *  - 只采集图像，不等于具备法律效力的电子签名；需要合规效力请接入电子签章服务
  */
-export function SignaturePad({ label, onChange, ref }: { label: string; onChange?: (empty: boolean) => void; ref?: Ref<SignaturePadHandle> }) {
+export function SignaturePad({
+  label,
+  onChange,
+  ref,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
+}: {
+  label: string
+  onChange?: (empty: boolean) => void
+  ref?: Ref<SignaturePadHandle>
+} & FormControlProps) {
   const { t } = useI18n()
   const [mode, setMode] = useState<'draw' | 'type'>('draw')
   const [strokes, setStrokes] = useState<Stroke[]>([])
@@ -88,11 +100,21 @@ export function SignaturePad({ label, onChange, ref }: { label: string; onChange
   }
 
   return (
-    <div className="signature">
+    <div
+      role="group"
+      data-slot="control-group"
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      // group 不支持 aria-invalid，错误由 aria-describedby 朗读，data-invalid 供样式和焦点定位使用
+      data-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      className="signature"
+    >
       <div className="signature__toolbar">
         <Segmented
           aria-label={t('kit.signature.mode')}
           value={mode}
+          disabled={disabled}
           onChange={(next) => {
             setMode(next)
             onChange?.(next === 'draw' ? strokes.length === 0 : !typed.trim())
@@ -104,12 +126,12 @@ export function SignaturePad({ label, onChange, ref }: { label: string; onChange
         />
         <div className="signature__actions">
           {mode === 'draw' ? (
-            <Button type="button" variant="ghost" size="sm" disabled={empty} onClick={() => update(strokes.slice(0, -1))}>
+            <Button type="button" variant="ghost" size="sm" disabled={disabled || empty} onClick={() => update(strokes.slice(0, -1))}>
               <Undo2Icon data-icon="inline-start" />
               {t('common.undo')}
             </Button>
           ) : null}
-          <Button type="button" variant="ghost" size="sm" disabled={empty} onClick={clear}>
+          <Button type="button" variant="ghost" size="sm" disabled={disabled || empty} onClick={clear}>
             <EraserIcon data-icon="inline-start" />
             {t('common.clear')}
           </Button>
@@ -124,13 +146,13 @@ export function SignaturePad({ label, onChange, ref }: { label: string; onChange
             className="signature__canvas"
             onPointerDown={(event) => {
               // 只跟踪一根手指 / 一支笔：手掌同时触屏不会画出杂线
-              if (event.button !== 0 || drawing.current !== null) return
+              if (disabled || event.button !== 0 || drawing.current !== null) return
               event.currentTarget.setPointerCapture(event.pointerId)
               drawing.current = event.pointerId
               update([...strokes, [pointOf(event, event.currentTarget)]])
             }}
             onPointerMove={(event) => {
-              if (drawing.current !== event.pointerId) return
+              if (disabled || drawing.current !== event.pointerId) return
               // 高刷新率设备会把多个采样点合并到一个事件里，全部取出来笔迹才顺滑
               const native = event.nativeEvent
               const samples = native.getCoalescedEvents?.() ?? []
@@ -149,7 +171,7 @@ export function SignaturePad({ label, onChange, ref }: { label: string; onChange
         </div>
       ) : (
         <div className="signature__typed">
-          <Input value={typed} maxLength={30} autoComplete="name" aria-label={label} placeholder={t('kit.signature.typePlaceholder')} onChange={(event) => updateTyped(event.target.value)} />
+          <Input value={typed} disabled={disabled} maxLength={30} autoComplete="name" aria-label={label} placeholder={t('kit.signature.typePlaceholder')} onChange={(event) => updateTyped(event.target.value)} />
           <p className="signature__preview" aria-hidden="true">
             {typed}
           </p>

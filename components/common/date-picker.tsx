@@ -9,9 +9,11 @@ import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { RANGE_PRESETS, getPresetRange, matchPreset } from '@/lib/datetime/ranges'
 import { formatDate } from '@/lib/format'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 export function DatePicker({
   value,
@@ -19,22 +21,25 @@ export function DatePicker({
   placeholder,
   id,
   disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value?: Date
   onChange: (date: Date | undefined) => void
   placeholder?: string
   id?: string
-  /** 不可选的日期，例如 { before: new Date() } 表示不能选过去的日期 */
+  /** true 表示整体禁用；也可以传不可选的日期，例如 { before: new Date() } 表示不能选过去的日期 */
   disabled?: Matcher | Matcher[]
-}) {
+} & Omit<FormControlProps, 'disabled'>) {
   const { t, locale } = useI18n()
   const calendarLocale = useDateFnsLocale()
-  const [open, setOpen] = useState(false)
+  const locked = disabled === true
+  const [open, setOpen] = useControlOpen(locked)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button id={id} variant="outline" className="date-picker__trigger" data-empty={!value} />}
+        render={<Button id={id} variant="outline" disabled={locked} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="date-picker__trigger" data-empty={!value} />}
       >
         <CalendarIcon data-icon="inline-start" />
         {value ? formatDate(value, locale) : (placeholder ?? t('common.pickDate'))}
@@ -67,18 +72,22 @@ export function DateRangePicker({
   id,
   presets = false,
   disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value?: DateRange
   onChange: (range: DateRange | undefined) => void
   placeholder?: string
   id?: string
   presets?: boolean
+  /** true 表示整体禁用；也可以传不可选的日期 */
   disabled?: Matcher | Matcher[]
-}) {
+} & Omit<FormControlProps, 'disabled'>) {
   const { t, locale } = useI18n()
   const calendarLocale = useDateFnsLocale()
   const isMobile = useIsMobile()
-  const [open, setOpen] = useState(false)
+  const locked = disabled === true
+  const [open, setOpen] = useControlOpen(locked)
   const [month, setMonth] = useState<Date | undefined>(value?.from)
   const active = matchPreset(value)
 
@@ -91,7 +100,7 @@ export function DateRangePicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button id={id} variant="outline" className="date-picker__trigger" data-empty={!value?.from} />}
+        render={<Button id={id} variant="outline" disabled={locked} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="date-picker__trigger" data-empty={!value?.from} />}
       >
         <CalendarIcon data-icon="inline-start" />
         {label}

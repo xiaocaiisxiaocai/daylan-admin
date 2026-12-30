@@ -1,12 +1,14 @@
 'use client'
 
 import { ClockIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
 import { isValidTimeRange } from '@/lib/datetime/time'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 import { TimeColumns } from './time-columns'
 
@@ -23,23 +25,26 @@ export function TimeRangePicker({
   allowOvernight = false,
   minuteStep = 15,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: TimeRangeValue
   onChange: (value: TimeRangeValue) => void
   allowOvernight?: boolean
   minuteStep?: number
   id?: string
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const errorId = useId()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlOpen(Boolean(disabled))
   const complete = Boolean(value.start && value.end)
   const valid = isValidTimeRange(value.start, value.end, allowOvernight)
   const showError = complete && !valid
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button id={id} variant="outline" className="time-picker__trigger time-picker__trigger--range" />}>
+      <PopoverTrigger render={<Button id={id} variant="outline" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="time-picker__trigger time-picker__trigger--range" />}>
         <ClockIcon data-icon="inline-start" />
         <span className="tabular" data-placeholder={!complete || undefined}>
           {complete ? `${value.start} – ${value.end}` : t('datetime.pickTimeRange')}

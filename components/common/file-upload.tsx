@@ -7,6 +7,7 @@ import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { formatNumber } from '@/lib/format'
 import { describeAccept, matchesAccept } from '@/lib/inputs/accept'
+import { joinIds, type FormControlProps } from '@/lib/inputs/control'
 import { toastError } from '@/lib/toast'
 
 type FileUploadProps = {
@@ -15,7 +16,7 @@ type FileUploadProps = {
   accept?: string
   maxSize?: number
   multiple?: boolean
-}
+} & FormControlProps
 
 function formatSize(bytes: number, locale: Parameters<typeof formatNumber>[1]) {
   if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, locale, { maximumFractionDigits: 1 })} KB`
@@ -29,9 +30,13 @@ export function FileUpload({
   accept = 'image/png,image/jpeg,application/pdf',
   maxSize = 10 * 1024 * 1024,
   multiple = true,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: FileUploadProps) {
   const { t, locale, messages } = useI18n()
   const inputId = useId()
+  const hintId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   // 提示文字由 accept 与 maxSize 生成，不能写死，否则调用方改了限制界面仍在说旧规则
@@ -66,26 +71,31 @@ export function FileUpload({
       <label
         htmlFor={inputId}
         className="file-upload__zone"
-        data-dragging={dragging}
+        data-dragging={dragging && !disabled}
+        data-disabled={disabled || undefined}
+        // 禁用时也要拦下默认行为，否则浏览器会离开当前页去打开拖进来的文件
         onDragOver={(event) => {
           event.preventDefault()
-          setDragging(true)
+          setDragging(!disabled)
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={(event) => {
           event.preventDefault()
           setDragging(false)
-          addFiles(event.dataTransfer.files)
+          if (!disabled) addFiles(event.dataTransfer.files)
         }}
       >
         <UploadCloudIcon className="file-upload__icon" aria-hidden="true" />
         <span className="file-upload__title">{t('showcase.demo.upload')}</span>
-        {hint.length ? <span className="file-upload__hint">{hint.join(locale === 'zh-CN' ? '，' : ', ')}</span> : null}
+        {hint.length ? <span id={hintId} className="file-upload__hint">{hint.join(locale === 'zh-CN' ? '，' : ', ')}</span> : null}
         <input
           ref={inputRef}
           id={inputId}
           type="file"
           className="sr-only"
+          disabled={disabled}
+          aria-invalid={invalid || undefined}
+          aria-describedby={joinIds(describedBy, hint.length > 0 && hintId)}
           accept={accept}
           multiple={multiple}
           onChange={(event) => {
@@ -105,6 +115,7 @@ export function FileUpload({
               <Button
                 variant="ghost"
                 size="icon-sm"
+                disabled={disabled}
                 aria-label={`${t('showcase.demo.uploadRemove')} ${file.name}`}
                 onClick={() => onChange(value.filter((_, i) => i !== index))}
               >

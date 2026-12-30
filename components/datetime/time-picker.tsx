@@ -1,12 +1,13 @@
 'use client'
 
 import { ClockIcon } from 'lucide-react'
-import { useState } from 'react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
 import { formatTime } from '@/lib/datetime/time'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 import { TimeColumns } from './time-columns'
 
@@ -16,18 +17,21 @@ export function TimePicker({
   onChange,
   minuteStep = 5,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: string | null
   onChange: (value: string) => void
   minuteStep?: number
   id?: string
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlOpen(Boolean(disabled))
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button id={id} variant="outline" className="time-picker__trigger" />}>
+      <PopoverTrigger render={<Button id={id} variant="outline" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="time-picker__trigger" />}>
         <ClockIcon data-icon="inline-start" />
         <span className="tabular" data-placeholder={!value || undefined}>
           {value ?? t('adv.time.placeholder')}

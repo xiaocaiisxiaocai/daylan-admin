@@ -1,12 +1,12 @@
 'use client'
 
 import { ChevronDownIcon } from 'lucide-react'
-import { useState } from 'react'
-
 import { TreeView, type TreeNode } from '@/components/advanced/tree-view'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 /** 从根到目标节点的标签路径；找不到返回空数组 */
 export function findNodePath(nodes: TreeNode[], id: string): string[] {
@@ -30,6 +30,9 @@ export function TreeSelect({
   placeholder,
   id,
   defaultExpanded,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   nodes: TreeNode[]
   value: string | null
@@ -38,14 +41,14 @@ export function TreeSelect({
   placeholder: string
   id?: string
   defaultExpanded?: string[]
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlOpen(Boolean(disabled))
   const path = value ? findNodePath(nodes, value) : []
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button id={id} variant="outline" className="tree-select__trigger" data-empty={!path.length} />}>
+      <PopoverTrigger render={<Button id={id} variant="outline" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="tree-select__trigger" data-empty={!path.length} />}>
         <span className="tree-select__value" title={path.join(' / ')}>
           {path.length ? path.join(' / ') : placeholder}
         </span>

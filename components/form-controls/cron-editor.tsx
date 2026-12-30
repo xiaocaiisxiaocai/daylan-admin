@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { buildCron, MINUTE_INTERVALS, nextRuns, parseCron, readPreset, type CronMode, type CronPreset } from '@/lib/cron/cron'
+import { joinIds, type FormControlProps } from '@/lib/inputs/control'
 
 const MODES: CronMode[] = ['minutes', 'hourly', 'daily', 'weekly', 'monthly', 'custom']
 /** 按「周一在前」展示，值仍是 cron 的 0 = 周日 */
@@ -22,7 +23,18 @@ const pad = (value: number) => String(value).padStart(2, '0')
  * 始终显示接下来的执行时间：表达式写对不等于写的是想要的规则，看到具体时刻才能确认。
  * 预览按浏览器时区计算；调度器若运行在 UTC，要在提交时带上时区。
  */
-export function CronEditor({ value, onChange, id }: { value: string; onChange: (expression: string) => void; id?: string }) {
+export function CronEditor({
+  value,
+  onChange,
+  id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
+}: {
+  value: string
+  onChange: (expression: string) => void
+  id?: string
+} & FormControlProps) {
   const { t, locale } = useI18n()
   const baseId = useId()
   const inputId = id ?? `${baseId}-input`
@@ -65,7 +77,7 @@ export function CronEditor({ value, onChange, id }: { value: string; onChange: (
     <div className="cron">
       <div className="cron__row">
         <Label htmlFor={`${baseId}-mode`}>{t('kit.cron.mode')}</Label>
-        <NativeSelect id={`${baseId}-mode`} value={mode} onChange={(event) => changeMode(event.target.value as CronMode)}>
+        <NativeSelect id={`${baseId}-mode`} disabled={disabled} value={mode} onChange={(event) => changeMode(event.target.value as CronMode)}>
           {MODES.map((item) => (
             <NativeSelectOption key={item} value={item}>
               {t(`kit.cron.modes.${item}`)}
@@ -74,7 +86,7 @@ export function CronEditor({ value, onChange, id }: { value: string; onChange: (
         </NativeSelect>
 
         {active?.mode === 'minutes' ? (
-          <NativeSelect aria-label={t('kit.cron.every')} value={active.every} onChange={(event) => update({ mode: 'minutes', every: Number(event.target.value) })}>
+          <NativeSelect disabled={disabled} aria-label={t('kit.cron.every')} value={active.every} onChange={(event) => update({ mode: 'minutes', every: Number(event.target.value) })}>
             {MINUTE_INTERVALS.map((every) => (
               <NativeSelectOption key={every} value={every}>
                 {t('kit.cron.everyMinutes', { count: every })}
@@ -84,7 +96,7 @@ export function CronEditor({ value, onChange, id }: { value: string; onChange: (
         ) : null}
 
         {active?.mode === 'hourly' ? (
-          <NativeSelect aria-label={t('kit.cron.fields.minute')} value={active.minute} onChange={(event) => update({ mode: 'hourly', minute: Number(event.target.value) })}>
+          <NativeSelect disabled={disabled} aria-label={t('kit.cron.fields.minute')} value={active.minute} onChange={(event) => update({ mode: 'hourly', minute: Number(event.target.value) })}>
             {Array.from({ length: 60 }, (_, minute) => (
               <NativeSelectOption key={minute} value={minute}>
                 {t('kit.cron.atMinute', { minute: pad(minute) })}
@@ -94,7 +106,7 @@ export function CronEditor({ value, onChange, id }: { value: string; onChange: (
         ) : null}
 
         {active?.mode === 'monthly' ? (
-          <NativeSelect aria-label={t('kit.cron.fields.dayOfMonth')} value={active.day} onChange={(event) => update({ ...active, day: Number(event.target.value) })}>
+          <NativeSelect disabled={disabled} aria-label={t('kit.cron.fields.dayOfMonth')} value={active.day} onChange={(event) => update({ ...active, day: Number(event.target.value) })}>
             {Array.from({ length: 31 }, (_, index) => (
               <NativeSelectOption key={index} value={index + 1}>
                 {t('kit.cron.onDay', { day: index + 1 })}
@@ -111,6 +123,7 @@ export function CronEditor({ value, onChange, id }: { value: string; onChange: (
             <TimePicker
               id={`${baseId}-time`}
               minuteStep={1}
+              disabled={disabled}
               value={`${pad(active.hour)}:${pad(active.minute)}`}
               onChange={(time) => {
                 const [hour = 0, minute = 0] = time.split(':').map(Number)
@@ -126,6 +139,7 @@ export function CronEditor({ value, onChange, id }: { value: string; onChange: (
           multiple
           variant="outline"
           size="sm"
+          disabled={disabled}
           className="cron__days"
           aria-label={t('kit.cron.fields.dayOfWeek')}
           value={active.days.map(String)}
@@ -149,8 +163,9 @@ export function CronEditor({ value, onChange, id }: { value: string; onChange: (
           spellCheck={false}
           autoComplete="off"
           className="cron__input"
-          aria-invalid={!result.ok || undefined}
-          aria-describedby={`${baseId}-hint`}
+          disabled={disabled}
+          aria-invalid={invalid || !result.ok || undefined}
+          aria-describedby={joinIds(describedBy, `${baseId}-hint`)}
           onChange={(event) => onChange(event.target.value)}
         />
         {error ? (

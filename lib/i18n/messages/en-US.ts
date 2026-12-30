@@ -1214,6 +1214,7 @@ const enUS: Messages = {
       tagPlaceholder: 'Type and press Enter',
       tagLimit: 'Up to {max} tags. Remove some first.',
     },
+    states: { disabled: 'Disable all', invalid: 'Mark as invalid', submit: 'Submit and find error', error: 'Server: this field is not valid' },
   },
   design: {
     eyebrow: 'System',

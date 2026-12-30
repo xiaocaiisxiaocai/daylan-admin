@@ -47,6 +47,7 @@
 @import '../styles/components/extras.css';
 @import '../styles/components/editors.css';
 @import '../styles/components/kit.css';
+@import '../styles/components/control-states.css';
 
 @import '../styles/features/dashboard.css';
 @import '../styles/features/settings.css';

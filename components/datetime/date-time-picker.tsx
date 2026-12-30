@@ -1,15 +1,16 @@
 'use client'
 
 import { CalendarClockIcon } from 'lucide-react'
-import { useState } from 'react'
 import type { Matcher } from 'react-day-picker'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
 import { combineDateTime, splitDateTime } from '@/lib/datetime/time'
 import { formatDate } from '@/lib/format'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 import { TimeColumns } from './time-columns'
 import { useDateFnsLocale, useWeekStartsOn } from './use-date-locale'
@@ -26,24 +27,28 @@ export function DateTimePicker({
   id,
   minuteStep = 5,
   disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value?: Date
   onChange: (date: Date | undefined) => void
   placeholder?: string
   id?: string
   minuteStep?: number
+  /** true 表示整体禁用；也可以传不可选的日期 */
   disabled?: Matcher | Matcher[]
-}) {
+} & Omit<FormControlProps, 'disabled'>) {
   const { t, locale } = useI18n()
   const calendarLocale = useDateFnsLocale()
   const weekStartsOn = useWeekStartsOn()
-  const [open, setOpen] = useState(false)
+  const locked = disabled === true
+  const [open, setOpen] = useControlOpen(locked)
   const time = value ? splitDateTime(value).time : null
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button id={id} variant="outline" className="date-picker__trigger date-picker__trigger--wide" data-empty={!value} />}
+        render={<Button id={id} variant="outline" disabled={locked} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="date-picker__trigger date-picker__trigger--wide" data-empty={!value} />}
       >
         <CalendarClockIcon data-icon="inline-start" />
         <span className="tabular">{value ? `${formatDate(value, locale)} ${time}` : (placeholder ?? t('datetime.pickDateTime'))}</span>

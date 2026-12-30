@@ -2,6 +2,7 @@
 
 import { useId } from 'react'
 
+import type { FormControlProps } from '@/lib/inputs/control'
 import { cn } from '@/lib/utils'
 
 export type SegmentedOption<T extends string> = { value: T; label: string; icon?: React.ReactNode; disabled?: boolean }
@@ -18,6 +19,9 @@ export function Segmented<T extends string>({
   'aria-label': ariaLabel,
   block = false,
   className,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   options: SegmentedOption<T>[]
   value: T
@@ -26,18 +30,18 @@ export function Segmented<T extends string>({
   /** 撑满父容器宽度，选项等分 */
   block?: boolean
   className?: string
-}) {
+} & FormControlProps) {
   const name = useId()
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={cn('segmented', block && 'segmented--block', className)}>
+    <div role="radiogroup" aria-label={ariaLabel} aria-disabled={disabled || undefined} aria-invalid={invalid || undefined} aria-describedby={describedBy} className={cn('segmented', block && 'segmented--block', className)}>
       {options.map((option) => (
-        <label key={option.value} className="segmented__item" data-disabled={option.disabled || undefined}>
+        <label key={option.value} className="segmented__item" data-disabled={disabled || option.disabled || undefined}>
           <input
             type="radio"
             name={name}
             value={option.value}
             checked={option.value === value}
-            disabled={option.disabled}
+            disabled={disabled || option.disabled}
             onChange={() => onChange(option.value)}
             className="sr-only"
           />

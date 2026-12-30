@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 export type CascaderOption = { value: string; label: string; children?: CascaderOption[] }
 
@@ -32,15 +34,18 @@ export function Cascader({
   onChange,
   placeholder,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   options: CascaderOption[]
   value: string[]
   onChange: (value: string[]) => void
   placeholder?: string
   id?: string
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlOpen(Boolean(disabled))
   const [draft, setDraft] = useState<string[]>(value)
   /** 每一列最后聚焦的选项，决定该列的 Tab 停靠点 */
   const [cursor, setCursor] = useState<string[]>([])
@@ -111,7 +116,7 @@ export function Cascader({
           }
         }}
       >
-        <PopoverTrigger render={<Button id={id} variant="outline" className="cascader__trigger" />}>
+        <PopoverTrigger render={<Button id={id} variant="outline" disabled={disabled} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="cascader__trigger" />}>
           <span className="cascader__value" data-placeholder={!labels.length || undefined}>
             {labels.length ? labels.join(' / ') : (placeholder ?? t('adv.cascader.placeholder'))}
           </span>
@@ -160,7 +165,7 @@ export function Cascader({
         </PopoverContent>
       </Popover>
       {value.length ? (
-        <Button variant="ghost" size="icon-sm" aria-label={t('adv.cascader.clear')} onClick={() => onChange([])}>
+        <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label={t('adv.cascader.clear')} onClick={() => onChange([])}>
           <XIcon />
         </Button>
       ) : null}

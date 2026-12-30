@@ -1,5 +1,6 @@
 'use client'
 
+import { ControlStateDemos } from './control-state-demos'
 import { FormExtraDemos } from './extra-demos'
 import { InputKitDemos } from './kit-demos'
 import { useState } from 'react'
@@ -258,6 +259,7 @@ export function FormDemos() {
     </DemoGrid>
     <FormExtraDemos />
     <InputKitDemos />
+    <ControlStateDemos />
     </div>
   )
 }

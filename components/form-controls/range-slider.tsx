@@ -3,6 +3,7 @@
 import { useId } from 'react'
 
 import { Slider } from '@/components/ui/slider'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 /**
  * 双滑块区间（价格区间、年龄范围）。
@@ -16,6 +17,9 @@ export function RangeSlider({
   step = 1,
   label,
   format = (n) => String(n),
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: [number, number]
   onChange: (value: [number, number]) => void
@@ -24,7 +28,7 @@ export function RangeSlider({
   step?: number
   label: string
   format?: (value: number) => string
-}) {
+} & FormControlProps) {
   const id = useId()
   return (
     <div className="range-slider">
@@ -38,6 +42,9 @@ export function RangeSlider({
       </div>
       <Slider
         aria-labelledby={id}
+        disabled={disabled}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         min={min}
         max={max}
         step={step}

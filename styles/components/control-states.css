@@ -1,0 +1,117 @@
+/* 输入类组件的统一状态：禁用与外部报错。
+ * 触发按钮、Input、Textarea 的样式由 components/ui 自带，这里只处理自绘外观的组件。
+ * 放在各组件样式之后引入，保证覆盖它们的边框与聚焦环。 */
+@layer app {
+  /* ---------- 报错 ---------- */
+  .tag-input__control:has([aria-invalid='true']),
+  .file-upload:has([aria-invalid='true']) .file-upload__zone,
+  .transfer[data-invalid] .transfer__panel,
+  .segmented[aria-invalid='true'],
+  .option-cards[aria-invalid='true'] .option-card,
+  .signature[data-invalid] .signature__surface,
+  .signature[data-invalid] .signature__typed input,
+  .rte:has([aria-invalid='true']) {
+    @apply border-destructive ring-3 ring-destructive/20 dark:ring-destructive/40;
+  }
+
+  /* Field 报错时会把内部文字一起染红。组合控件里是正常内容（成员、执行时间、正文），只需边框与错误文字提示 */
+  [data-slot='field'][data-invalid='true'] :is(.cron, .transfer, .rte, .option-cards, .signature, .range-slider) {
+    @apply text-foreground;
+  }
+
+  .rating[aria-invalid='true'] {
+    @apply rounded-md ring-3 ring-destructive/20 dark:ring-destructive/40;
+  }
+
+  .range-slider:has([aria-invalid='true']) .range-slider__value {
+    @apply text-destructive;
+  }
+
+  .range-slider:has([aria-invalid='true']) [data-slot='slider-thumb'] {
+    @apply border-destructive;
+  }
+
+  /* ---------- 禁用 ---------- */
+  .tag-input__control[data-disabled],
+  .file-upload__zone[data-disabled] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .tag-input__control[data-disabled] {
+    @apply bg-input/50 dark:bg-input/80;
+  }
+
+  .file-upload__zone[data-disabled] {
+    @apply hover:border-input hover:bg-transparent;
+  }
+
+  .tag-input__field:disabled,
+  .tag-input__remove:disabled {
+    @apply cursor-not-allowed;
+  }
+
+  .rating[aria-disabled='true'] {
+    @apply opacity-50;
+  }
+
+  .rating[aria-disabled='true'] .rating__option {
+    @apply cursor-not-allowed;
+  }
+
+  .rating[aria-disabled='true'] .rating__star {
+    transform: none;
+  }
+
+  .transfer__item[data-disabled] .transfer__label {
+    @apply cursor-not-allowed;
+  }
+
+  .signature[aria-disabled='true'] .signature__surface {
+    @apply opacity-50;
+  }
+
+  .signature[aria-disabled='true'] .signature__canvas {
+    @apply cursor-not-allowed touch-auto;
+  }
+
+  .rte__content[aria-disabled='true'] {
+    @apply cursor-not-allowed text-muted-foreground;
+  }
+
+  .md-editor__input:disabled {
+    @apply cursor-not-allowed text-muted-foreground;
+  }
+
+  /* 数字输入到达边界：只淡化对应的步进按钮，整个输入框仍可编辑 */
+  .number-input__steppers [aria-disabled='true'] {
+    @apply pointer-events-none opacity-50;
+  }
+
+  /* ---------- 示例页 ---------- */
+  .control-states {
+    @apply flex w-full flex-col gap-6;
+  }
+
+  .control-states__toolbar {
+    @apply flex flex-wrap items-center gap-x-6 gap-y-3;
+  }
+
+  .control-states__switch {
+    @apply flex items-center gap-2;
+  }
+
+  .control-states__grid {
+    @apply grid gap-x-6 gap-y-5;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 768px) {
+    .control-states__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .control-states__wide {
+    grid-column: 1 / -1;
+  }
+}

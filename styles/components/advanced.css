@@ -182,7 +182,7 @@
 
   /* ---------- 取色器 ---------- */
   .color-picker__trigger {
-    @apply gap-2 font-normal;
+    @apply justify-start gap-2 font-normal;
   }
 
   .color-picker__swatch {

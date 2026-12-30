@@ -125,10 +125,11 @@ test.describe('表单控件', () => {
 
   test('字数统计：按字符计数，超长内容被安全截断', async ({ page }) => {
     const note = page.locator('#extra-note')
+    const count = page.locator('.counted-textarea', { has: note }).locator('.counted-textarea__count')
     await note.fill('字'.repeat(80))
-    await expect(page.locator('.counted-textarea__count')).toHaveText('60 / 60')
+    await expect(count).toHaveText('60 / 60')
     await note.fill('😀'.repeat(10))
-    await expect(page.locator('.counted-textarea__count')).toHaveText('10 / 60')
+    await expect(count).toHaveText('10 / 60')
   })
 
   test('分段控制器：方向键切换，且始终有一个选中项', async ({ page }) => {

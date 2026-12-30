@@ -3,6 +3,8 @@
 import { CheckIcon } from 'lucide-react'
 import { useId } from 'react'
 
+import type { FormControlProps } from '@/lib/inputs/control'
+
 export type OptionCard<T extends string> = { value: T; title: string; description?: string; meta?: string; disabled?: boolean }
 
 /**
@@ -15,23 +17,26 @@ export function OptionCards<T extends string>({
   value,
   onChange,
   'aria-label': ariaLabel,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   options: OptionCard<T>[]
   value: T
   onChange: (value: T) => void
   'aria-label': string
-}) {
+} & FormControlProps) {
   const name = useId()
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className="option-cards">
+    <div role="radiogroup" aria-label={ariaLabel} aria-disabled={disabled || undefined} aria-invalid={invalid || undefined} aria-describedby={describedBy} className="option-cards">
       {options.map((option) => (
-        <label key={option.value} className="option-card" data-disabled={option.disabled || undefined}>
+        <label key={option.value} className="option-card" data-disabled={disabled || option.disabled || undefined}>
           <input
             type="radio"
             name={name}
             value={option.value}
             checked={option.value === value}
-            disabled={option.disabled}
+            disabled={disabled || option.disabled}
             onChange={() => onChange(option.value)}
             className="sr-only"
           />

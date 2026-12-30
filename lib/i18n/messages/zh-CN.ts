@@ -1217,6 +1217,7 @@ const zhCN = {
       tagPlaceholder: '输入后按回车添加',
       tagLimit: '最多 {max} 个标签，请先移除一些',
     },
+    states: { disabled: '整体禁用', invalid: '标记错误', submit: '提交并定位错误', error: '服务端返回：该字段有误' },
   },
   design: {
     eyebrow: '系统',

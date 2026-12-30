@@ -4,6 +4,7 @@ import { useId } from 'react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Textarea } from '@/components/ui/textarea'
+import { joinIds, type FormControlProps } from '@/lib/inputs/control'
 import { countChars, truncateChars } from '@/lib/inputs/format'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +20,9 @@ export function CountedTextarea({
   label,
   placeholder,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: string
   onChange: (value: string) => void
@@ -26,7 +30,7 @@ export function CountedTextarea({
   label: string
   placeholder?: string
   id?: string
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const hintId = useId()
   const count = countChars(value)
@@ -38,7 +42,9 @@ export function CountedTextarea({
       <Textarea
         id={id}
         aria-label={id ? undefined : label}
-        aria-describedby={hintId}
+        disabled={disabled}
+        aria-invalid={invalid || undefined}
+        aria-describedby={joinIds(describedBy, hintId)}
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(truncateChars(event.target.value, maxChars))}

@@ -10,6 +10,7 @@ import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
 import { isSafeLinkUrl } from '@/lib/editors/link'
 import { continueList, togglePrefix, toggleWrap, type LinePrefix, type TextEdit } from '@/lib/editors/markdown'
+import type { FormControlProps } from '@/lib/inputs/control'
 import { cn } from '@/lib/utils'
 
 type View = 'edit' | 'split' | 'preview'
@@ -61,6 +62,7 @@ export function MarkdownView({ content, className }: { content: string; classNam
 
 /**
  * Markdown 编辑器：工具栏 + 编辑 / 分栏 / 预览。
+ * 整体禁用时仍可切换到预览阅读。
  * 快捷键 Ctrl / ⌘ + B、I、K；列表行内回车自动续行。Tab 不拦截，键盘用户始终能离开编辑区。
  */
 export function MarkdownEditor({
@@ -69,13 +71,16 @@ export function MarkdownEditor({
   label,
   placeholder,
   minHeight = 260,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: string
   onChange: (value: string) => void
   label: string
   placeholder?: string
   minHeight?: number
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const field = useRef<HTMLTextAreaElement>(null)
   const [view, setView] = useState<View>('split')
@@ -147,7 +152,7 @@ export function MarkdownEditor({
               size="icon-sm"
               aria-label={t(`kit.markdown.tools.${key}`)}
               title={t(`kit.markdown.tools.${key}`)}
-              disabled={view === 'preview'}
+              disabled={disabled || view === 'preview'}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => apply(key)}
             >
@@ -168,6 +173,9 @@ export function MarkdownEditor({
             ref={field}
             className="md-editor__input"
             aria-label={label}
+            disabled={disabled}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
             placeholder={placeholder}
             value={value}
             onChange={(event) => onChange(event.target.value)}

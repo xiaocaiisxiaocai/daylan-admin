@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useControlOpen } from '@/hooks/use-control-open'
+import type { FormControlProps } from '@/lib/inputs/control'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
@@ -22,20 +24,30 @@ export function ColorPicker({
   onChange,
   swatches = DEFAULT_SWATCHES,
   label,
+  disabled,
+  'aria-invalid': externalInvalid,
+  'aria-describedby': describedBy,
 }: {
   value: string
   onChange: (value: string) => void
   swatches?: string[]
   label?: string
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const id = useId()
+  const [open, setOpen] = useControlOpen(Boolean(disabled))
   const [draft, setDraft] = useState(value)
   const invalid = !HEX.test(draft)
 
   return (
-    <Popover onOpenChange={(open) => open && setDraft(value)}>
-      <PopoverTrigger render={<Button variant="outline" className="color-picker__trigger" />}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next) setDraft(value)
+      }}
+    >
+      <PopoverTrigger render={<Button variant="outline" disabled={disabled} aria-invalid={externalInvalid || undefined} aria-describedby={describedBy} className="color-picker__trigger" />}>
         <span className="color-picker__swatch" style={{ '--swatch': value } as React.CSSProperties} aria-hidden="true" />
         <span className="color-picker__value">{value.toUpperCase()}</span>
         <span className="sr-only">{label ?? t('adv.color.label')}</span>

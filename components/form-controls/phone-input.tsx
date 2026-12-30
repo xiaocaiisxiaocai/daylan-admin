@@ -5,6 +5,7 @@ import { useId, useState } from 'react'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { joinIds, type FormControlProps } from '@/lib/inputs/control'
 import { PHONE_COUNTRIES, digitsOnly, formatPhone, isCompletePhone, type PhoneCountry } from '@/lib/inputs/format'
 
 /**
@@ -18,25 +19,29 @@ export function PhoneInput({
   countryId,
   onCountryChange,
   id,
+  disabled,
+  'aria-invalid': invalid,
+  'aria-describedby': describedBy,
 }: {
   value: string
   onChange: (digits: string) => void
   countryId: PhoneCountry['id']
   onCountryChange: (id: PhoneCountry['id']) => void
   id?: string
-}) {
+} & FormControlProps) {
   const { t } = useI18n()
   const errorId = useId()
   const [touched, setTouched] = useState(false)
   const country = PHONE_COUNTRIES.find((item) => item.id === countryId) ?? PHONE_COUNTRIES[0]
   if (!country) return null
-  const invalid = touched && value.length > 0 && !isCompletePhone(country, value)
+  const incomplete = touched && value.length > 0 && !isCompletePhone(country, value)
 
   return (
     <div className="phone-input">
       <div className="phone-input__row">
         <Select
           value={country.id}
+          disabled={disabled}
           onValueChange={(next) => {
             if (!next) return
             onCountryChange(next as PhoneCountry['id'])
@@ -64,14 +69,15 @@ export function PhoneInput({
           inputMode="tel"
           autoComplete="tel-national"
           value={formatPhone(country, value)}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? errorId : undefined}
+          disabled={disabled}
+          aria-invalid={invalid || incomplete || undefined}
+          aria-describedby={joinIds(describedBy, incomplete && errorId)}
           onChange={(event) => onChange(digitsOnly(event.target.value).slice(0, country.pattern.reduce((a, b) => a + b, 0)))}
           onBlur={() => setTouched(true)}
           className="tabular"
         />
       </div>
-      {invalid ? (
+      {incomplete ? (
         <p id={errorId} role="alert" className="phone-input__error">
           {t('extras.phone.invalid')}
         </p>
