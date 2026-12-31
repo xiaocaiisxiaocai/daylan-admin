@@ -35,4 +35,29 @@ declare module '@tanstack/react-table' {
   }
 }
 
+/** 展开行：点行首的箭头，在该行下方显示明细 */
+export type RowDetail<TData> = {
+  /** 展开时才渲染。明细需要另外请求时，在返回的组件里自己加载 */
+  render: (row: TData) => React.ReactNode
+  /** 这一行的名称，读屏器用来区分各行的展开按钮 */
+  rowLabel: (row: TData) => string
+  /** 返回 false 的行没有展开按钮；默认都可以展开 */
+  canExpand?: (row: TData) => boolean
+}
+
+export type SummaryScope<TData> = {
+  /** 当前页的行 */
+  pageRows: TData[]
+  /** 筛选后的全部行。服务端模式下表格只有当前页，这里是 null：全部合计必须由接口返回，不能拿当前页冒充 */
+  allRows: TData[] | null
+}
+
+export type SummaryRow = {
+  id: string
+  /** 显示在第一个数据列，例如「合计」 */
+  label: string
+  /** 列 id → 汇总内容；隐藏的列不显示 */
+  cells: Partial<Record<string, React.ReactNode>>
+}
+
 export type DataTableDensity = 'comfortable' | 'compact'

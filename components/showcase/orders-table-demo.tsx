@@ -6,9 +6,12 @@ import { useMemo } from 'react'
 import { StatusBadge, type StatusTone } from '@/components/common/status-badge'
 import { DataTable } from '@/components/data-table/data-table'
 import { SelectAllCheckbox, SelectRowCheckbox } from '@/components/data-table/data-table-parts'
+import type { SummaryRow, SummaryScope } from '@/components/data-table/types'
 import { LocalDate } from '@/components/datetime/local-date'
 import { useI18n } from '@/components/providers/preferences-provider'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { sumBy } from '@/lib/table/summary'
 
 type Order = {
   id: string
@@ -46,7 +49,44 @@ function createOrders(): Order[] {
 
 const ORDERS = createOrders()
 
-/** 演示：数字 / 枚举 / 日期 / 文本四种筛选类型，列宽拖拽，复制与导出 */
+const PRODUCTS = ['a', 'b', 'c'] as const
+
+/** 把订单拆成最多三行，件数与金额之和等于订单本身 */
+function orderLines({ items, amount }: Order) {
+  const count = Math.min(items, PRODUCTS.length)
+  const quantity = Math.floor(items / count)
+  const subtotal = Math.floor(amount / count)
+  return PRODUCTS.slice(0, count).map((product, index) => {
+    const last = index === count - 1
+    return { product, quantity: last ? items - quantity * index : quantity, amount: last ? amount - subtotal * index : subtotal }
+  })
+}
+
+function OrderLines({ order }: { order: Order }) {
+  const { t, locale } = useI18n()
+  return (
+    <Table aria-label={t('table.rowDetail', { name: order.id })}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t('adv.orders.product')}</TableHead>
+          <TableHead className="cell-number">{t('adv.orders.quantity')}</TableHead>
+          <TableHead className="cell-number">{t('adv.orders.amount')}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {orderLines(order).map((line) => (
+          <TableRow key={line.product}>
+            <TableCell>{t(`adv.orders.products.${line.product}`)}</TableCell>
+            <TableCell className="cell-number">{line.quantity}</TableCell>
+            <TableCell className="cell-number">{formatCurrency(line.amount, locale)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+
+/** 演示：数字 / 枚举 / 日期 / 文本四种筛选类型，列宽拖拽，复制与导出，展开明细，汇总行 */
 export function OrdersTableDemo() {
   const { t, locale } = useI18n()
 
@@ -123,6 +163,15 @@ export function OrdersTableDemo() {
     ]
   }, [locale, t])
 
+  const summary = ({ pageRows, allRows }: SummaryScope<Order>): SummaryRow[] => {
+    const row = (id: string, label: string, rows: Order[]): SummaryRow => ({
+      id,
+      label,
+      cells: { amount: formatCurrency(sumBy(rows, (order) => order.amount), locale), items: sumBy(rows, (order) => order.items) },
+    })
+    return [row('page', t('adv.orders.pageTotal'), pageRows), row('all', t('adv.orders.total'), allRows ?? [])]
+  }
+
   return (
     <DataTable
       tableId="showcase-orders"
@@ -132,6 +181,13 @@ export function OrdersTableDemo() {
       getRowId={(order) => order.id}
       initialSorting={[{ id: 'createdAt', desc: true }]}
       pageSize={8}
+      detail={{
+        rowLabel: (order) => order.id,
+        // 只有一件商品时，明细与订单行的内容相同
+        canExpand: (order) => order.items > 1,
+        render: (order) => <OrderLines order={order} />,
+      }}
+      summary={summary}
     />
   )
 }

@@ -107,6 +107,13 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 | 固定列 | `meta.sticky` | 必须是从左开始的连续列；横向滚动时保持可见 |
 | 非数据列 | `meta.utility` | 勾选框、操作列：不参与复制、导出、列设置，设置 `enableResizing: false` |
 
+展开行与汇总行通过 `DataTable` 的属性传入，参考实现：`components/showcase/orders-table-demo.tsx`。
+
+- **展开行 `detail`**：适合只看几行明细（订单商品、物流记录）；内容多或需要编辑时用详情页或 `Sheet`。`render` 在展开时才执行，明细要另外请求时在返回的组件里自己加载并处理加载与失败状态。`rowLabel` 必填，读屏器靠它区分各行的按钮。
+- **汇总行 `summary`**：返回一行或多行，名称写清范围（「本页小计」「合计」）。`allRows` 是筛选后的全部行；**服务端模式下是 `null`，全部合计必须由接口按相同筛选条件返回**，用当前页相加会得到错误的总数。
+- 求和用 `sumBy`（`lib/table/summary.ts`），会去掉浮点误差。
+- 两者都不参与复制和导出：导出文件里混入合计行，再次统计时会重复计算。
+
 不对应可见列但需要筛选的字段（如邮箱）通过 `extraQueryFields` 传入。参考实现：`components/features/users/user-columns.tsx`。
 
 ### 客户端模式与服务端模式

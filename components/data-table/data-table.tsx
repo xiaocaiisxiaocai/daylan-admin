@@ -10,6 +10,7 @@ import {
   type ColumnDef,
   type ColumnFiltersState,
   type ColumnSizingState,
+  type ExpandedState,
   type OnChangeFn,
   type PaginationState,
   type Row,
@@ -19,8 +20,8 @@ import {
   type Updater,
   type VisibilityState,
 } from '@tanstack/react-table'
-import { AlertCircleIcon, BracesIcon, ClipboardCopyIcon, CopyIcon, InboxIcon, RotateCwIcon, RowsIcon } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { AlertCircleIcon, BracesIcon, ChevronRightIcon, ClipboardCopyIcon, CopyIcon, InboxIcon, RotateCwIcon, RowsIcon } from 'lucide-react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { useI18n } from '@/components/providers/preferences-provider'
@@ -35,8 +36,9 @@ import {
 } from '@/components/ui/context-menu'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { errorMessageKey } from '@/lib/error-message'
+import { completeColumnOrder } from '@/lib/table/column-order'
 import { serializeQuery } from '@/lib/table/list-params'
 import { applyQuery, emptyQuery, type Query, type QueryField } from '@/lib/table/query'
 import { cn } from '@/lib/utils'
@@ -45,7 +47,7 @@ import { ColumnResizer, DataTableColumnHeader } from './data-table-column-header
 import { DataTablePagination } from './data-table-pagination'
 import { DataTableQueryBuilder, DataTableQueryChips } from './data-table-query-builder'
 import { DataTableViewOptions } from './data-table-view-options'
-import './types'
+import type { RowDetail, SummaryRow, SummaryScope } from './types'
 import { columnLabel, useTableCopy, type FetchAllResult } from './use-table-copy'
 import { useTableView } from './use-table-view'
 
@@ -100,6 +102,33 @@ type DataTableProps<TData> = {
   extraQueryFields?: QueryField<TData>[]
   /** 导出 CSV 的文件名 */
   exportName?: string
+  /** 展开行。明细不参与复制和导出 */
+  detail?: RowDetail<TData>
+  /** 表格底部的汇总行，不参与复制和导出。没有数据时不显示 */
+  summary?: (scope: SummaryScope<TData>) => SummaryRow[]
+}
+
+const DETAIL_COLUMN = '__detail'
+
+const columnId = <TData,>(def: ColumnDef<TData, unknown>) => def.id ?? ('accessorKey' in def ? String(def.accessorKey).replaceAll('.', '_') : '')
+
+/** 勾选框、操作列按声明的宽度显示。默认的最小列宽会把它们撑大，手机上固定列几乎占满屏幕 */
+const keepUtilitySize = <TData,>(def: ColumnDef<TData, unknown>): ColumnDef<TData, unknown> =>
+  def.meta?.utility && def.size !== undefined && def.minSize === undefined ? { ...def, minSize: def.size } : def
+
+/** 展开按钮列放在开头的勾选列之后；是否固定跟随第一列 */
+function withDetailColumn<TData>(columns: ColumnDef<TData, unknown>[]): ColumnDef<TData, unknown>[] {
+  const first = columns.findIndex((def) => !def.meta?.utility)
+  const index = Math.max(first, 0)
+  const column: ColumnDef<TData, unknown> = {
+    id: DETAIL_COLUMN,
+    size: 36,
+    enableSorting: false,
+    enableHiding: false,
+    enableResizing: false,
+    meta: { utility: true, sticky: columns[0]?.meta?.sticky, className: 'data-table__cell--detail' },
+  }
+  return [...columns.slice(0, index), column, ...columns.slice(index)]
 }
 
 const resolve = <T,>(updater: Updater<T>, current: T): T =>
@@ -134,7 +163,7 @@ function useQueryFields<TData>(columns: ColumnDef<TData, unknown>[], extra: Quer
 
 export function DataTable<TData>({
   tableId,
-  columns,
+  columns: columnDefs,
   data,
   getRowId,
   isLoading,
@@ -154,9 +183,15 @@ export function DataTable<TData>({
   onResetFilters,
   extraQueryFields,
   exportName,
+  detail,
+  summary,
   serverSide,
 }: DataTableProps<TData>) {
   const { t } = useI18n()
+  const detailIdPrefix = useId()
+  const hasDetail = Boolean(detail)
+  const columns = useMemo(() => (hasDetail ? withDetailColumn(columnDefs) : columnDefs).map(keepUtilitySize), [columnDefs, hasDetail])
+  const [expanded, setExpanded] = useState<ExpandedState>({})
   const { view, update: updateView, reset: resetView } = useTableView(tableId)
   const [sorting, setSorting] = useState<SortingState>(initialSorting)
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
@@ -204,7 +239,7 @@ export function DataTable<TData>({
   }, [committedSignature])
 
   const columnVisibility = view.visibility ?? initialVisibility
-  const columnOrder = view.order ?? []
+  const columnOrder = useMemo(() => completeColumnOrder(view.order ?? [], columns.map(columnId)), [view.order, columns])
   const columnSizing = liveSizing ?? view.sizing ?? {}
   const density = view.density ?? 'comfortable'
 
@@ -227,6 +262,7 @@ export function DataTable<TData>({
       columnOrder,
       columnSizing,
       rowSelection,
+      expanded,
       pagination: serverSide?.pagination ?? pagination,
       globalFilter,
       columnFilters,
@@ -238,6 +274,8 @@ export function DataTable<TData>({
     onColumnOrderChange: (updater) => updateView((current) => ({ order: resolve(updater, current.order ?? []) })),
     onColumnSizingChange: (updater) => setLiveSizing((current) => resolve(updater, current ?? view.sizing ?? {})),
     onRowSelectionChange: setRowSelection,
+    onExpandedChange: setExpanded,
+    getRowCanExpand: (row) => Boolean(detail && (detail.canExpand?.(row.original) ?? true)),
     onPaginationChange: serverSide
       ? (updater) => serverSide.onPaginationChange(resolve(updater, serverSide.pagination))
       : // 值没变就保持原引用：调用方每次渲染都传入新的 columns 或 extraQueryFields 时，也不会因为重置页码而无限渲染
@@ -282,6 +320,15 @@ export function DataTable<TData>({
   const hasData = serverSide ? serverSide.total > 0 || filtersActive : (data?.length ?? 0) > 0
   const rows = table.getRowModel().rows
   const matchedCount = serverSide ? serverSide.total : table.getPrePaginationRowModel().rows.length
+
+  const summaryRows =
+    summary && !isLoading && !loadFailed && rows.length
+      ? summary({
+          pageRows: rows.map((row) => row.original),
+          allRows: serverSide ? null : table.getPrePaginationRowModel().rows.map((row) => row.original),
+        })
+      : []
+  const labelColumnId = leafColumns.find((column) => !column.columnDef.meta?.utility)?.id
 
   // 服务端模式下翻页 / 排序 / 筛选后，当前页之外的勾选项已不可见也无法操作，直接清空避免误批量删除
   const selectionScope = serverSide
@@ -421,7 +468,9 @@ export function DataTable<TData>({
                       {...cellProps(header.column.id, header.getSize(), cn('data-table__head', meta?.className))}
                       aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
                     >
-                      {header.isPlaceholder ? null : meta?.utility ? (
+                      {header.isPlaceholder ? null : header.column.id === DETAIL_COLUMN ? (
+                        <span className="sr-only">{t('table.detailColumn')}</span>
+                      ) : meta?.utility ? (
                         flexRender(header.column.columnDef.header, header.getContext())
                       ) : (
                         <DataTableColumnHeader header={header} onCopyColumn={() => void copy.copyColumn(header.column)} />
@@ -472,40 +521,72 @@ export function DataTable<TData>({
                 </TableCell>
               </TableRow>
             ) : rows.length ? (
-              rows.map((row) => (
-                <ContextMenu key={row.id}>
-                  <ContextMenuTrigger
-                    render={
-                      <TableRow
-                        data-state={row.getIsSelected() ? 'selected' : undefined}
-                        className="data-table__row"
+              rows.map((row) => {
+                const canExpand = row.getCanExpand()
+                const isOpen = canExpand && row.getIsExpanded()
+                const detailId = `${detailIdPrefix}-${row.id}`
+                const detailLabel = detail && canExpand ? t('table.rowDetail', { name: detail.rowLabel(row.original) }) : undefined
+                return (
+                  <Fragment key={row.id}>
+                    <ContextMenu>
+                      <ContextMenuTrigger
+                        render={
+                          <TableRow
+                            data-state={row.getIsSelected() ? 'selected' : undefined}
+                            data-expanded={isOpen || undefined}
+                            className="data-table__row"
+                          />
+                        }
+                      >
+                        {withFiller(
+                          row.getVisibleCells(),
+                          (cell) => cell.column.id,
+                          (cell) => (
+                            <TableCell
+                              {...cellProps(cell.column.id, cell.column.getSize(), cell.column.columnDef.meta?.className)}
+                              onContextMenu={() => setContextColumnId(cell.column.id)}
+                            >
+                              {cell.column.id !== DETAIL_COLUMN ? (
+                                flexRender(cell.column.columnDef.cell, cell.getContext())
+                              ) : canExpand ? (
+                                <Button
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  className="data-table__detail-toggle"
+                                  aria-label={detailLabel}
+                                  aria-expanded={isOpen}
+                                  aria-controls={isOpen ? detailId : undefined}
+                                  onClick={() => row.toggleExpanded()}
+                                >
+                                  <ChevronRightIcon />
+                                </Button>
+                              ) : null}
+                            </TableCell>
+                          ),
+                          <TableCell className="data-table__filler" />,
+                        )}
+                      </ContextMenuTrigger>
+                      <RowContextMenu
+                        row={row}
+                        table={table}
+                        columnId={contextColumnId}
+                        selectedCount={selectedRows.length}
+                        copy={copy}
+                        selectedRows={selectedRows}
                       />
-                    }
-                  >
-                    {withFiller(
-                      row.getVisibleCells(),
-                      (cell) => cell.column.id,
-                      (cell) => (
-                        <TableCell
-                          {...cellProps(cell.column.id, cell.column.getSize(), cell.column.columnDef.meta?.className)}
-                          onContextMenu={() => setContextColumnId(cell.column.id)}
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </ContextMenu>
+                    {detail && isOpen ? (
+                      <TableRow className="data-table__detail-row">
+                        <TableCell colSpan={colSpan} className="data-table__detail-cell">
+                          <div id={detailId} role="group" aria-label={detailLabel} className="data-table__detail">
+                            {detail.render(row.original)}
+                          </div>
                         </TableCell>
-                      ),
-                      <TableCell className="data-table__filler" />,
-                    )}
-                  </ContextMenuTrigger>
-                  <RowContextMenu
-                    row={row}
-                    table={table}
-                    columnId={contextColumnId}
-                    selectedCount={selectedRows.length}
-                    copy={copy}
-                    selectedRows={selectedRows}
-                  />
-                </ContextMenu>
-              ))
+                      </TableRow>
+                    ) : null}
+                  </Fragment>
+                )
+              })
             ) : (
               <TableRow>
                 <TableCell colSpan={colSpan} className="data-table__empty">
@@ -539,6 +620,31 @@ export function DataTable<TData>({
               </TableRow>
             )}
           </TableBody>
+          {summaryRows.length ? (
+            <TableFooter className="data-table__totals">
+              {summaryRows.map((item) => (
+                <TableRow key={item.id} className="data-table__total-row">
+                  {withFiller(
+                    leafColumns,
+                    (column) => column.id,
+                    (column) => {
+                      const props = cellProps(column.id, column.getSize(), column.columnDef.meta?.className)
+                      const value = item.cells[column.id]
+                      if (column.id !== labelColumnId) return <TableCell {...props}>{value}</TableCell>
+                      return (
+                        <TableHead {...props} scope="row" className={cn(props.className, 'data-table__total-label')}>
+                          {item.label}
+                          {/* 用户把汇总列移到了最前面：名称与数值上下排列，都不丢 */}
+                          {value === undefined ? null : <span className="data-table__total-value">{value}</span>}
+                        </TableHead>
+                      )
+                    },
+                    <TableCell className="data-table__filler" />,
+                  )}
+                </TableRow>
+              ))}
+            </TableFooter>
+          ) : null}
         </Table>
       </div>
 

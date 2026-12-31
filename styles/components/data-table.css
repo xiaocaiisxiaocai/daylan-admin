@@ -32,12 +32,12 @@
 
   /* ---------- 批量操作条 ---------- */
   .data-table__bulk {
-    @apply flex items-center justify-between gap-3 rounded-lg border border-primary/25 bg-accent px-3 py-2 text-sm text-accent-foreground;
+    @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border border-primary/25 bg-accent px-3 py-2 text-sm text-accent-foreground;
     animation: bulk-enter var(--duration-base) var(--ease-enter);
   }
 
   .data-table__bulk-actions {
-    @apply flex items-center gap-2;
+    @apply flex flex-wrap items-center gap-2;
   }
 
   @keyframes bulk-enter {
@@ -64,6 +64,8 @@
   .data-table__frame {
     @apply relative overflow-hidden rounded-lg border bg-card;
     box-shadow: var(--shadow-sm);
+    /* 展开的明细用 cqw 取可见宽度 */
+    container-type: inline-size;
   }
 
   .data-table__frame[data-validating='true'] .data-table__progress {
@@ -209,8 +211,60 @@
     @apply text-right;
   }
 
+  /* ---------- 展开行 ---------- */
+  .data-table__cell--detail {
+    @apply px-1 text-center;
+  }
+
+  .data-table__detail-toggle svg {
+    transition: rotate var(--duration-fast) var(--ease-standard);
+  }
+
+  .data-table__detail-toggle[aria-expanded='true'] svg {
+    rotate: 90deg;
+  }
+
+  .data-table__row[data-expanded]:not([data-state='selected']) .data-table__cell--sticky {
+    background: color-mix(in oklab, var(--muted) 50%, var(--card));
+  }
+
+  .data-table__detail-row {
+    @apply bg-muted/30 hover:bg-muted/30;
+  }
+
+  /* 单元格默认裁剪溢出内容，会让里面的 sticky 失效 */
+  .data-table__table .data-table__detail-cell {
+    @apply overflow-visible p-0 whitespace-normal;
+  }
+
+  /* 宽度等于可见区域而不是整张表：列很多时明细不会伸到屏幕外，横向滚动时也留在原位 */
+  .data-table__detail {
+    @apply sticky left-0 p-2 sm:p-4;
+    width: 100cqw;
+  }
+
+  /* ---------- 汇总行 ---------- */
+  .data-table__totals,
+  .data-table__total-row,
+  .data-table__total-row .data-table__cell--sticky {
+    @apply bg-muted;
+  }
+
+  .data-table__total-row {
+    @apply tabular hover:bg-muted;
+  }
+
+  .data-table__total-label {
+    @apply h-auto overflow-hidden p-2 text-ellipsis;
+  }
+
+  .data-table__total-value {
+    @apply block;
+  }
+
   /* 行高 */
-  .data-table[data-density='compact'] .data-table__row td {
+  .data-table[data-density='compact'] .data-table__row td,
+  .data-table[data-density='compact'] .data-table__total-row :is(th, td) {
     @apply py-1;
   }
 
