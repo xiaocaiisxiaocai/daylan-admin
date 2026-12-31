@@ -223,10 +223,11 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 权限点形如 `users:update`，角色到权限点的映射集中在 `ROLE_PERMISSIONS`。新增页面或操作时：先登记权限点 → 分配给角色 → 在 `config/navigation.ts` 的 `permission` 与接口里使用。
 - **失败时一律拒绝**：未登录、角色未知、权限点未知都返回 `false`。
 - 服务端校验才是访问控制：接口和 Server Action 先 `assertCan(session.user.role, '…')`，无权限抛出 `ForbiddenError`（403）。前端的 `can()` / `filterNavigation()` 只决定「显不显示」，不能代替服务端校验。
-- 当前使用**演示级共享口令**（`lib/auth/session.ts`）：每个接口入口调用 `requirePermission(request, '…')`，由它取角色并走 `assertCan`；设置 `ADMIN_TOKEN` 后强制校验，生产环境未设置则一律 503（见 `.env.example`）。持有口令即视为 admin，没有个人身份与审计，正式上线前应换成真实账号体系（Better Auth）——只需替换 `getRole()`，接口层不用改。
+- 当前使用**演示级共享口令**（`lib/auth/session.ts`）：每个接口入口调用 `requirePermission(request, '…')`，由它取角色并走 `assertCan`；设置 `ADMIN_TOKEN` 后强制校验，生产环境未设置则一律 503（见 `.env.example`）。持有口令即视为 admin，没有个人身份，操作日志只能记到角色，正式上线前应换成真实账号体系（Better Auth）——只需替换 `getRole()`，接口层不用改。
 - **页面保护分两层**：根目录 `proxy.ts` 按 `config/navigation.ts` 登记的权限点，在渲染前把未登录的访问送去登录页；`(admin)/layout.tsx` 再用 `requirePageRole()` 校验一次，忘记登记菜单的新页面、已注销的会话由它挡住。服务端直接读取数据的页面，要自己调用 `requirePageRole('…:view')`。
 - **菜单用 `useShell().navigation`**（已按角色过滤），不要直接渲染 `config/navigation.ts` 里的完整菜单。
 - **会话**：Cookie 带签名和过期时间，由服务端校验；退出后该会话立即失效。注销名单保存在当前实例的内存里，多实例部署需要换成 Redis；更换 `ADMIN_TOKEN` 会让所有会话失效。
+- **操作日志**：新增会改动数据的接口时，在改动成功之后调用 `recordAudit(request, action, { users, changes })`（`lib/audit/store.ts`），一次批量操作只记一条；失败、被拒绝、没有实际改动的请求不记录。备注、IP 白名单等较长或敏感的内容在 `lib/audit/diff.ts` 里标为 `name-only`，只记改过、不记内容。日志只读，不提供修改或删除接口。
 - **请求错误**用 `t(errorMessageKey(error))`（`lib/error-message.ts`）展示，不要直接显示 `error.message`：那是给开发者看的英文。
 
 **接口**

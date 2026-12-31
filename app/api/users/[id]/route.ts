@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { diffUser } from '@/lib/audit/diff'
+import { recordAudit } from '@/lib/audit/store'
 import { requirePermission } from '@/lib/auth/session'
 import { WRITE_LIMIT, rateLimit } from '@/lib/rate-limit'
 import { userPatchSchema } from '@/lib/users/schema'
@@ -28,6 +30,9 @@ export async function PATCH(request: Request, { params }: Context) {
   }
   const user = updateUser(id, parsed.data)
   if (!user) return NextResponse.json({ message: 'Not found' }, { status: 404 })
+  // 打开表单后没有改动就保存，不算一次操作
+  const changes = diffUser(current, user)
+  if (changes.length) recordAudit(request, 'user-update', { users: [user], changes })
   return NextResponse.json(user)
 }
 
@@ -38,6 +43,7 @@ export async function DELETE(request: Request, { params }: Context) {
   if (denied) return denied
   const { id } = await params
   const removed = deleteUsers([id])
-  if (!removed) return NextResponse.json({ message: 'Not found' }, { status: 404 })
+  if (!removed.length) return NextResponse.json({ message: 'Not found' }, { status: 404 })
+  recordAudit(request, 'user-delete', { users: removed })
   return new NextResponse(null, { status: 204 })
 }

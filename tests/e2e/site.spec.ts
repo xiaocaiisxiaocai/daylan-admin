@@ -5,6 +5,7 @@ const PAGES = [
   '/users',
   '/users/import',
   '/settings',
+  '/audit',
   '/design-system',
   '/components',
   '/components/basic',

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { diffSettings } from '@/lib/audit/diff'
+import { recordAudit } from '@/lib/audit/store'
 import { requirePermission } from '@/lib/auth/session'
 import { READ_LIMIT, WRITE_LIMIT, rateLimit } from '@/lib/rate-limit'
 import { settingsSchema } from '@/lib/settings/schema'
@@ -27,5 +29,8 @@ export async function PUT(request: Request) {
   }
   const current = getSettings()
   if (isStale(request, current.version)) return conflictResponse(current)
-  return NextResponse.json(saveSettings(parsed.data))
+  const saved = saveSettings(parsed.data)
+  const changes = diffSettings(current, saved)
+  if (changes.length) recordAudit(request, 'settings-update', { changes })
+  return NextResponse.json(saved)
 }

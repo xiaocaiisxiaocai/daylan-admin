@@ -88,10 +88,10 @@ export function createUser(input: UserInput, createdAt = Date.now()): User {
  * 批量创建：列表里的顺序与导入文件一致。
  * 列表按创建时间倒序，时间相同时按随机的 id 排，所以同一批要依次相差 1 毫秒，不能共用一个时间
  */
-export function createUsers(inputs: readonly UserInput[]): number {
+export function createUsers(inputs: readonly UserInput[]): User[] {
   const start = Date.now()
-  for (const [index, input] of [...inputs.entries()].reverse()) createUser(input, start - index)
-  return inputs.length
+  const created = [...inputs.entries()].reverse().map(([index, input]) => createUser(input, start - index))
+  return created.reverse()
 }
 
 export function updateUser(id: string, patch: UserPatch): User | null {
@@ -101,14 +101,12 @@ export function updateUser(id: string, patch: UserPatch): User | null {
   return users[index]
 }
 
-export function deleteUsers(ids: string[]) {
-  let removed = 0
+/** 返回实际删除的用户，不存在的 id 忽略 */
+export function deleteUsers(ids: string[]): User[] {
+  const removed: User[] = []
   for (const id of ids) {
     const index = users.findIndex((user) => user.id === id)
-    if (index !== -1) {
-      users.splice(index, 1)
-      removed++
-    }
+    if (index !== -1) removed.push(...users.splice(index, 1))
   }
   return removed
 }

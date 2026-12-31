@@ -3,8 +3,7 @@
 import type { ColumnFiltersState, SortingState } from '@tanstack/react-table'
 import { PlusIcon, Trash2Icon, UploadIcon, UsersIcon } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
@@ -16,6 +15,7 @@ import { useCan } from '@/components/layout/shell-context'
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { useUrlState } from '@/hooks/use-url-state'
 import { fetchAllUsers, useUserActions, useUserList } from '@/hooks/use-users'
 import { conflictOf } from '@/lib/api-client'
 import { errorMessageKey } from '@/lib/error-message'
@@ -30,37 +30,10 @@ import { UserFormSheet } from './user-form-sheet'
 
 const DEFAULT_PAGE_SIZE = 10
 
-/**
- * 列表状态与 URL 同步：页码、页大小、排序、搜索、分面、高级筛选全部在地址栏里，
- * 刷新、前进后退、分享链接都能还原；页面 URL 与 /api/users 使用同一套参数名。
- */
+/** 页码、页大小、排序、搜索、分面、高级筛选全部在地址栏里；页面 URL 与 /api/users 使用同一套参数名 */
 function useUserListState() {
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const { searchParams, update } = useUrlState()
   const params = useMemo(() => parseUserListParams(searchParams), [searchParams])
-  // 导航是异步的：连续两次修改（输入搜索后马上选角色）时，第二次必须基于第一次的结果，否则会把它覆盖掉
-  const latest = useRef(searchParams.toString())
-  useEffect(() => {
-    latest.current = searchParams.toString()
-  }, [searchParams])
-
-  /** 除 page 外任何条件变化都会让页码回到第 1 页（否则筛选后可能停在一个不存在的页） */
-  const update = useCallback(
-    (patch: Record<string, string | null>) => {
-      const next = new URLSearchParams(latest.current)
-      if (!('page' in patch)) next.delete('page')
-      for (const [key, value] of Object.entries(patch)) {
-        if (value) next.set(key, value)
-        else next.delete(key)
-      }
-      const search = next.toString()
-      latest.current = search
-      router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false })
-    },
-    [pathname, router],
-  )
-
   return { params, update, wantsCreate: searchParams.get('create') === '1' }
 }
 

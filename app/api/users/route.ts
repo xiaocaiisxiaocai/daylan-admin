@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { recordAudit } from '@/lib/audit/store'
 import { requirePermission } from '@/lib/auth/session'
 import { READ_LIMIT, WRITE_LIMIT, rateLimit } from '@/lib/rate-limit'
 import { parseUserListParams, queryUsers } from '@/lib/users/list'
@@ -33,7 +34,9 @@ export async function POST(request: Request) {
   if (isEmailTaken(parsed.data.email)) {
     return NextResponse.json({ message: 'users.validation.emailTaken', issues: { email: ['users.validation.emailTaken'] } }, { status: 409 })
   }
-  return NextResponse.json(createUser(parsed.data), { status: 201 })
+  const user = createUser(parsed.data)
+  recordAudit(request, 'user-create', { users: [user] })
+  return NextResponse.json(user, { status: 201 })
 }
 
 const bulkDeleteSchema = z.object({ ids: z.array(z.string().max(40)).min(1).max(100) })
@@ -45,5 +48,7 @@ export async function DELETE(request: Request) {
   if (denied) return denied
   const parsed = bulkDeleteSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ message: 'Invalid input' }, { status: 422 })
-  return NextResponse.json({ removed: deleteUsers(parsed.data.ids) })
+  const removed = deleteUsers(parsed.data.ids)
+  if (removed.length) recordAudit(request, 'user-delete', { users: removed })
+  return NextResponse.json({ removed: removed.length })
 }

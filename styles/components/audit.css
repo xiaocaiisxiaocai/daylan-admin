@@ -1,0 +1,44 @@
+/*
+ * 操作日志
+ * 列表复用 DataTable，这里只有「改动字段」单元格与详情弹窗
+ */
+
+@layer app {
+  .audit__changes {
+    @apply block truncate text-muted-foreground;
+  }
+
+  .audit-detail {
+    @apply sm:max-w-xl;
+  }
+
+  .audit-detail__body {
+    @apply flex min-w-0 flex-col gap-4 overflow-y-auto;
+    max-height: min(60dvh, 32rem);
+  }
+
+  .audit-detail__frame {
+    @apply shrink-0 overflow-hidden rounded-lg border;
+  }
+
+  .audit-detail__value {
+    @apply break-words whitespace-normal;
+    min-width: 7rem;
+  }
+
+  .audit-detail__email {
+    @apply block font-normal break-all text-muted-foreground;
+  }
+
+  .audit-detail__targets {
+    @apply shrink-0 divide-y rounded-lg border;
+  }
+
+  .audit-detail__target {
+    @apply flex flex-wrap justify-between gap-x-4 px-3 py-2;
+  }
+
+  .audit-detail__more {
+    @apply text-muted-foreground;
+  }
+}

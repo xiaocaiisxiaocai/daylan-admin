@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { recordAudit } from '@/lib/audit/store'
 import { requirePermission } from '@/lib/auth/session'
 import type { ImportIssue } from '@/lib/import/rows'
 import { WRITE_LIMIT, rateLimit } from '@/lib/rate-limit'
@@ -43,5 +44,7 @@ export async function POST(request: Request) {
 
   if (body.data.dryRun) return NextResponse.json({ issues, created: 0 })
   if (issues.length) return NextResponse.json({ message: 'Invalid rows', issues }, { status: 422 })
-  return NextResponse.json({ issues, created: createUsers(inputs) }, { status: 201 })
+  const users = createUsers(inputs)
+  recordAudit(request, 'user-import', { users })
+  return NextResponse.json({ issues, created: users.length }, { status: 201 })
 }

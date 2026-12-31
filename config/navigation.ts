@@ -2,6 +2,7 @@ import {
   BlocksIcon,
   LayoutDashboardIcon,
   PaletteIcon,
+  ScrollTextIcon,
   SettingsIcon,
   UsersIcon,
   type LucideIcon,
@@ -97,6 +98,13 @@ export const navigation: NavGroup[] = [
         permission: 'settings:view',
         icon: SettingsIcon,
         keywords: ['settings', '设置'],
+      },
+      {
+        titleKey: 'nav.audit',
+        href: '/audit',
+        permission: 'audit:view',
+        icon: ScrollTextIcon,
+        keywords: ['audit', 'log', 'history', '日志', '记录', '审计'],
       },
       {
         titleKey: 'nav.designSystem',
