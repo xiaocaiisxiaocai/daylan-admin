@@ -1,7 +1,7 @@
 'use client'
 
 import type { Header, Table } from '@tanstack/react-table'
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CopyIcon, EyeOffIcon, XIcon } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronDownIcon, CopyIcon, EyeOffIcon, XIcon } from 'lucide-react'
 
 import { useI18n } from '@/components/providers/preferences-provider'
 import { Button } from '@/components/ui/button'
@@ -33,7 +33,9 @@ export function DataTableColumnHeader<TData>({
   const { column } = header
   const title = columnLabel(column)
   const sorted = column.getIsSorted()
-  const SortIcon = sorted === 'asc' ? ArrowUpIcon : sorted === 'desc' ? ArrowDownIcon : ArrowUpDownIcon
+  // 不能排序的列仍有菜单（复制、隐藏），但不能显示排序箭头，否则用户会以为可以排序
+  const idleIcon = column.getCanSort() ? ArrowUpDownIcon : ChevronDownIcon
+  const HeadIcon = sorted === 'asc' ? ArrowUpIcon : sorted === 'desc' ? ArrowDownIcon : idleIcon
 
   return (
     <DropdownMenu>
@@ -49,7 +51,7 @@ export function DataTableColumnHeader<TData>({
         }
       >
         <span className="data-table__head-label">{title}</span>
-        <SortIcon data-icon="inline-end" className="data-table__head-icon" />
+        <HeadIcon data-icon="inline-end" className="data-table__head-icon" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="data-table__head-menu">
         {column.getCanSort() ? (
