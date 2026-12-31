@@ -38,7 +38,6 @@ type SidebarContextProps = {
   setOpen: (open: boolean) => void
   openMobile: boolean
   setOpenMobile: (open: boolean) => void
-  isMobile: boolean
   toggleSidebar: () => void
 }
 
@@ -50,7 +49,10 @@ function useSidebar() {
     throw new Error("useSidebar must be used within a SidebarProvider.")
   }
 
-  return context
+  // isMobile 在加载后才得知，不能放进 context：页面内容是流式返回的，此时可能还没完成 hydration，
+  // 上层 context 一变，React 就会丢弃服务端的内容重新渲染，期间的操作会丢失（用 startTransition 也不能完全避免）
+  const isMobile = useIsMobile()
+  return { ...context, isMobile }
 }
 
 function SidebarProvider({
@@ -66,7 +68,6 @@ function SidebarProvider({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
-  const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
   // This is the internal state of the sidebar.
@@ -119,12 +120,11 @@ function SidebarProvider({
       state,
       open,
       setOpen,
-      isMobile,
       openMobile,
       setOpenMobile,
       toggleSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, openMobile, setOpenMobile, toggleSidebar]
   )
 
   return (

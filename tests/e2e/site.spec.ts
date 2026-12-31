@@ -166,7 +166,7 @@ test('手机宽度打开页面：服务端返回的内容不会被丢弃重新�
     }).observe(document, { subtree: true, childList: true })
   })
   // 是否重新渲染取决于内容到达的先后，多打开几次才能稳定发现
-  for (let run = 1; run <= 6; run++) {
+  for (let run = 1; run <= 8; run++) {
     await page.goto('/components/business')
     await page.waitForTimeout(500)
     const { renders, titles } = await page.evaluate(() => ({ renders: (window as unknown as { titleRenders: number }).titleRenders, titles: document.querySelectorAll('.page-header__title').length }))
