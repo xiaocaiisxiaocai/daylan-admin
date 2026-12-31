@@ -48,10 +48,17 @@ test('真实接口：搜索后回车选中，可以清除', async ({ page }) => 
 
 test('连续输入只请求最后的关键字；先发后到的旧结果不会盖住新结果', async ({ page }) => {
   const calls = await mockUsers(page, (q) => (q === 'slow' ? { names: ['旧结果'], delay: 1500 } : { names: [q ? `${q}结果` : '默认'] }))
+  // 用模拟时钟控制两次按键的间隔：机器繁忙时真实间隔可能超过防抖时间，会误报
+  await page.clock.install()
   const { owner, options } = await setup(page)
   await owner.click()
   await expect(options).toHaveText([/默认/])
-  await owner.pressSequentially('slow', { delay: 30 })
+  await page.clock.pauseAt(new Date(Date.now() + 3_600_000))
+  for (const key of 'slow') {
+    await owner.press(key)
+    await page.clock.runFor(30)
+  }
+  await page.clock.resume()
   await expect.poll(() => calls).toContain('slow#1')
   expect(calls.filter((call) => /^(s|sl|slo)#/.test(call))).toEqual([])
   await owner.fill('fast')
