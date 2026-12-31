@@ -21,6 +21,7 @@ import { formatCurrency } from '@/lib/format'
 
 import { DemoBlock, DemoGrid } from './demo-block'
 import { EditableTableDemo } from './editable-table-demo'
+import { UploadQueueDemo } from './upload-queue-demo'
 
 export function BusinessDemos() {
   const { t, locale } = useI18n()
@@ -123,6 +124,8 @@ export function BusinessDemos() {
       <DemoBlock title="FileUpload" code="<FileUpload value={files} onChange={setFiles} multiple />" layout="full">
         <FileUpload value={files} onChange={setFiles} accept="image/png,image/jpeg,application/pdf" multiple />
       </DemoBlock>
+
+      <UploadQueueDemo />
 
       <DemoBlock title="TagInput / PasswordInput" code="<TagInput value={tags} onChange={setTags} />" layout="stack">
         <FieldGroup>

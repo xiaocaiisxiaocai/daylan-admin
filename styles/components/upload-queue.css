@@ -1,0 +1,56 @@
+/* UploadQueue：上传队列。拖拽区样式与 FileUpload 共用，见 business.css 的 .file-upload__zone */
+@layer app {
+  .upload-queue {
+    @apply flex min-w-0 flex-col gap-3;
+  }
+
+  .upload-queue__bar {
+    @apply flex min-h-8 items-center justify-between gap-3;
+  }
+
+  .upload-queue__summary {
+    @apply tabular text-sm text-muted-foreground;
+  }
+
+  .upload-queue__list {
+    @apply flex flex-col gap-2;
+  }
+
+  .upload-queue__item {
+    @apply flex items-center gap-1 rounded-md border bg-card py-2 pr-1.5 pl-3 text-sm;
+  }
+
+  .upload-queue__icon {
+    @apply mr-2 size-4 shrink-0 text-muted-foreground;
+  }
+
+  .upload-queue__item[data-status='done'] .upload-queue__icon {
+    @apply text-success;
+  }
+
+  .upload-queue__item[data-status='failed'] .upload-queue__icon,
+  .upload-queue__item[data-status='failed'] .upload-queue__status {
+    @apply text-destructive;
+  }
+
+  .upload-queue__body {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+
+  .upload-queue__name {
+    @apply truncate;
+  }
+
+  .upload-queue__meta {
+    @apply flex min-w-0 gap-2 text-xs text-muted-foreground;
+  }
+
+  .upload-queue__size {
+    @apply tabular shrink-0;
+  }
+
+  /* 失败原因可能较长，用 text-wrap-allowed 允许换行，不能截断 */
+  .upload-queue__status {
+    @apply tabular min-w-0;
+  }
+}

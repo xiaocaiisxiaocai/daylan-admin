@@ -10,6 +10,7 @@ import { Rating } from '@/components/advanced/rating'
 import { Transfer } from '@/components/advanced/transfer'
 import { DatePicker, DateRangePicker } from '@/components/common/date-picker'
 import { FileUpload } from '@/components/common/file-upload'
+import { UploadQueue } from '@/components/common/upload-queue'
 import { PasswordInput } from '@/components/common/password-input'
 import { TagInput } from '@/components/common/tag-input'
 import { DateTimePicker } from '@/components/datetime/date-time-picker'
@@ -34,6 +35,7 @@ import { Field, FieldError, FieldLabel, FieldTitle } from '@/components/ui/field
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFocusInvalid } from '@/hooks/use-focus-invalid'
+import { useUploadQueue } from '@/hooks/use-upload-queue'
 import type { FormControlProps } from '@/lib/inputs/control'
 import { emptyMention } from '@/lib/inputs/mention'
 import type { LoadRemoteOptions, RemoteOption } from '@/lib/inputs/remote'
@@ -48,6 +50,7 @@ const OPTIONS = [
 const TREE = [{ id: 'root', label: 'Root', children: [{ id: 'leaf', label: 'Leaf' }] }]
 const REGIONS = [{ value: 'x', label: 'X', children: [{ value: 'x1', label: 'X1' }] }]
 const loadLetters: LoadRemoteOptions = async () => ({ items: [...OPTIONS], hasMore: false })
+const discardFile = async () => null
 const MEMBERS = ['A', 'B', 'C'].map((label) => ({ value: label, label }))
 
 /** 一组输入组件共用两个开关，直观对比「整体禁用」与「外部报错」；字段名用组件名，方便对照查找 */
@@ -57,6 +60,7 @@ export function ControlStateDemos() {
   const [disabled, setDisabled] = useState(false)
   const [invalid, setInvalid] = useState(false)
   const { formRef, focusInvalid } = useFocusInvalid()
+  const uploads = useUploadQueue(discardFile)
 
   const [segment, setSegment] = useState<'a' | 'b'>('a')
   const [card, setCard] = useState<'a' | 'b'>('a')
@@ -153,6 +157,7 @@ export function ControlStateDemos() {
           {field('YearPicker', (props) => <YearPicker value={year} onChange={setYear} {...props} />)}
           {field('CronEditor', (props) => <CronEditor value={cron} onChange={setCron} {...props} />, { wide: true })}
           {field('FileUpload', ({ id: _id, ...props }) => <FileUpload value={files} onChange={setFiles} {...props} />, wide)}
+          {field('UploadQueue', ({ id: _id, ...props }) => <UploadQueue queue={uploads} {...props} />, wide)}
           {field('Transfer', ({ id: _id, ...props }) => <Transfer items={MEMBERS} value={members} onChange={setMembers} {...props} />, wide)}
           {field('SignaturePad', ({ id: _id, ...props }) => <SignaturePad label="SignaturePad" {...props} />, wide)}
           {field('MarkdownEditor', ({ id: _id, ...props }) => (

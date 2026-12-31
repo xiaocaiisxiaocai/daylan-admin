@@ -26,14 +26,18 @@ function redirectToLogin() {
   window.location.assign(`/login?next=${encodeURIComponent(next)}`)
 }
 
-async function parse<T>(res: Response): Promise<T> {
-  const body = res.status === 204 ? null : await res.json().catch(() => null)
-  if (res.status === 401) redirectToLogin()
-  if (!res.ok) {
-    const message = (body as { message?: string } | null)?.message ?? `Request failed (${res.status})`
-    throw new ApiError(message, res.status, body)
+/** 所有请求共用：登录失效时回到登录页，其余错误抛出 ApiError */
+export function readResponse<T>(status: number, body: unknown): T {
+  if (status === 401) redirectToLogin()
+  if (status < 200 || status > 299) {
+    const message = (body as { message?: string } | null)?.message ?? `Request failed (${status})`
+    throw new ApiError(message, status, body)
   }
   return body as T
+}
+
+async function parse<T>(res: Response): Promise<T> {
+  return readResponse<T>(res.status, res.status === 204 ? null : await res.json().catch(() => null))
 }
 
 export function fetcher<T>(url: string): Promise<T> {

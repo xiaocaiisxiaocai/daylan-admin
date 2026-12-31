@@ -71,6 +71,8 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 | 列表数据 | `DataTable`（排序 / 筛选 / 分页 / 列显隐 / 多选） | 手写 `<table>` |
 | 一次录入 / 修改多行（订单明细、报价单） | `EditableTable`（见下文） | 在 `DataTable` 单元格里塞输入框 |
 | 从 CSV 文件批量导入 | `ImportWizard` + 独立页面（见下文） | 上传后直接写入，出错只提示「导入失败」 |
+| 选文件，随表单一起提交 | `FileUpload` | — |
+| 选完就上传（附件、图片，多个或较大的文件） | `UploadQueue` + `useUploadQueue`（见下文） | 提交表单时才开始传，用户对着转圈的按钮等 |
 | 新建 / 编辑（字段 ≤ 8） | `Sheet` 侧滑表单 | 新开页面 |
 | 复杂表单（字段多、分组） | 独立页面 + `FormSection` 分区 | 超长对话框 |
 | 二次确认 | `ConfirmDialog`（AlertDialog） | `window.confirm` |
@@ -156,6 +158,24 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 页面需要的权限通常高于列表页，在 `page.tsx` 里用 `requirePageRole('…:create')` 校验。
 - 支持 UTF-8、UTF-16 与 GBK（中文版 Excel 的默认编码），逗号、分号、制表符分隔。引号未闭合、内容比列名多时整份拒绝并指出行号，不猜测。
 - 解码与分列在 `lib/import/csv.ts`，列对应与校验在 `lib/import/rows.ts`（纯函数，有单元测试）。
+
+### 上传队列 `UploadQueue`
+
+```tsx
+const upload = createFileUploader<{ id: string }>('/api/files') // 写在组件外
+const queue = useUploadQueue(upload, { concurrency: 3 })
+useUnsavedChanges(queue.pending) // 上传中离开页面先询问
+<UploadQueue queue={queue} accept="image/png" maxSize={5 * 1024 * 1024} maxFiles={8} />
+<Button disabled={queue.pending}>保存</Button> // 提交时使用 queue.results
+```
+
+- 参考实现：`components/showcase/upload-queue-demo.tsx` 与 `app/api/demo/upload/route.ts`。**示例接口只检查、不保存文件**，正式使用要接对象存储并换成业务自己的权限点。
+- **接口必须自己检查大小和类型**。`accept`、扩展名、`Content-Type` 都可以伪造；大小要边读边计数，类型看文件开头的特征（`lib/upload/file-type.ts`）。
+- 直传对象存储时，自己写一个 `UploadFn` 代替 `createFileUploader`：响应 `signal`，调用 `onProgress(0–1)`，失败时抛出 `ApiError` 或 `TypeError`。
+- 断网、超时、限流、服务端出错可以重试；文件太大、类型不符时不显示重试按钮，因为重试结果不会变。
+- 取消和移除只影响列表。取消时文件可能刚好传完，已上传后再移除也不会删除服务端的文件，没有被表单引用的文件要由服务端定期清理。
+- 不支持断点续传，重试会从头上传。
+- 排队、取消、重试的逻辑在 `lib/upload/queue.ts`（不依赖界面，有单元测试）。
 
 ## 6. 表单
 

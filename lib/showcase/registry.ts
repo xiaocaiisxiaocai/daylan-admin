@@ -141,6 +141,7 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
       'Timeline',
       'DescriptionList',
       'FileUpload',
+      'UploadQueue',
       'TagInput',
       'PasswordInput',
       'CopyButton',

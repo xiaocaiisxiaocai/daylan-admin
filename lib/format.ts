@@ -30,6 +30,11 @@ export function formatNumber(value: number, locale: Locale, options?: Intl.Numbe
   return new Intl.NumberFormat(locale, options).format(value)
 }
 
+export function formatFileSize(bytes: number, locale: Locale) {
+  if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, locale, { maximumFractionDigits: 1 })} KB`
+  return `${formatNumber(bytes / 1024 / 1024, locale, { maximumFractionDigits: 1 })} MB`
+}
+
 export function formatCurrency(value: number, locale: Locale) {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
