@@ -25,6 +25,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          # engines 声明支持的最低版本
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -43,7 +44,8 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          # 与 Dockerfile 一致，测试实际部署用的版本
+          node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
@@ -61,3 +63,17 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  docker:
+    name: Docker 镜像
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t daylan-admin .
+      # 只构建不够：缺文件、启动命令不对要运行起来才会发现
+      - name: 启动镜像并打开登录页
+        run: |
+          docker run -d --name app -p 3000:3000 -e ADMIN_TOKEN=ci-docker-token daylan-admin
+          curl -fsS -o /dev/null --retry 20 --retry-all-errors --retry-delay 1 http://localhost:3000/login || { docker logs app; exit 1; }
