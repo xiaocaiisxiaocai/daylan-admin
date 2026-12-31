@@ -155,6 +155,29 @@ for (const [timezoneId, shift] of [
   })
 }
 
+test('手机宽度打开页面：服务端返回的内容不会被丢弃重新渲染', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.addInitScript(() => {
+    const seen = new Set<Element>()
+    new MutationObserver(() => {
+      document.querySelectorAll('.page-header__title').forEach((title) => seen.add(title))
+      Object.assign(window, { titleRenders: seen.size })
+    }).observe(document, { subtree: true, childList: true })
+  })
+  // 是否重新渲染取决于内容到达的先后，多打开几次才能稳定发现
+  for (let run = 1; run <= 6; run++) {
+    await page.goto('/components/business')
+    await page.waitForTimeout(500)
+    const { renders, titles } = await page.evaluate(() => ({ renders: (window as unknown as { titleRenders: number }).titleRenders, titles: document.querySelectorAll('.page-header__title').length }))
+    expect(titles).toBeGreaterThan(0)
+    expect(renders, `第 ${run} 次打开`).toBe(titles)
+  }
+  // 菜单仍按手机方式打开
+  await page.locator('[data-slot="sidebar-trigger"]').first().click()
+  await expect(page.getByRole('dialog').getByRole('link', { name: '仪表盘' })).toBeVisible()
+})
+
 test('拖拽上传：类型不符的文件被拒绝，符合的保留', async ({ page }) => {
   await page.goto('/components/business')
   const zone = page.locator('.file-upload__zone').first()
