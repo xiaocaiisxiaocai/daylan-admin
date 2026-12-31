@@ -105,8 +105,11 @@ type DataTableProps<TData> = {
 const resolve = <T,>(updater: Updater<T>, current: T): T =>
   typeof updater === 'function' ? (updater as (old: T) => T)(current) : updater
 
+/** 默认值必须是同一个引用：写成 `= []` 时每次渲染都是新数组，筛选结果随之重算，表格会不停重置页码直到页面卡死 */
+const NO_FIELDS: never[] = []
+
 /** 从列定义生成高级筛选字段：声明了 meta.filter 的列自动可筛选 */
-function useQueryFields<TData>(columns: ColumnDef<TData, unknown>[], extra: QueryField<TData>[] = []) {
+function useQueryFields<TData>(columns: ColumnDef<TData, unknown>[], extra: QueryField<TData>[] = NO_FIELDS) {
   return useMemo(() => {
     const fromColumns = columns.flatMap((def): QueryField<TData>[] => {
       const filter = def.meta?.filter
@@ -237,7 +240,12 @@ export function DataTable<TData>({
     onRowSelectionChange: setRowSelection,
     onPaginationChange: serverSide
       ? (updater) => serverSide.onPaginationChange(resolve(updater, serverSide.pagination))
-      : setPagination,
+      : // 值没变就保持原引用：调用方每次渲染都传入新的 columns 或 extraQueryFields 时，也不会因为重置页码而无限渲染
+        (updater) =>
+          setPagination((current) => {
+            const next = resolve(updater, current)
+            return next.pageIndex === current.pageIndex && next.pageSize === current.pageSize ? current : next
+          }),
     onGlobalFilterChange,
     onColumnFiltersChange,
     // 全局搜索匹配行对象中所有字符串字段（含未展示为列的字段，如邮箱）
