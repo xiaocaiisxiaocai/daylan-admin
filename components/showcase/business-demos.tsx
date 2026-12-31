@@ -21,6 +21,7 @@ import { formatCurrency } from '@/lib/format'
 
 import { DemoBlock, DemoGrid } from './demo-block'
 import { EditableTableDemo } from './editable-table-demo'
+import { StepFormDemo } from './step-form-demo'
 import { UploadQueueDemo } from './upload-queue-demo'
 
 export function BusinessDemos() {
@@ -97,6 +98,8 @@ export function BusinessDemos() {
           </Button>
         </div>
       </DemoBlock>
+
+      <StepFormDemo />
 
       <DemoBlock title="Timeline" code="<Timeline items={items} />" layout="stack">
         <Timeline

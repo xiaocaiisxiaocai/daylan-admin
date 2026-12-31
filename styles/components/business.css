@@ -151,6 +151,14 @@
     @apply relative flex flex-1 items-start gap-3;
   }
 
+  .steps__link {
+    @apply flex min-w-0 cursor-pointer items-start gap-3 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50;
+  }
+
+  .steps__link:hover .steps__title {
+    @apply underline underline-offset-4;
+  }
+
   /* 步骤间连接线（仅横向布局） */
   .steps__item:not(:last-child)::after {
     @apply absolute top-3.5 right-3 left-12 hidden h-px bg-border;

@@ -1,0 +1,31 @@
+/*
+ * 分步表单 StepForm
+ * 结构：.step-form > .steps-container + .step-form__form | .step-form__done
+ */
+
+@layer app {
+  .step-form {
+    @apply flex w-full min-w-0 flex-col gap-6;
+  }
+
+  .step-form__form {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+
+  /* 换步骤后焦点移到标题；上边距避免被吸顶的页头盖住 */
+  .step-form__title {
+    @apply flex scroll-mt-24 flex-col gap-1 text-base font-semibold text-foreground outline-none;
+  }
+
+  .step-form__progress {
+    @apply tabular text-xs font-normal text-muted-foreground;
+  }
+
+  .step-form__actions {
+    @apply flex justify-end gap-2 border-t pt-4;
+  }
+
+  .step-form__done {
+    @apply min-w-0 outline-none;
+  }
+}

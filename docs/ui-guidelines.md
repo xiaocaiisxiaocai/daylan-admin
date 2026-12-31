@@ -75,6 +75,7 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 | 选完就上传（附件、图片，多个或较大的文件） | `UploadQueue` + `useUploadQueue`（见下文） | 提交表单时才开始传，用户对着转圈的按钮等 |
 | 新建 / 编辑（字段 ≤ 8） | `Sheet` 侧滑表单 | 新开页面 |
 | 复杂表单（字段多、分组） | 独立页面 + `FormSection` 分区 | 超长对话框 |
+| 字段多且有先后顺序（开户、入职、报名） | 独立页面 + `StepForm`（见下文） | 一屏放几十个字段；每一步各存一次，留下半份数据 |
 | 二次确认 | `ConfirmDialog`（AlertDialog） | `window.confirm` |
 | 操作结果 | `toast()`（sonner） | 自定义浮层 |
 | 页面级提示 | `Alert` | 彩色 div |
@@ -165,6 +166,19 @@ lib/  config/  hooks/                               逻辑、配置、数据 hoo
 - 页面需要的权限通常高于列表页，在 `page.tsx` 里用 `requirePageRole('…:create')` 校验。
 - 支持 UTF-8、UTF-16 与 GBK（中文版 Excel 的默认编码），逗号、分号、制表符分隔。引号未闭合、内容比列名多时整份拒绝并指出行号，不猜测。
 - 解码与分列在 `lib/import/csv.ts`，列对应与校验在 `lib/import/rows.ts`（纯函数，有单元测试）。
+
+### 分步表单 `StepForm`
+
+参考实现：`components/showcase/step-form-demo.tsx`，校验在 `lib/showcase/onboarding.ts`。
+
+- 整个表单只有一份 schema，与接口共用；`steps[].fields` 说明每一步负责哪些字段。点「下一步」只检查这一步，最后统一提交，中途不写入数据。
+- **每个字段都要归到某一步**。没有归属的字段出错时无处可标，只能弹出提示。
+- 值都放在 `form.values` 里。切换步骤会卸载上一步，输入组件自己的状态不会保留。
+- 跨字段的规则（结束日期晚于开始日期）要写 `path` 和 `when`。zod 默认等所有字段都通过才执行这类规则，不写 `when` 就要到最后提交时才发现，再把用户送回前面。`when` 只检查这条规则用到的字段。
+- `onSubmit` 返回 `{ email: 'users.validation.emailTaken' }` 表示服务端拒绝，会自动回到那一步并聚焦；抛出错误则提示失败，内容保留，可以直接重试。
+- 字段超过两步时，最后一步放核对内容（`DescriptionList`），用 `form.goTo(步骤)` 提供修改入口。
+- 选了某项才出现的字段，切换选项时要清空它的值，否则会带着旧值提交。
+- 步骤 3 到 5 个为宜。字段不多时用普通表单，不要为了好看分步。
 
 ### 上传队列 `UploadQueue`
 

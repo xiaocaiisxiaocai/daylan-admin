@@ -138,6 +138,7 @@ export const showcaseRegistry: Record<ShowcaseCategory, CategoryMeta> = {
       'FormSection',
       'ConfirmDialog',
       'Steps',
+      'StepForm',
       'Timeline',
       'DescriptionList',
       'FileUpload',
