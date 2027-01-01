@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 /** 示例页 FormControlProps 区块里的每个字段都要满足同一套约定；新增组件加进区块后自动被检查 */
 const open = async (page: Page) => {

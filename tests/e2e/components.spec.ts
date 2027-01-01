@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test.describe('日期与时间', () => {
   test.beforeEach(async ({ page }) => {
@@ -459,17 +459,12 @@ test.describe('业务组件：标签与上传', () => {
     const input = page.locator('#demo-tags')
     const tags = page.locator('.tag-input__tag')
     const before = await tags.count()
-    // hydration 完成前派发的粘贴没有组件接收，会直接丢失，所以重试到标签出现；已经生效时不再重复粘贴
-    await expect(async () => {
-      if ((await tags.count()) === before) {
-        await input.evaluate((element, text) => {
-          const data = new DataTransfer()
-          data.setData('text/plain', text)
-          element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
-        }, 'x1\nx2，x3,x4\tx5\nx6')
-      }
-      await expect(tags).toHaveCount(6, { timeout: 1000 })
-    }).toPass()
+    await input.evaluate((element, text) => {
+      const data = new DataTransfer()
+      data.setData('text/plain', text)
+      element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+    }, 'x1\nx2，x3,x4\tx5\nx6')
+    await expect(tags).toHaveCount(6)
     const rest = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6'].slice(6 - before)
     await expect(input).toHaveValue(rest.join(', '))
     const alert = page.locator('.tag-input__error')
@@ -484,10 +479,7 @@ test.describe('业务组件：标签与上传', () => {
   test('上传：提示文字与实际限制一致，过大的文件说明上限', async ({ page }) => {
     const upload = page.locator('.file-upload')
     await expect(upload.locator('.file-upload__hint')).toHaveText('支持 PNG、JPG、PDF，单个文件不超过 10 MB')
-    // 同上：hydration 完成前选择的文件不会触发 onChange
-    await expect(async () => {
-      await upload.locator('input[type=file]').setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(10 * 1024 * 1024 + 1) })
-      await expect(page.getByText('big.png 超过 10 MB，已忽略').first()).toBeVisible({ timeout: 1000 })
-    }).toPass()
+    await upload.locator('input[type=file]').setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(10 * 1024 * 1024 + 1) })
+    await expect(page.getByText('big.png 超过 10 MB，已忽略')).toBeVisible()
   })
 })

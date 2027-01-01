@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test'
+import { expect, test, type Page, type Route } from './fixtures'
 
 const person = (name: string) => ({ id: name, name, email: `${name}@example.com` })
 

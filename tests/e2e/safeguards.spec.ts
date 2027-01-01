@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { expect, test, type Locator, type Page, type Route } from '@playwright/test'
+import { expect, test, type Locator, type Page, type Route } from './fixtures'
 
 /** 防止误操作与误导：未保存提醒、多人编辑冲突、批量删除确认、数据不完整提示 */
 

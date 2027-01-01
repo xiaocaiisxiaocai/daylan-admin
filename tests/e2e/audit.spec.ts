@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const unique = () => `log-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 const rows = (page: Page) => page.locator('.data-table__row')

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const unique = () => `imp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 const upload = (page: Page, content: string | Buffer, name = 'users.csv') =>

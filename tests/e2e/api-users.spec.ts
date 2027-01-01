@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 type ListResponse = {
   items: { id: string; name: string; email: string; role: string; status: string; createdAt: string }[]

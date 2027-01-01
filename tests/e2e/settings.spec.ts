@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const name = (page: Page) => page.getByRole('textbox', { name: '工作区名称' })
 const tab = (page: Page, label: string) => page.getByRole('tab', { name: label })

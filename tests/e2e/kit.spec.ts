@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 /** 示例用 MountWhenVisible 懒挂载：先滚动到对应示例 */
 const demo = async (page: Page, title: string) => {

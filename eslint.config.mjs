@@ -26,5 +26,14 @@ export default defineConfig([
       'react-hooks/refs': 'warn',
     },
   },
+  {
+    files: ['tests/e2e/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: '@playwright/test', message: '从 ./fixtures 导入：它的 page.goto 会等到页面可以操作，否则过早的点击会丢失。' }] },
+      ],
+    },
+  },
   globalIgnores(['.next/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'next-env.d.ts']),
 ])

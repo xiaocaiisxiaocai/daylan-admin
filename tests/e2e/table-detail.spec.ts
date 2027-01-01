@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './fixtures'
 
 const VIEW_KEY = 'admin-table-view:showcase-orders'
 const table = (page: Page) => page.locator('.demo', { has: page.getByRole('heading', { name: 'DataTable+' }) }).locator('.data-table')

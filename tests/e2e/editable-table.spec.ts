@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from './fixtures'
 
 const cell = (page: Page, column: string, row: number) => page.getByRole('grid', { name: '采购明细' }).getByLabel(`${column}，第 ${row} 行`, { exact: true })
 const bodyRows = (page: Page) => page.locator('.editable-table__row')
